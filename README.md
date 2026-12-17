@@ -369,3 +369,10 @@ cráter del volcán, senderos en zigzag, puentes colgantes entre picos,
 cascadas, nieve progresiva, vida de altura (roca/hielo/volador),
 viento y frío arriba con hambre más rápida y mirador con XP en la cima.
 Esta versión está lista en local y se publicará cuando Pepeno lo pida.
+
+## 🧗 Escalada tierra/roca
+Los Pokémon de tipo tierra (y roca) trepan las paredes de los
+acantilados directamente, sin sendero: despacio, con polvo y
+piedritas, y da más hambre. Los salvajes también escalan y pueden
+escapar de un depredador refugiándose en la pared. La pantalla de
+nacimiento avisa si tu Pokémon escala.
