@@ -190,6 +190,20 @@ const POOLS = {};              // bioma de la base -> [ids]
 const cacheHojas = new Map();  // id -> {img, listo, uso}
 const MAX_HOJAS_CACHE = 40;
 let imgMiniaturas = null;
+const ALF91 = Array.from({length:94},(_,i)=>i+33).filter(c=>![34,60,92].includes(c)).map(c=>String.fromCharCode(c)).join('');
+const MAPA91 = {}; for (let i=0;i<91;i++) MAPA91[ALF91[i]] = i;
+function decodificar91(s){
+  const total = MAPA91[s[0]] + MAPA91[s[1]]*91 + MAPA91[s[2]]*8281;
+  const salida = new Uint8Array(Math.ceil(total/64)*64);
+  let pos = 0;
+  for (let i=3;i<s.length;i+=79){
+    let v = 0n;
+    for (let j=0;j<79;j++) v = v*91n + BigInt(MAPA91[s[i+j]]);
+    for (let j=63;j>=0;j--){ salida[pos+j] = Number(v & 255n); v >>= 8n; }
+    pos += 64;
+  }
+  return salida.slice(0,total);
+}
 function cargarDatosPokemon(){
   const d = DATOS_EMBEBIDOS;
   // Expandir animaciones compactas [x,y,fw,fh,fr,rows,durs,base]
@@ -227,20 +241,6 @@ cargarDatosPokemon();
   setTimeout(() => d.remove(), 12000);
 })();
 function infoEspecie(id){ return DATOS && DATOS.pokemon[id]; }
-const ALF91 = Array.from({length:94},(_,i)=>i+33).filter(c=>![34,60,92].includes(c)).map(c=>String.fromCharCode(c)).join('');
-const MAPA91 = {}; for (let i=0;i<91;i++) MAPA91[ALF91[i]] = i;
-function decodificar91(s){
-  const total = MAPA91[s[0]] + MAPA91[s[1]]*91 + MAPA91[s[2]]*8281;
-  const salida = new Uint8Array(Math.ceil(total/64)*64);
-  let pos = 0;
-  for (let i=3;i<s.length;i+=79){
-    let v = 0n;
-    for (let j=0;j<79;j++) v = v*91n + BigInt(MAPA91[s[i+j]]);
-    for (let j=63;j>=0;j--){ salida[pos+j] = Number(v & 255n); v >>= 8n; }
-    pos += 64;
-  }
-  return salida.slice(0,total);
-}
 function cargarHoja(id){
   let h = cacheHojas.get(id);
   if (h){ h.uso = performance.now(); return h; }
