@@ -18,14 +18,25 @@ peleas con criaturas salvajes y subes de nivel, con narración estilo TikTok.
 - Hay ciclo día/noche, minimapa con los biomas y nombre del entorno al entrar.
 
 ## Archivos
-- `index.html` — TODO el juego en un solo archivo (15.4 MB, versión
-  optimizada para GitHub): los 988 Pokémon van embebidos dentro y solo
-  se decodifican cuando aparecen cerca. No necesitas ninguna carpeta
-  para jugar ni publicar. Para que quepa, quieto/caminar van a
-  resolución completa y ataque/comer/herido/dormir a mitad de
-  resolución con cuadros clave; 83 especies populares van 100%
-  originales.
-- El código fuente editable está en `~/workspace/mundo_natural/` (`template.html` + `build.py`).
+En GitHub el juego va en **varios archivos** por el límite de subida
+(el archivo único de 15.4 MB rebotó con error 413 al subirlo); el juego
+publicado en GitHub Pages funciona igual, con los 988 Pokémon:
+- `index.html` — el código del juego y los datos ligeros (~0.87 MB).
+- `datos_sprites_1.js` … `datos_sprites_5.js` — los sprites de los 988
+  Pokémon partidos en 5 archivos de ~3.4 MB o menos, que el `index.html`
+  carga en orden antes de arrancar. Deben ir **todos junto al
+  `index.html`** en la raíz del repo; si falta alguno, el juego avisa
+  con un letrero amable y sigue funcionando (esos Pokémon se ven como
+  sombra). Cada hoja solo se decodifica cuando ese Pokémon aparece
+  cerca. Para que quepa, quieto/caminar van a resolución completa y
+  ataque/comer/herido/dormir a mitad de resolución con cuadros clave;
+  83 especies populares van 100% originales.
+- La versión de **un solo HTML** con todo embebido (~26 MB) sigue existiendo
+  en local (`your_files/mundo_natural/index.html`); es la misma, solo
+  que GitHub no la deja subir de una pieza.
+- El código fuente editable está en `~/workspace/mundo_natural/`
+  (`template.html` + `build.py`; versión GitHub: `build_github.py` +
+  `dividir_github.py`).
 
 ## Añadir más personajes
 Mándame el zip PMD del Pokémon (como el de Bulbasaur) y yo lo meto: se agrega una entrada
@@ -36,7 +47,8 @@ y en la función `biomaEn`.
 ## Publicar gratis
 **GitHub Pages:**
 1. Crea un repositorio nuevo en github.com (p. ej. `mundo-natural`), público.
-2. Sube `index.html` (y este `README.md`) a la rama `main`.
+2. Sube `index.html`, `datos_sprites_1.js` … `datos_sprites_5.js`
+   (y este `README.md`) a la rama `main`, todos en la raíz.
 3. En el repo: **Settings → Pages**.
 4. En "Build and deployment", Source: **Deploy from a branch**;
    Branch: **`main`** y carpeta **`/ (root)`** → **Save**.
@@ -44,7 +56,8 @@ y en la función `biomaEn`.
    `https://tunombre.github.io/mundo-natural/`.
 
 **itch.io (más fácil desde el móvil):** crea cuenta → "Upload new project" → tipo HTML →
-sube el `index.html` (o un zip con él) → marca "This file will be played in the browser".
+sube un zip con `index.html` + `datos_sprites_1.js` … `datos_sprites_5.js`
+(o el HTML único de ~26 MB) → marca "This file will be played in the browser".
 Queda en `tunombre.itch.io/mundo-natural`.
 
 Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderlo para no tener problemas.
@@ -194,18 +207,19 @@ Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderl
   noche; los de cueva viven en las cuevas; los acuáticos nadan en
   río/lagos/mar sin salir del agua. Al derrotarlos dan XP y a veces una baya
   (más seguido si su dieta es bayas/néctar/plantas/insectos).
-- **Todo dentro del HTML:** las 988 hojas, los datos de especies y las
-  miniaturas van embebidos en base64 dentro de `index.html`. Cada hoja
-  solo se decodifica a imagen cuando ese Pokémon aparece cerca o lo
-  eliges (caché de 40, libera las más viejas/lejanas). La carpeta
-  `sprites_juego/` queda como fuente para regenerar, pero el juego ya
-  no depende de ella.
-- **Publicar = subir solo `index.html`** (GitHub Pages o itch.io, un solo
-  archivo). Pesa ~26 MB (unos 20 MB con la compresión gzip de GitHub
-  Pages); la hoja típica pesa ~19 KB. No se redujo la calidad: las hojas
-  ya son WebP sin pérdida muy eficientes, recodificarlas con pérdida las
-  hacía más grandes y bajarles la resolución a la mitad les quitaba la
-  mitad de los píxeles originales.
+- **Todo dentro del HTML (versión local):** las 988 hojas, los datos de
+  especies y las miniaturas van embebidos en base64 dentro de un solo
+  `index.html` de ~26 MB que sigue existiendo en local. Cada hoja solo
+  se decodifica a imagen cuando ese Pokémon aparece cerca o lo eliges
+  (caché de 40, libera las más viejas/lejanas).
+- **En GitHub va partido por límite de subida:** ni el HTML único de
+  26 MB ni la versión ligera de 15.4 MB se pudieron subir de una pieza
+  (error 413), así que en el repo el juego es `index.html` (~0.87 MB,
+  código + datos ligeros) + `datos_sprites_1.js` … `datos_sprites_5.js`
+  (~3.4 MB o menos cada uno, 988 Pokémon entre todos), cargados en
+  orden antes de arrancar. Publicado en GitHub Pages funciona igual;
+  si falta un archivo de sprites, sale un aviso amable y el juego sigue
+  (esos Pokémon se ven como sombra).
 - **Multijugador:** la especie de cada jugador se sincroniza (el servidor
   valida el número 1-1025). Si ya desplegaste el servidor, vuelve a subir
   `servidor/server.js`.
