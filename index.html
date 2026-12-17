@@ -143,7 +143,7 @@
       <input id="servidorUrl" placeholder="URL del servidor multijugador (opcional, wss://…)">
     </div>
     <div id="entornos"></div>
-    <p class="pie">Teclado: WASD/flechas mover · X atacar · Espacio saltar · C comer · Z dormir · Enter chat 💬 &nbsp;|&nbsp; Móvil: joystick + botones A atacar · B comer · S saltar · Z dormir<br>🗺️ Mundo gigante 32400×24300 · ⛰️ sube montañas por rampas · 🕳️ 8 cuevas con hongos que curan mucho · 🏊 red de ríos, lagos, pantano, lago helado, oasis y mar al sur y al este para los Pokémon acuáticos<br>
+    <p class="pie">Teclado: WASD/flechas mover · X atacar · Espacio saltar · C comer · Z dormir · Enter chat 💬 &nbsp;|&nbsp; Móvil: joystick + botones A atacar · B comer · S saltar · Z dormir<br>🗺️ Mundo gigante 32400×24300 · ⛰️ sube montañas por rampas (🧗 los de tierra/roca trepan la pared) · 🕳️ 8 cuevas con hongos que curan mucho · 🏊 red de ríos, lagos, pantano, lago helado, oasis y mar al sur y al este para los Pokémon acuáticos<br>
     🎨 Sprites: PMD Sprite Collab (sprites.pmdcollab.org), licencia CC BY-NC 4.0 — fan game gratuito, sin fines comerciales</p>
   </div>
 
@@ -305,6 +305,22 @@ function puedeNadarId(id){ return nivelNadoId(id)>0; }
 function evitaAguaId(id){ const i=infoEspecie(id);
   return !!(i && !i.tipos.includes('agua') &&
     i.tipos.some(t=>['fuego','roca','tierra'].includes(t))); }
+// ---------- 🧗 Escalada (tipo tierra, y roca como pariente natural) ----------
+// Los de tierra/roca se agarran de la pared y suben/bajan acantilados
+// directamente, sin sendero. Más lento que caminar y da más hambre.
+// No escalan cascadas ni paredes bajo el agua.
+function puedeEscalarInfo(info){ return !!(info && (info.tipos||[]).some(t=>t==='tierra'||t==='roca')); }
+function puedeEscalarId(id){ return puedeEscalarInfo(infoEspecie(id)); }
+// ¿El punto (x,y) está pegado a una pared de otro piso (sin rampa/camino/agua)?
+function paredEn(x,y,dx,dy){
+  const h0=alturaEn(x,y);
+  for (const d of [18,34,52]){
+    const px=x+dx*d, py=y+dy*d;
+    if (esAguaProfunda(px,py)||esCamino(px,py)||esRampa(px,py)) continue;
+    if (alturaEn(px,py)!==h0) return alturaEn(px,py)>h0?1:-1;
+  }
+  return 0;
+}
 function esAguaProfunda(x,y){ return esAgua(x,y) && !esPuente(x,y); }
 function esOrilla(x,y){
   if (esAguaProfunda(x,y)) return false;
@@ -363,6 +379,7 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
   const altura = Math.max(0, sueloY - y);
   const info0 = infoEspecie(id);
   const nadando = !!(opts && opts.nadando);
+  const escalando = !!(opts && opts.escalando);
   const radioSombra = Math.max(9, Math.min(52, (info0 ? info0.esc*13 : 24))) *
     Math.max(0.45, 1 - altura/160);
   if (nadando){
@@ -377,6 +394,19 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
       ctx.ellipse(Math.round(x),Math.round(sueloY)+4,
         radioSombra*(0.7+fase*1.5), Math.max(3,radioSombra*0.3*(0.7+fase*1.5)),0,0,6.29);
       ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  } else if (escalando){
+    // Sombra pegada a la pared, un poco abajo, y piedritas que caen
+    ctx.fillStyle='rgba(0,0,0,.34)'; ctx.beginPath();
+    ctx.ellipse(Math.round(x)+4,Math.round(sueloY)+10,radioSombra*0.92,Math.max(4,radioSombra*0.42),0,0,6.29); ctx.fill();
+    ctx.fillStyle='rgba(120,95,70,.8)';
+    for (let i=0;i<4;i++){
+      const fase=((performance.now()*0.0016 + i/4 + (x*0.01)%1)%1);
+      ctx.globalAlpha=0.75*(1-fase);
+      ctx.beginPath();
+      ctx.arc(Math.round(x)+((i*17)%25)-12, Math.round(sueloY)+4+fase*30, 1.6+(i%2), 0, 6.29);
+      ctx.fill();
     }
     ctx.globalAlpha=1;
   } else {
@@ -401,7 +431,8 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
       !(info.fb && info.fb.swim);
     const balanceo = nadando ? Math.sin(performance.now()*0.005 + x*0.02)*2 : 0;
     const hundido = nadando && !floatReal ? ay*esc*0.24 : 0;
-    const dibY = y + hundido + balanceo;
+    const esfuerzo = escalando ? Math.sin(performance.now()*0.02 + x)*1.4 : 0;
+    const dibY = y + hundido + balanceo + esfuerzo;
     if (flash) ctx.filter = 'brightness(3)';
     if (nadando && !floatReal){
       ctx.save(); ctx.beginPath();
@@ -834,10 +865,13 @@ function esRampa(x,y){
   return false;
 }
 // ¿Se puede pasar de un punto a otro sin atravesar una pared de acantilado?
-function puedeCruzarAltura(x0,y0,x1,y1){
+function puedeCruzarAltura(x0,y0,x1,y1,escala){
   if (alturaEn(x0,y0)===alturaEn(x1,y1)) return true;
-  return esCamino(x1,y1)||esCamino(x0,y0)||
-         esRampa(x1,y1)||esRampa((x0+x1)/2,(y0+y1)/2);
+  if (esCamino(x1,y1)||esCamino(x0,y0)||
+      esRampa(x1,y1)||esRampa((x0+x1)/2,(y0+y1)/2)) return true;
+  // 🧗 Tierra/roca trepan la pared; nunca desde/hacia agua profunda
+  // (ni cascadas: el agua manda).
+  return !!escala && !esAguaProfunda(x0,y0) && !esAguaProfunda(x1,y1);
 }
 // Entradas de cueva, en la pared de una montaña/meseta (se entra caminando).
 // Cada una tiene su tema de cristales y suelo en el interior.
@@ -1177,7 +1211,7 @@ function crearSalvaje(x,y,contexto,especieForzada,optsEco){
     }
     cargarHoja(id);
     return prepararEco({x,y,dir:Math.random()*6.28,dirPMD:0,vel:0,hp:t.hp,maxhp:t.hp,tipo:t,
-      especie:id,info,bioma:contexto,nada:info.nada||0,enAgua:esAguaProfunda(x,y),
+      especie:id,info,bioma:contexto,nada:info.nada||0,escala:puedeEscalarInfo(info),escalando:false,enAgua:esAguaProfunda(x,y),
       acuatico:(info.nada||0)>=2||CONTEXTOS_AGUA.includes(contexto),
       estado:'pasea',espera:Math.random()*120,flash:0,ataqueCd:0,
       anim:'idle',cuadro:0,tick:0,accion:0}, optsEco);
@@ -1574,7 +1608,7 @@ function aplicarEvolucionSalvaje(c, distJ){
   if (!info){ c.evoDestino=null; c.estadoEco='decide'; return; }
   const prop = Math.max(0.15, c.hp/c.maxhp);
   c.especie = idNuevo; c.info = info; c.tipo = statsEspecie(info, idNuevo);
-  c.nada = info.nada||0; c.acuatico = c.nada>=2;
+  c.nada = info.nada||0; c.acuatico = c.nada>=2; c.escala = puedeEscalarInfo(info);
   c.maxhp = c.tipo.hp; c.hp = Math.max(1, Math.round(c.maxhp*Math.min(1,prop+0.3)));
   c.cria = false; c.escalaEco = 1; c.comidasEco = 0;
   c.edadEvo = 3600 + Math.random()*5400; c.evoDestino = null;
@@ -1748,6 +1782,12 @@ function actualizarEcologia(dt, lista){
         break; }
       case 'caza': {
         if (!c.presa || c.presa.hp<=0){ c.presa=null; c.estadoEco='decide'; break; }
+        // 🧗 La presa tierra/roca se refugia en la pared: si el cazador
+        // no escala y ya hay un piso de diferencia, pierde la cacería.
+        if (c.presa.escala && !c.escala && !enCueva &&
+            alturaEn(c.presa.x,c.presa.y)!==alturaEn(c.x,c.y)){
+          if (distJ<680) narrarEco(`🧗 ¡${nombreDe(c.presa)} trepó la pared y escapó de ${nombreDe(c)}! La montaña también protege.`);
+          c.presa=null; c.estadoEco='decide'; c.cazaCd=900; break; }
         const d=distancia(c,c.presa);
         const m=moverHacia(c,c.presa.x,c.presa.y,2.85,dt); vx=m.vx; vy=m.vy;
         if (d<46 && c.ataqueEcoCd<=0){
@@ -1871,6 +1911,18 @@ function actualizarEcologia(dt, lista){
     if (c.tick >= dursC[Math.min(c.cuadro,dursC.length-1)]){
       c.tick=0; c.cuadro=(c.cuadro+1)%dursC.length;
     }
+    // 🧗 Escalando la pared: más lento, con polvo y piedritas
+    c.escalando = false;
+    if (!enCueva && c.escala && (vx||vy) && !c.enAgua){
+      const vm=Math.hypot(vx,vy);
+      if (paredEn(c.x,c.y,vx/vm,vy/vm)!==0){
+        c.escalando=true; vx*=0.48; vy*=0.48;
+        if (distJ<620 && Math.random()<0.05)
+          efectosEco.push({x:c.x,y:c.y+6,t:55,icono:Math.random()<0.5?'💨':'🪨'});
+        if (distJ<620 && Math.random()<0.004)
+          narrarEco(`🧗 ${nombreDe(c)} trepa la pared de roca como si nada. Los de tierra y roca no necesitan sendero.`);
+      }
+    }
     // Movimiento con colisiones del mundo/cueva y agua según especie
     const oxC=c.x, oyC=c.y;
     if (enCueva){
@@ -1883,7 +1935,7 @@ function actualizarEcologia(dt, lista){
       if (!(c.nada>0) && esAguaProfunda(c.x,c.y) && c.estadoEco!=='chapotea'){
         c.x=oxC; c.y=oyC; // terrestre: el agua profunda lo frena
         if (c.objetivo) c.objetivo=puntoOrillaDesde(c.x,c.y);
-      } else if (!puedeCruzarAltura(oxC,oyC,c.x,c.y) && !c.enAgua &&
+      } else if (!puedeCruzarAltura(oxC,oyC,c.x,c.y,c.escala) && !c.enAgua &&
                  !(c.nada>0 && esAguaProfunda(c.x,c.y))){ // entrar al agua no es un acantilado
         c.x=oxC; c.y=oyC;
         if (c.objetivo) c.objetivo=puntoCerca(c,180); }
@@ -1909,11 +1961,11 @@ function actualizarEcologia(dt, lista){
 // ---------- Jugador ----------
 const jugador = { x:650,y:750,dir:0,anim:'idle',cuadro:0,tick:0,accion:0,accionTipo:'',
   hp:100,maxhp:100,hambre:100,xp:0,nivel:1,bayas:0,hongos:0,dormido:false,herido:0,ataqueCd:0,
-  comidas:0,descansos:0,saltoT:0,saltoDur:0,alturaSalto:0,nadando:false };
+  comidas:0,descansos:0,saltoT:0,saltoDur:0,alturaSalto:0,nadando:false,escalando:false };
 let entornoInicio = ENTORNOS[0];
 let jugando = false, tiempoDia = 0.32, biomaActual = '', biomasVisitados = new Set();
 let comioPrimeraVez = false, peleoPrimeraVez = false, avisoAgua = 0, avisoNado = 0;
-let avisoAcantilado = 0, vioMirador = false, vioAlturaColosal = false;
+let avisoAcantilado = 0, vioMirador = false, vioAlturaColosal = false, escaloPrimeraVez = false;
 let subzonaActual = '', subzonasVisitadas = new Set();
 // Cuevas: interior separado, con su propio mapa oscuro
 const CUEVA = { ancho:1600, alto:1100 };
@@ -2505,6 +2557,7 @@ function revelarNacimiento(entorno){
     (info.alt?` · 📏 ${info.alt} m · ⚖️ ${info.peso} kg`:'')+`</small>`+
     `<p>🏠 ${info.donde}</p><p>🍽️ ${info.come}</p>`+
     `<p>${info.nada>=2?'🏊 Vive en el agua: nada en río, lagos y mar.':info.nada===1?'🏊 Sabe nadar: puede cruzar ríos y lagos.':'🚶 No sabe nadar: cruza por los puentes y bebe en la orilla.'}</p>`+
+    (puedeEscalarInfo(info)?`<p>🧗 Escala acantilados: trepa las paredes de las montañas sin sendero.</p>`:'')+
     `<p>${textoLinea(id)}</p>`+
     `<button id="btnNacer">🌿 Nacer como ${info.n}</button>`;
   document.getElementById('btnNacer').onclick = ()=>empezar(entornoElegido, id);
@@ -2869,7 +2922,7 @@ function dibujarArbusto(a,camX,camY){
 function dibujarCriatura(c,camX,camY,t){
   const x=c.x-camX, y=c.y-camY;
   if (c.especie){
-    const arriba = dibujarEspecie(c.especie, c.anim, c.dirPMD, c.cuadro, x, y-(c.salto||0), c.flash>0, c.escalaEco||1, y, {nadando:!!c.enAgua});
+    const arriba = dibujarEspecie(c.especie, c.anim, c.dirPMD, c.cuadro, x, y-(c.salto||0), c.flash>0, c.escalaEco||1, y, {nadando:!!c.enAgua, escalando:!!c.escalando});
     if (c.icono && performance.now()<c.iconoHasta){
       ctx.font='17px sans-serif'; ctx.textAlign='center';
       ctx.fillText(c.icono, x+24, arriba+6+Math.sin(performance.now()*0.008+c.uid)*2.5);
@@ -2918,7 +2971,7 @@ function dibujarJugador(camX,camY,p){
   if (p.herido>0 && Math.floor(p.herido/3)%2===0) ctx.globalAlpha=0.45;
   const arriba = dibujarEspecie(p.especie || especieJugador, p.anim, p.dir,
                                 p.cuadro||0, x, y-(p.alturaSalto||0), false, 1, y,
-                                {nadando: p===jugador ? jugador.nadando : !!p.nadando});
+                                {nadando: p===jugador ? jugador.nadando : !!p.nadando, escalando: p===jugador && !!jugador.escalando});
   ctx.globalAlpha=1;
   if (p.dormido){
     ctx.fillStyle='#cfe6ff'; ctx.font='bold 20px sans-serif';
@@ -2981,8 +3034,21 @@ function paso(ahora){
         : (nivelNadoJ>=2 ? 0.72 : 1)) // acuático fuerte: rápido en agua, torpe en tierra
         * (!enCueva && esFango(jugador.x,jugador.y) ? 0.72   // lodo del pantano
          : !enCueva && esHielo(jugador.x,jugador.y) ? 1.08 : 1); // resbala en el hielo
+      // 🧗 Pegado a una pared y siendo tierra/roca: trepas despacio
+      const escalaJ = !enCueva && !jugador.nadando && puedeEscalarId(especieJugador);
+      const paredJ = escalaJ ? paredEn(jugador.x,jugador.y,dx,dy) : 0;
+      jugador.escalando = paredJ!==0;
+      if (jugador.escalando){
+        if (!escaloPrimeraVez){ escaloPrimeraVez=true; ganarXP(4);
+          narrar(paredJ>0
+            ? '🧗 ¡Te agarras de la roca y trepas la pared! Los Pokémon de tierra y roca escalan acantilados sin sendero. Despacio, eso sí, y da hambre.'
+            : '🧗 Bajas por la pared agarrándote de la roca, sin daño. Ser de tierra/roca tiene sus ventajas.'); }
+        if (Math.random()<0.10)
+          efectosEco.push({x:jugador.x,y:jugador.y+8,t:55,icono:Math.random()<0.5?'💨':'🪨'});
+      }
       const vel = 3.4 * (0.8+0.25*factorTamano(infoEspecie(especieJugador)||{}))/1.05 *
-        (jugador.hambre<=0 ? 0.65 : 1) * (jugador.saltoT>0 ? 1.12 : 1) * factorMedio;
+        (jugador.hambre<=0 ? 0.65 : 1) * (jugador.saltoT>0 ? 1.12 : 1) * factorMedio *
+        (jugador.escalando ? 0.45 : 1);
       let nx = jugador.x + dx*vel*dt, ny = jugador.y + dy*vel*dt;
       if (enCueva){
         const libreCueva=(x,y)=>dentroCueva(x,y) &&
@@ -3012,15 +3078,15 @@ function paso(ahora){
           const libre=(x,y)=>{
             if (y>23970 || x>32100) return false;
             if (esAguaProfunda(x,y)) return nivelNadoJ>0 || jugador.nadando; // evolucionaste en el agua: chapotea a la orilla
-            return puedeCruzarAltura(jugador.x,jugador.y,x,y) &&
+            return puedeCruzarAltura(jugador.x,jugador.y,x,y,puedeEscalarId(especieJugador) && !jugador.nadando) &&
               !solidosJugador.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14); };
           if (libre(nx,ny)){ jugador.x=nx; jugador.y=ny; }
           else { // deslizarse por el borde
             if (libre(nx,jugador.y)) jugador.x=nx;
             else if (libre(jugador.x,ny)) jugador.y=ny;
-            else if (!puedeCruzarAltura(jugador.x,jugador.y,nx,ny) && avisoAcantilado<=0){
+            else if (!puedeCruzarAltura(jugador.x,jugador.y,nx,ny,puedeEscalarId(especieJugador)) && avisoAcantilado<=0){
               avisoAcantilado=600;
-              narrar('Una pared de roca te bloquea ⛰️ Busca una rampa de tierra o sigue un camino para subir.');
+              narrar('Una pared de roca te bloquea ⛰️ Busca una rampa de tierra o sigue un camino para subir. (Los de tierra y roca sí trepan la pared 🧗)');
             }
           }
         }
@@ -3032,10 +3098,10 @@ function paso(ahora){
       if (jugador.saltoT<=0 && jugador.anim!==animMov){ jugador.anim=animMov; jugador.cuadro=0; jugador.tick=0; }
       acumuladoXP += dt;
       if (acumuladoXP>900){ acumuladoXP=0; ganarXP(2); } // XP por explorar
-    } else if (jugador.accion===0 && !jugador.dormido && jugador.saltoT<=0){
+    } else { jugador.escalando=false; if (jugador.accion===0 && !jugador.dormido && jugador.saltoT<=0){
       const animQuieto = jugador.nadando ? 'swim' : 'idle'; // flotando en el agua
       if (jugador.anim!==animQuieto){ jugador.anim=animQuieto; jugador.cuadro=0; jugador.tick=0; }
-    }
+    } }
     // 🏊 Estado nadando: entrar/salir del agua según tu especie
     const nadandoAhora = !enCueva && esAguaProfunda(jugador.x,jugador.y);
     if (nadandoAhora !== jugador.nadando){
@@ -3094,7 +3160,7 @@ function paso(ahora){
       narrar('¡Llegaste a la cima colosal! 🏔️☁️ Desde aquí tu mundo se ve infinito: selvas, ríos, desiertos y el mar a lo lejos, todo chiquito bajo las nubes. Eres el rey de la montaña.');
     }
     // Hambre y vida
-    jugador.hambre = Math.max(0, jugador.hambre - dt*(jugador.dormido?0.0016:0.0042)*entornoInicio.peligro*factorTamano(infoEspecie(especieJugador)||{})*(1+Math.max(0,altJugador-2)*0.22)); // frío de altura
+    jugador.hambre = Math.max(0, jugador.hambre - dt*(jugador.dormido?0.0016:0.0042)*entornoInicio.peligro*factorTamano(infoEspecie(especieJugador)||{})*(1+Math.max(0,altJugador-2)*0.22)*(jugador.escalando?1.9:1)); // frío de altura + esfuerzo de escalar 🧗
     if (jugador.hambre<=0){
       jugador.hp -= dt*0.02;
       if (Math.random()<0.004) narrar('Tu estómago ruge… necesitas comer bayas ya 🫐');
