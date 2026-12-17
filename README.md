@@ -10,8 +10,8 @@ peleas con criaturas salvajes y subes de nivel, con narración estilo TikTok.
 ## Cómo jugar
 - Al abrir, elige dónde naces: 🌿 Selva, 🌲 Bosque, 🌸 Pradera, 🏖️ Playa,
   🌵 Desierto, ❄️ Nieve o 🌋 Volcán. Cada entorno tiene su historia, comida y peligro.
-- **Teclado:** WASD/flechas mover · **X** o Espacio atacar · **C** comer · **Z** dormir/despertar · **Enter** chat.
-- **Móvil (horizontal):** joystick a la izquierda · botón **A** atacar · **B** comer · **Z** dormir · botón 💬 chat.
+- **Teclado:** WASD/flechas mover · **X** atacar · **Espacio** saltar · **C** comer · **Z** dormir/despertar · **Enter** chat.
+- **Móvil (horizontal):** joystick a la izquierda · botón **A** atacar · **B** comer · **S** saltar · **Z** dormir · botón 💬 chat.
 - Barras: ❤️ vida (verde/amarilla/roja), 🍎 hambre (baja con el tiempo; si llega a 0 pierdes vida)
   y barra azul de experiencia. Come bayas 🫐 de los arbustos con B/C junto a ellos.
 - Dormir recupera vida pero el hambre sigue bajando. Si te desmayas, despiertas donde naciste.
@@ -301,3 +301,38 @@ ambiente (pradera viva, bosque profundo, selva oscura, playa
 amarillenta, desierto seco, nieve escarchada, volcán quemado),
 degradado suave entre biomas y bordes de árboles redondos en fila
 donde el bosque/selva toca otro ambiente, sin tapar caminos ni spawns.
+suave (mezcla hacia el vecino) y manchas de luz/sombra por zonas, en
+vez de corte seco. Donde el bosque o la selva tocan otro ambiente se
+forma un borde de árboles redondos en capas, en fila y con colisión,
+sin tapar caminos, spawns ni cuevas. Verificado con
+`prueba_pasto.js` (patrones, ruido continuo, bordes sin encerrar).
+
+## ✨ Sprites nítidos, salto y tamaños reales (2026-12-17)
+
+- **Adiós borroso/bugueado:** las 988 hojas se reconstruyeron desde
+  PMDCollab a **resolución completa y sin pérdida**, con las 7
+  animaciones (quieto, caminar, atacar, herido, comer, dormir y
+  **saltar/Hop**) en 8 direcciones y todos sus cuadros. Antes, en la
+  versión de GitHub, ataque/comer/herido/dormir iban a mitad de
+  resolución y con cuadros recortados para caber en un archivo, y la
+  escala fraccionaria hacía píxeles disparejos. Ahora el lienzo va a
+  resolución real del dispositivo (DPR), sin suavizado
+  (`imageSmoothingEnabled=false`, `image-rendering:pixelated`),
+  posiciones redondeadas y escala en pasos de 0.5. El ancla es la real
+  de PMD (centro del cuadro + línea de suelo), así el cuerpo ya no se
+  desplaza entre animaciones. En GitHub los datos van partidos en
+  `datos_sprites_1..N.js` (<3.5 MB cada uno) para no degradar nada.
+- **Salto:** tecla **Espacio** o botón **S** en pantalla (junto a
+  A/B/Z en horizontal). La sombra se queda en el suelo y aterrizas
+  donde está tu sombra; saltar **no** cruza acantilados ni agua (las
+  colisiones mandan igual). Los salvajes saltan jugando y huyendo con
+  su animación Hop real. X sigue siendo atacar.
+- **Tamaños reales según Pokédex:** altura y peso de las 1025 especies
+  en `pokedex_biomas/tamanos.json` (PokéAPI). En pantalla la altura
+  va en proporción real acotada para jugar: 42px × (altura/0.7)^0.45
+  (Bulbasaur 0.7 m = 42px; Joltik 0.1 m ≈ 18px; Charizard 1.7 m ≈
+  63px; Onix 8.8 m ≈ 131px; Wailord 14.5 m ≈ 164px, tope 170px).
+  Jugador y salvajes con la misma escala; crías de manada a mitad del
+  adulto. Los grandes tienen más vida/daño y hambre, los chicos son
+  un poco más lentos; la revelación de nacimiento muestra 📏 altura
+  y ⚖️ peso.
