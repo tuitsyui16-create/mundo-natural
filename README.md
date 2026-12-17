@@ -292,3 +292,12 @@ Nv.16 → Venusaur Nv.32). Piedra/intercambio/amistad se simplifican a
 nivel + condición visible (noche, agua, cueva, volcán, amistad…); Eevee
 elige entre sus 8 ramas. Los salvajes también evolucionan si sobreviven
 y comen, y las formas finales son raras y fuertes, más en montaña/cueva.
+
+## 🌱 Pasto estilo Esmeralda con degradado por ambiente
+
+Pasto recreado por código como la referencia: base clara, matitas
+oscuras en patrón desfasado y puntitos, con el color cambiando por
+ambiente (pradera viva, bosque profundo, selva oscura, playa
+amarillenta, desierto seco, nieve escarchada, volcán quemado),
+degradado suave entre biomas y bordes de árboles redondos en fila
+donde el bosque/selva toca otro ambiente, sin tapar caminos ni spawns.
