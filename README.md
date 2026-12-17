@@ -192,10 +192,14 @@ Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderl
   PMDCollab quedan fuera por ahora (solo tienen retrato; lista en el índice
   de sprites). 4 sin forma base se rescataron de su variante (Pyroar hembra,
   Falinks, Gimmighoul Roaming, Miraidon Low_Power).
-- **Elegir personaje:** primero eliges dónde naces y luego tu Pokémon entre
-  los que viven en ese entorno según la Pokédex (rejilla con miniaturas,
-  buscador por nombre/número, botón aleatorio). Al tocar uno ves dónde vive
-  y qué come, y naces como él. Bulbasaur siempre está disponible.
+- **Naces al azar, sin elegir 🎲:** eliges tu nombre y dónde naces, y el
+  destino te asigna un Pokémon de ese entorno según la Pokédex: forma
+  inicial de su línea evolutiva, ponderado por rareza (comunes más seguido
+  que raros) y **nunca legendario ni mítico**. Sin rejilla, sin buscador y
+  sin botón de cambiar: sale la revelación («El destino te hizo nacer
+  como… ¡Bulbasaur!») con su línea evolutiva y qué come, y entras con el
+  botón «Nacer». Líneas posibles por entorno: selva 14, bosque 95,
+  pradera 102, playa 56, desierto 9, nieve 79, volcán 23.
 - **Salvajes reales por bioma:** las criaturas dibujadas por código fueron
   reemplazadas por Pokémon que aparecen según el bioma/subzona/cueva donde
   estás, ponderados por rareza (comunes seguido, raros poco, legendarios y
@@ -223,7 +227,7 @@ Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderl
 - **Multijugador:** la especie de cada jugador se sincroniza (el servidor
   valida el número 1-1025). Si ya desplegaste el servidor, vuelve a subir
   `servidor/server.js`.
-- **Créditos en el juego:** pantalla de inicio y de elección muestran
+- **Créditos en el juego:** pantalla de inicio y de revelación muestran
   "Sprites PMD Sprite Collab · CC BY-NC 4.0 · fan game gratuito, sin fines
   comerciales". No vender ni poner anuncios.
 - Verificado: `node --check` cliente y servidor; prueba de pools
@@ -231,7 +235,7 @@ Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderl
   bioma, nocturnos mucho más de noche); prueba multijugador con especie
   sincronizada; vistas `vista_previa.jpg` (pradera) y `vista_volcan.jpg`
   compuestas con las hojas reales. No ejecutado en navegador real: conviene
-  abrirlo en horizontal y confirmar elección de personaje y fluidez.
+  abrirlo en horizontal y confirmar el nacimiento aleatorio y la fluidez.
 
 
 ## 🌿 Ecología viva (caza, rivalidades, simbiosis, comensalismo, manadas)
@@ -282,8 +286,8 @@ proceso que estás presenciando, estilo documental.
 
 ## 🧬 Evolución: naces chiquito y evolucionas
 
-Solo se elige la forma inicial de cada línea evolutiva (521 bases) y
-evolucionas jugando al llegar al nivel de tu línea (Bulbasaur → Ivysaur
+No eliges Pokémon: naces al azar en la forma inicial de una línea
+evolutiva de tu entorno, sin legendarios ni míticos, y evolucionas jugando al llegar al nivel de tu línea (Bulbasaur → Ivysaur
 Nv.16 → Venusaur Nv.32). Piedra/intercambio/amistad se simplifican a
 nivel + condición visible (noche, agua, cueva, volcán, amistad…); Eevee
 elige entre sus 8 ramas. Los salvajes también evolucionan si sobreviven
