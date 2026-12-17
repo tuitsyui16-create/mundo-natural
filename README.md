@@ -336,3 +336,36 @@ sin tapar caminos, spawns ni cuevas. Verificado con
   adulto. Los grandes tienen más vida/daño y hambre, los chicos son
   un poco más lentos; la revelación de nacimiento muestra 📏 altura
   y ⚖️ peso.
+
+## Mapa más grande + red de agua (SIN SUBIR todavía)
+- El mundo creció a **32400×24300** (1.5× por lado, 2.25× área) con la
+  geografía escalada de forma consistente; el costo por frame sigue
+  dependiendo de la vista, no del tamaño del mapa.
+- **Mucha más agua (10.3% → 19.4% de la superficie):** red de 11
+  afluentes que unen lagos con el río principal y el mar (con puentes
+  donde los cruzan los caminos y 2 cascadas), Pantano de la Selva con
+  nenúfares/juncos y orilla fangosa, Humedal de la Pradera, Lago Helado
+  con hielo transitable en el borde, lagos y lagunas nuevos en
+  bosque/pradera/selva, manantiales de montaña, 2 oasis con palmeras en
+  el desierto, bahías en la costa, mar del sur más grande y una franja
+  de mar al este (Bahía del Amanecer).
+- **Vida acuática por tipo de agua** (solo nadadores, según datos
+  reales): dulce (Magikarp, Goldeen, Poliwag, Psyduck, Lotad…), mar
+  (Tentacool, Wailmer, Wingull, Shellder…), pantano (Lotad, Surskit,
+  Wooper, Croagunk…), helada (Seel, Spheal, Piplup…), oasis (Marill,
+  Wooper, Lotad…). Manadas de peces, depredadores acuáticos y comida
+  peces/algas en el agua. Nacer en la playa da mucha más probabilidad
+  de ser un Pokémon acuático.
+- Verificado con BFS terrestre desde cada spawn (sin nadar se llega a
+  spawns, cuevas, picos y los 10 puentes) y BFS nadador por la red de
+  agua principal (`prueba_mapa_agua.js` en la carpeta fuente).
+- **Estado: SIN SUBIR.** Esta versión está lista en local
+  (`index.html` + `datos_sprites_1.js` … `datos_sprites_10.js`, cada
+  uno <3.5 MB) y se publicará cuando Pepeno lo pida.
+
+## 🏔️ Montañas colosales (SIN SUBIR todavía)
+Cordillera Colosal de 6 pisos hasta las nubes, Sierra Colosal de 5,
+cráter del volcán, senderos en zigzag, puentes colgantes entre picos,
+cascadas, nieve progresiva, vida de altura (roca/hielo/volador),
+viento y frío arriba con hambre más rápida y mirador con XP en la cima.
+Esta versión está lista en local y se publicará cuando Pepeno lo pida.
