@@ -86,7 +86,7 @@
     border-radius:14px;padding:6px 2px 5px;text-align:center;cursor:pointer}
   .cartaPoke.sel{border-color:#ffd93d;background:#fffbe8}
   .cartaPoke .mini{width:56px;height:56px;margin:0 auto;image-rendering:pixelated;
-    background-repeat:no-repeat}
+    background-repeat:no-repeat;background-image:var(--miniaturas)}
   .cartaPoke b{display:block;font-size:11.5px;line-height:1.15;margin-top:2px}
   .cartaPoke small{font-size:9.5px;opacity:.75}
   #detallePoke{width:min(760px,96vw);background:rgba(8,25,8,.85);border:2px solid rgba(255,255,255,.4);
@@ -217,6 +217,11 @@ function cargarDatosPokemon(){
   imgMiniaturas = new Image();
   if (MINIATURAS_EMBEBIDAS)
     imgMiniaturas.src = 'data:image/webp;base64,' + MINIATURAS_EMBEBIDAS;
+  // La hoja de miniaturas se pone UNA vez como variable CSS; cada tarjeta
+  // solo lleva su background-position (antes la URL iba mal concatenada
+  // dentro de un template literal y el navegador no cargaba nada).
+  document.documentElement.style.setProperty('--miniaturas',
+    `url("data:image/webp;base64,${MINIATURAS_EMBEBIDAS}")`);
   cargarHoja(especieJugador);
 }
 cargarDatosPokemon();
@@ -1737,7 +1742,7 @@ function miniaturaCSS(id){
   const i = DATOS.mini.orden.indexOf(id);
   if (i<0) return '';
   const celda = DATOS.mini.celda, cols = DATOS.mini.cols;
-  return `background-image:url('data:image/webp;base64,'+MINIATURAS_EMBEBIDAS+');background-size:${cols*celda}px auto;`+
+  return `background-size:${cols*celda}px auto;`+
          `background-position:${-(i%cols)*celda}px ${-Math.floor(i/cols)*celda}px;`;
 }
 function elegirPokemon(entorno){
