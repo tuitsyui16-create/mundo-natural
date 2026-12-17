@@ -279,3 +279,12 @@ proceso que estás presenciando, estilo documental.
   o escape), cohesión de manada, seguimiento simbiótico, rivalidad sin
   muertes y comensalismo con datos reales; costo ~0.3-0.5 ms por frame
   con 30 activos. No ejecutado en navegador real.
+
+## 🧬 Evolución: naces chiquito y evolucionas
+
+Solo se elige la forma inicial de cada línea evolutiva (521 bases) y
+evolucionas jugando al llegar al nivel de tu línea (Bulbasaur → Ivysaur
+Nv.16 → Venusaur Nv.32). Piedra/intercambio/amistad se simplifican a
+nivel + condición visible (noche, agua, cueva, volcán, amistad…); Eevee
+elige entre sus 8 ramas. Los salvajes también evolucionan si sobreviven
+y comen, y las formas finales son raras y fuertes, más en montaña/cueva.
