@@ -18,25 +18,10 @@ peleas con criaturas salvajes y subes de nivel, con narración estilo TikTok.
 - Hay ciclo día/noche, minimapa con los biomas y nombre del entorno al entrar.
 
 ## Archivos
-En GitHub el juego va en **varios archivos** por el límite de subida
-(el archivo único de 15.4 MB rebotó con error 413 al subirlo); el juego
-publicado en GitHub Pages funciona igual, con los 988 Pokémon:
-- `index.html` — el código del juego y los datos ligeros (~0.87 MB).
-- `datos_sprites_1.js` … `datos_sprites_5.js` — los sprites de los 988
-  Pokémon partidos en 5 archivos de ~3.4 MB o menos, que el `index.html`
-  carga en orden antes de arrancar. Deben ir **todos junto al
-  `index.html`** en la raíz del repo; si falta alguno, el juego avisa
-  con un letrero amable y sigue funcionando (esos Pokémon se ven como
-  sombra). Cada hoja solo se decodifica cuando ese Pokémon aparece
-  cerca. Para que quepa, quieto/caminar van a resolución completa y
-  ataque/comer/herido/dormir a mitad de resolución con cuadros clave;
-  83 especies populares van 100% originales.
-- La versión de **un solo HTML** con todo embebido (~26 MB) sigue existiendo
-  en local (`your_files/mundo_natural/index.html`); es la misma, solo
-  que GitHub no la deja subir de una pieza.
-- El código fuente editable está en `~/workspace/mundo_natural/`
-  (`template.html` + `build.py`; versión GitHub: `build_github.py` +
-  `dividir_github.py`).
+- `index.html` — TODO el juego en un solo archivo (~26 MB): los 988
+  Pokémon van embebidos dentro y solo se decodifican cuando aparecen
+  cerca. No necesitas ninguna carpeta para jugar ni publicar.
+- El código fuente editable está en `~/workspace/mundo_natural/` (`template.html` + `build.py`).
 
 ## Añadir más personajes
 Mándame el zip PMD del Pokémon (como el de Bulbasaur) y yo lo meto: se agrega una entrada
@@ -45,19 +30,12 @@ en el objeto `PERSONAJES` del código con sus hojas Idle/Walk/Attack/Hurt/Eat/Sl
 y en la función `biomaEn`.
 
 ## Publicar gratis
-**GitHub Pages:**
-1. Crea un repositorio nuevo en github.com (p. ej. `mundo-natural`), público.
-2. Sube `index.html`, `datos_sprites_1.js` … `datos_sprites_5.js`
-   (y este `README.md`) a la rama `main`, todos en la raíz.
-3. En el repo: **Settings → Pages**.
-4. En "Build and deployment", Source: **Deploy from a branch**;
-   Branch: **`main`** y carpeta **`/ (root)`** → **Save**.
-5. Espera 1-2 minutos: tu juego queda en
-   `https://tunombre.github.io/mundo-natural/`.
+**GitHub Pages:** crea cuenta en github.com → repositorio nuevo (p. ej. `mundo-natural`) →
+sube `index.html` → Settings → Pages → rama `main`. Tu juego queda en
+`tunombre.github.io/mundo-natural`.
 
 **itch.io (más fácil desde el móvil):** crea cuenta → "Upload new project" → tipo HTML →
-sube un zip con `index.html` + `datos_sprites_1.js` … `datos_sprites_5.js`
-(o el HTML único de ~26 MB) → marca "This file will be played in the browser".
+sube el `index.html` (o un zip con él) → marca "This file will be played in the browser".
 Queda en `tunombre.itch.io/mundo-natural`.
 
 Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderlo para no tener problemas.
@@ -211,19 +189,18 @@ Ojo: es un fan game con personajes de Pokémon; compártelo gratis y sin venderl
   noche; los de cueva viven en las cuevas; los acuáticos nadan en
   río/lagos/mar sin salir del agua. Al derrotarlos dan XP y a veces una baya
   (más seguido si su dieta es bayas/néctar/plantas/insectos).
-- **Todo dentro del HTML (versión local):** las 988 hojas, los datos de
-  especies y las miniaturas van embebidos en base64 dentro de un solo
-  `index.html` de ~26 MB que sigue existiendo en local. Cada hoja solo
-  se decodifica a imagen cuando ese Pokémon aparece cerca o lo eliges
-  (caché de 40, libera las más viejas/lejanas).
-- **En GitHub va partido por límite de subida:** ni el HTML único de
-  26 MB ni la versión ligera de 15.4 MB se pudieron subir de una pieza
-  (error 413), así que en el repo el juego es `index.html` (~0.87 MB,
-  código + datos ligeros) + `datos_sprites_1.js` … `datos_sprites_5.js`
-  (~3.4 MB o menos cada uno, 988 Pokémon entre todos), cargados en
-  orden antes de arrancar. Publicado en GitHub Pages funciona igual;
-  si falta un archivo de sprites, sale un aviso amable y el juego sigue
-  (esos Pokémon se ven como sombra).
+- **Todo dentro del HTML:** las 988 hojas, los datos de especies y las
+  miniaturas van embebidos en base64 dentro de `index.html`. Cada hoja
+  solo se decodifica a imagen cuando ese Pokémon aparece cerca o
+  naces como él (caché de 40, libera las más viejas/lejanas). La carpeta
+  `sprites_juego/` queda como fuente para regenerar, pero el juego ya
+  no depende de ella.
+- **Publicar = subir solo `index.html`** (GitHub Pages o itch.io, un solo
+  archivo). Pesa ~26 MB (unos 20 MB con la compresión gzip de GitHub
+  Pages); la hoja típica pesa ~19 KB. No se redujo la calidad: las hojas
+  ya son WebP sin pérdida muy eficientes, recodificarlas con pérdida las
+  hacía más grandes y bajarles la resolución a la mitad les quitaba la
+  mitad de los píxeles originales.
 - **Multijugador:** la especie de cada jugador se sincroniza (el servidor
   valida el número 1-1025). Si ya desplegaste el servidor, vuelve a subir
   `servidor/server.js`.
@@ -286,21 +263,43 @@ proceso que estás presenciando, estilo documental.
 
 ## 🧬 Evolución: naces chiquito y evolucionas
 
-No eliges Pokémon: naces al azar en la forma inicial de una línea
-evolutiva de tu entorno, sin legendarios ni míticos, y evolucionas jugando al llegar al nivel de tu línea (Bulbasaur → Ivysaur
-Nv.16 → Venusaur Nv.32). Piedra/intercambio/amistad se simplifican a
-nivel + condición visible (noche, agua, cueva, volcán, amistad…); Eevee
-elige entre sus 8 ramas. Los salvajes también evolucionan si sobreviven
-y comen, y las formas finales son raras y fuertes, más en montaña/cueva.
+- **No eliges Pokémon: naces al azar** 🎲 en la forma inicial de una
+  línea evolutiva de tu entorno, sin legendarios ni míticos. En la
+  revelación se ve la línea completa, p. ej. «Bulbasaur → Ivysaur (Nv.16) →
+  Venusaur (Nv.32)». Los Pokémon sin evolución también pueden tocarte.
+- Líneas posibles por entorno: selva 14, bosque 95, pradera 102, playa 56,
+  desierto 9, nieve 79, volcán 23.
+- Evolucionas al llegar al nivel de tu línea (datos PokéAPI: primera
+  evolución ~Nv.16-20, segunda ~Nv.32-40). Piedra/intercambio/amistad se
+  simplifican a nivel + condición visible: de noche/día, cerca del agua,
+  en cueva, bien alimentado, amistad (come y duerme bien), montaña/nieve,
+  volcán, bosque/selva, playa/mar o desierto. Eevee tiene sus 8 ramas y
+  **tú eliges** en qué convertirte según dónde y cuándo estés.
+- La evolución tiene secuencia con brillo y narración, no ocurre en mitad
+  de una pelea (se encola hasta estar tranquilo), conserva nivel/XP y
+  vida/hambre proporcionales, sube tu vida máxima y se sincroniza en
+  multijugador. Comer también da un poco de XP.
+- Los salvajes aparecen sobre todo en forma base; las intermedias son
+  menos comunes y las finales raras y fuertes (más en montaña/cueva).
+  Algunos evolucionan ante tus ojos si sobreviven y comen, y las manadas
+  mezclan crías base con un adulto ya evolucionado cuidándolas.
+- Si una evolución no tiene sprite en PMDCollab, se salta a la siguiente
+  con sprite (Pikipek → Toucannon) o la línea se detiene ahí (Pansear).
+  Mega/gigamax no son evolución normal.
+- Datos: `pokedex_biomas/evolucion.json` generado por
+  `pokedex_biomas/build_evolucion.py` desde PokéAPI
+  (`fuentes/pokemon_species.csv` + `pokemon_evolution.csv`).
 
 ## 🌱 Pasto estilo Esmeralda con degradado por ambiente
 
-Pasto recreado por código como la referencia: base clara, matitas
-oscuras en patrón desfasado y puntitos, con el color cambiando por
-ambiente (pradera viva, bosque profundo, selva oscura, playa
-amarillenta, desierto seco, nieve escarchada, volcán quemado),
-degradado suave entre biomas y bordes de árboles redondos en fila
-donde el bosque/selva toca otro ambiente, sin tapar caminos ni spawns.
+Terreno de pasto recreado por código como la referencia de Pepeno (sin
+pegar la imagen): base clara, matitas oscuras tipo «w» en patrón
+desfasado y puntitos sutiles, en patrones de 128×128 pre-renderizados
+por ambiente (cacheados, sin costuras en el mapa gigante y sin costar
+por frame). El color cambia para dar ambiente: pradera verde claro
+vivo como la foto, bosque más profundo, selva oscura saturada, playa
+con matas amarillentas, desierto con matas secas, nieve escarchada y
+volcán con pasto quemado/oliva y grietas. Entre biomas hay degradado
 suave (mezcla hacia el vecino) y manchas de luz/sombra por zonas, en
 vez de corte seco. Donde el bosque o la selva tocan otro ambiente se
 forma un borde de árboles redondos en capas, en fila y con colisión,
@@ -337,45 +336,162 @@ sin tapar caminos, spawns ni cuevas. Verificado con
   un poco más lentos; la revelación de nacimiento muestra 📏 altura
   y ⚖️ peso.
 
-## Mapa más grande + red de agua (SIN SUBIR todavía)
-- El mundo creció a **32400×24300** (1.5× por lado, 2.25× área) con la
-  geografía escalada de forma consistente; el costo por frame sigue
-  dependiendo de la vista, no del tamaño del mapa.
-- **Mucha más agua (10.3% → 19.4% de la superficie):** red de 11
-  afluentes que unen lagos con el río principal y el mar (con puentes
-  donde los cruzan los caminos y 2 cascadas), Pantano de la Selva con
-  nenúfares/juncos y orilla fangosa, Humedal de la Pradera, Lago Helado
-  con hielo transitable en el borde, lagos y lagunas nuevos en
-  bosque/pradera/selva, manantiales de montaña, 2 oasis con palmeras en
-  el desierto, bahías en la costa, mar del sur más grande y una franja
-  de mar al este (Bahía del Amanecer).
-- **Vida acuática por tipo de agua** (solo nadadores, según datos
-  reales): dulce (Magikarp, Goldeen, Poliwag, Psyduck, Lotad…), mar
-  (Tentacool, Wailmer, Wingull, Shellder…), pantano (Lotad, Surskit,
-  Wooper, Croagunk…), helada (Seel, Spheal, Piplup…), oasis (Marill,
-  Wooper, Lotad…). Manadas de peces, depredadores acuáticos y comida
-  peces/algas en el agua. Nacer en la playa da mucha más probabilidad
-  de ser un Pokémon acuático.
-- Verificado con BFS terrestre desde cada spawn (sin nadar se llega a
-  spawns, cuevas, picos y los 10 puentes) y BFS nadador por la red de
-  agua principal (`prueba_mapa_agua.js` en la carpeta fuente).
-- **Estado: SIN SUBIR.** Esta versión está lista en local
-  (`index.html` + `datos_sprites_1.js` … `datos_sprites_10.js`, cada
-  uno <3.5 MB) y se publicará cuando Pepeno lo pida.
+## 🏊 Natación (2026-12-17, lista en local, SIN subir a GitHub)
 
-## 🏔️ Montañas colosales (SIN SUBIR todavía)
-Cordillera Colosal de 6 pisos hasta las nubes, Sierra Colosal de 5,
-cráter del volcán, senderos en zigzag, puentes colgantes entre picos,
-cascadas, nieve progresiva, vida de altura (roca/hielo/volador),
-viento y frío arriba con hambre más rápida y mirador con XP en la cima.
-Esta versión está lista en local y se publicará cuando Pepeno lo pida.
+- **Quién nada (según Pokédex/tipo, campo `nada` en los datos):**
+  217 de 988 especies. Nivel 2 (168, nadadores fuertes): todo tipo
+  agua —incluidos duales agua/fuego, agua/roca, agua/tierra— más
+  curados como Dratini/Dragonite, Lugia, Latias/Latios, Eelektross,
+  fósiles marinos, Stunfisk, Dhelmise, Croagunk/Toxicroak, Eiscue y
+  Cetitan. Nivel 1 (49, saben nadar): anfibios y aves acuáticas
+  (Azurill, Turtwig y familia, Carnivine, Masquerain, Ursaluna,
+  Clodsire, Grimer, Sandygast/Palossand, Farfetch'd, Wattrel,
+  Delibird, Beartic, Avalugg, Goomy y familia, serpientes, Bidoof,
+  Eevee, Pikachu/Raichu, osos, mustélidos, Baxcalibur, Surskit…).
+  El resto (771) es terrestre: no entra a agua profunda, solo a la
+  orilla a beber; fuego/roca/tierra sin agua la evitan con narración
+  propia. La revelación de nacimiento dice si tu Pokémon nada.
+- **Animación:** hojas reconstruidas a resolución completa con bloque
+  `swim` solo para nadadores: 41 con Float real de PMD y 176 con
+  respaldo Walk/Idle semisumergido (cuerpo hundido y recortado bajo
+  la superficie), ondas/estela elípticas y sombra azul bajo el agua.
+  En tierra el acuático fuerte es torpe (×0.55 salvaje, ×0.72
+  jugador); en el agua es rápido (×1.3), el ocasional ×0.92-0.95.
+- **Jugador:** si tu especie nada, entras a río/lagos y exploras el
+  mar hasta la corriente (y≈15980, narración); si no, puentes como
+  antes y el salto no cruza agua profunda. Nadando puedes atacar,
+  saltar fuera del agua con chapoteo 💦, dormir flotando y, si tu
+  dieta es peces, pescar con B/C. Si evolucionas en el agua a una
+  especie que no nada, chapoteas hasta la orilla.
+- **Ecología:** los pools de río/mar solo traen nadadores. Los
+  acuáticos viven en agua abierta, cazan peces en el agua y pueden
+  amenazar presas que beben en la orilla; el depredador terrestre no
+  caza en agua profunda. El anfibio (nivel 1) sale a la orilla a
+  dormir; el fuerte duerme flotando. Un terrestre que cae al agua
+  chapotea 💦 hasta la orilla con narración documental.
+- **Multijugador:** la animación `swim` se sincroniza (servidor local
+  actualizado en `servidor/server.js`, sin desplegar); los remotos se
+  dibujan nadando con estela.
+- **Verificación:** `prueba_nadando.js` (acuático cruza el río con
+  animación swim, terrestre no entra, fuego evita y chapotea fuera,
+  jugador acuático entra/cruza/sale, pools río/mar solo nadadores,
+  caza acuática) + `node --check` del script del template y del
+  servidor. Foto: `vista_nadando.jpg` (composición con sprites
+  reales: Lapras/Squirtle/Magikarp nadando, Bulbasaur en la orilla,
+  Charmander lejos del agua).
+- **Estado:** regenerados el HTML local de un solo archivo y
+  `repo_git/` (index + 10 `datos_sprites_*.js`, todos <3.5 MB),
+  **sin push**: queda listo para cuando Pepeno diga «súbelo».
 
-## 🧗 Escalada tierra/roca
-Los Pokémon de tipo tierra (y roca) trepan las paredes de los
-acantilados directamente, sin sendero: despacio, con polvo y
-piedritas, y da más hambre. Los salvajes también escalan y pueden
-escapar de un depredador refugiándose en la pared. La pantalla de
-nacimiento avisa si tu Pokémon escala.
+## Mapa más grande + red de agua (2026-12-17, SIN SUBIR a GitHub)
+- **Mapa 32400×24300** (antes 21600×16200): 1.5× por lado, 2.25× área.
+  Toda la geografía (biomas, río, caminos, puentes, mesetas, cordilleras,
+  cuevas, spawns, subzonas) escalada 1.5× de forma consistente; velocidades
+  y tamaños de sprite sin escalar. Generación por celdas + culling igual:
+  los objetos activos en vista 1280×720 no crecieron (63–159 decor según
+  zona, límite de prueba 280).
+- **Agua: 10.3% → 19.4% de la superficie** (muestreo rejilla 60px;
+  dulce 5.40%, mar 12.19%, pantano 0.66%, helada 0.45%, oasis 0.69%).
+  Zonas como datos (`ZONAS_AGUA` elipses + `RIOS` polilíneas con ancho,
+  tipo dulce/mar/pantano/helada/oasis en `tipoAguaEn`).
+- **Red de afluentes (11):** Río de la Selva (lago selva → río principal,
+  puente donde lo cruza el camino selva-pradera), Arroyo de la Cascada
+  (Laguna de la Montaña → río, con cascada), Arroyo Helado (Lago Helado →
+  río, con cascada), Río Cristalino (Lago Cristalino → río), Arroyo del
+  Pantano (Pantano → Lago de la Selva), Arroyo del Humedal, Arroyo del
+  Manantial (Manantial de la Cordillera → Lago Cristalino), Arroyo de la
+  Laguna + Desagüe del Lago del Bosque, Arroyo de la Pradera (lago este →
+  mar, puente en la costa) y Arroyo del Oasis (Oasis Dorado → mar, puente
+  en la costa sureste). Río principal con 7 puentes (nuevos en y=15350
+  camino pradera-desierto y y=21100 costa); 10 puentes en total.
+- **Zonas nuevas:** Pantano de la Selva (nenúfares, juncos, orilla fangosa
+  lenta) + Humedal de la Pradera, Lago Helado (hielo transitable en el
+  borde, agua en el centro), Laguna de la Montaña, Manantial de la
+  Cordillera, Lago del Bosque, Laguna de la Selva, Lago de la Pradera
+  Este, Laguna de la Pradera, Oasis de las Palmeras (el Oasis Dorado de
+  siempre ahora es tipo oasis, con palmeras en la orilla), bahías
+  (Costa, Desierto, Amanecer al este, Volcán), mar del sur más grande
+  (costa ~y=22200 con bahías) y franja de mar al este (costa ~x=31500).
+  Corriente límite: y>23970 o x>32100. Orillas con arena degradada y
+  espuma como antes.
+- **Vida por tipo de agua** (`idsPoolAgua`, reglas sobre datos reales
+  tipo/bioma/nada/tamaño + ejemplos curados cortos; solo nadadores):
+  dulce 113 especies (Magikarp, Goldeen, Poliwag, Psyduck, Lotad…),
+  mar 69 (Tentacool, Wailmer, Wingull, Shellder…), pantano 26 (Lotad,
+  Surskit, Wooper, Croagunk, Barboach, Tympole, Palpitoad), helada 19
+  (Seel, Spheal, Piplup, Dewgong, Walrein…), oasis 66 chicas de
+  río/playa (Marill, Wooper, Lotad, Psyduck…) y en la orilla del oasis
+  se juntan los del desierto a beber. Manadas de peces (Magikarp,
+  Goldeen, Tentacool, Wingull…), depredadores acuáticos cazando en el
+  agua, comida peces/algas en el agua (jugador con dieta plantas también
+  come algas nadando). Nacer en la playa: pool con mar y peso ×3.2 para
+  nadadores fuertes. Terrestres cruzan por puentes; nadadores recorren
+  la red nadando.
+- **Verificación:** `prueba_mapa_agua.js` nueva (BFS terrestre rejilla
+  60px desde cada spawn: 93.6% de la tierra alcanzable y llegada sin
+  nadar a los 7 spawns, 8 cuevas, 2 picos y 10 puentes; BFS nadador
+  desde el pantano: 41051 celdas conectadas hasta lagos, río, mar del
+  sur, Oasis Dorado y Bahía del Amanecer; caminos nunca cruzan agua sin
+  puente; pools solo nadadores con curados presentes y frecuentes).
+  Actualizadas `prueba_mapa_grande.js`, `prueba_nadando.js` (pools de
+  los 5 tipos), `prueba_pools.js`, `prueba_pasto.js`,
+  `prueba_ecologia.js` (stubs que faltaban). Todas las pruebas pasan +
+  `node --check` del script extraído y del servidor (límites
+  32400×24300). De paso se arregló que quien chapotea se quedaba a unos
+  px de la orilla sin salir.
+- **Fotos:** `vista_agua.jpg` (1280×720, Pantano de la Selva con
+  Ludicolo/Seismitoad/Toxicroak/Quagsire/Lotad/Wooper nadando entre
+  nenúfares y juncos, Bulbasaur en la orilla fangosa; composición con
+  sprites reales) y `minimapa_completo.jpg` (1296×972, compuesto desde
+  la geografía real muestreada cada 25px).
+- **Estado:** regenerados el HTML local de un solo archivo y `repo_git/`
+  (index + 10 `datos_sprites_*.js`, cada uno <3.5 MB, mismo número de
+  archivos), **SIN SUBIR**: nada de push a GitHub, queda listo para
+  cuando Pepeno diga «súbelo».
+
+## 🏔️ Montañas colosales (2026-12-17, SIN SUBIR a GitHub)
+- **Cordillera Colosal** (noreste): 6 pisos de altura hasta una cima entre
+  nubes y niebla; **Sierra Colosal del Bosque**: 5 pisos; cono del volcán
+  con cráter nivel 3. Caras de acantilado mucho más altas con estratos,
+  nieve progresiva por piso (roca → escarcha → nieve → cima blanca) y
+  silueta grande que se ve desde lejos.
+- **Senderos en zigzag** largos de subida a cada cima, **2 puentes
+  colgantes** entre picos (Sierra y Puente de las Nubes, con balanceo),
+  cascadas nuevas en ambas cordilleras y bayas de premio en las cimas.
+- **Vida de altura:** contexto `cima` desde el piso 4: dominan tipo
+  roca/hielo/volador/tierra (cabras, águilas…), finales más frecuentes.
+  Arriba pega el **viento y el frío**: narración al llegar al piso 4,
+  hambre baja más rápido según altura y mirador con +25 XP en la cima.
+- Colisión por altura intacta (pared bloquea, rampas/caminos suben);
+  minimapa con picos grandes según nivel. Verificado con
+  `prueba_montanas.js` (BFS: 94.2% tierra alcanzable sin nadar, cimas,
+  cuevas, puentes y spawns alcanzables; nadador pantano→mar conectado)
+  y el resto de pruebas en verde. Fotos: `vista_montana_base.jpg` y
+  `vista_montana_cima.jpg` (composiciones con sprites reales).
+- **Estado: SIN SUBIR.** Solo cambió `repo_git/index.html` (los 10
+  `datos_sprites_*.js` quedaron idénticos byte a byte); se publicará
+  junto con natación y mapa de agua cuando Pepeno diga «súbelo».
+
+## 🧗 Escalada tierra/roca (2026-12-17)
+- Interpretación: Pepeno escribió «escanear», casi seguro **escalar**
+  (venía de pedir montañas colosales). **133 especies** de tipo tierra
+  (y roca como pariente natural) trepan caras de acantilado directamente,
+  sin sendero: jugador se pega a la pared y sube/baja con joystick o
+  flechas, a ~45% de velocidad, con temblor de esfuerzo, polvo y
+  piedritas cayendo, sombra en la pared y hambre ×1.9 escalando.
+  Narración +4 XP la primera vez. No escalan cascadas ni paredes desde
+  agua profunda; bajar no hace daño.
+- Salvajes tierra/roca también escalan (atajos entre pisos, refugio):
+  si una presa escaladora cambia de piso y su cazador no escala, la
+  cacería se pierde con narración. La revelación de nacimiento dice si
+  tu Pokémon escala.
+- Verificado con `prueba_escalada.js` (ESCALADA OK: Sandshrew/Geodude/
+  Onix sí, Bulbasaur no; pared real bloquea sin escalar y se trepa
+  escalando; BFS escalador llega a ambas cimas sin sendero) y
+  `node --check`. GIF: `escalando_montana.gif` (Sandshrew y Geodude
+  trepando, composición con frames reales).
+- **Estado:** local un solo HTML + `repo_git/` listos; solo cambiaron
+  `repo_git/index.html` y `repo_git/README.md` (datos idénticos).
 
 ## ⛏️🕳️ Cuevas y excavar (2026-12-17)
 - Interpretación: Pepeno pidió «cuevas y excavar, y si está el Pokémon
@@ -408,239 +524,821 @@ nacimiento avisa si tu Pokémon escala.
   `repo_git/` listos para cuando diga «súbelo».
 
 ## 🕳️🍽️ Cuevas extendidas bajo todo el mapa + más comida (2026-12-17)
-- **Red subterránea oculta bajo TODO el mapa**: las **34 bocas** de cueva
-  (14 visibles con letrero + **20 ocultas** tapadas con tierra, repartidas
-  por selva, bosque, pradera, playa, desierto, nieve y volcán) están
-  unidas por galerías en las mismas coordenadas del mundo: entras en la
-  pradera y puedes salir en el bosque, la montaña o el desierto sin ver
-  el sol. Minimapa subterráneo con galerías, cámaras y bocas.
-- **6 cámaras**: Cristales, **Lago Oscuro** y **Río Oscuro** (agua bajo
-  tierra: los acuáticos nadan ahí), Cámara Helada y las profundas
-  **Caverna Profunda** y **Cámara de Magma** (nivel 3: especies raras y
-  fuertes, tesoro de bayas doradas, hongos dorados y cristales).
-- Salidas ocultas se abren excavando desde arriba **o desde abajo** con E.
-  Vida subterránea por profundidad (manadas de Zubat, depredadores de
-  cueva) y multijugador en la zona `subterraneo` compartida.
-- **26 tipos de comida** según dieta Pokédex y bioma: bayas azules, rojas
-  (curan más) y doradas (XP + velocidad), fruta, plátano, coco, nueces,
-  semillas, néctar, miel, raíces, hierbas, tuna de cactus, hielo, nieve,
-  carbón, minerales, cristal comestible, hongos y hongos dorados, algas,
-  peces chicos y grandes, insectos, energía del sol y restos. Nodos de
-  comida crecen en cada ambiente, **inventario** con iconos (si estás
-  lleno guardas en vez de comer), tu dieta aprovecha mejor su comida y
-  los salvajes buscan la suya específica.
-- Verificado con `prueba_subterraneo_comida.js` (SUBTERRANEO-COMIDA OK:
-  BFS subterráneo conecta las 34 bocas y 6 cámaras, 26 comidas válidas,
-  todas las dietas con comida) y el resto de pruebas en verde.
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Local un solo HTML
-  + `repo_git/` listos; solo cambiaron `repo_git/index.html` y este README.
+- Pepeno: «Que sea cuevas extendida por todos el mapa ocultas bajo
+  tierra también andar más tipos de comida».
+- **Red subterránea**: 34 bocas (14 visibles + 20 ocultas) unidas por
+  galerías con curvas en las mismas coordenadas del mundo (8.7% de la
+  superficie); 6 cámaras (Cristales, Lago Oscuro, Río Oscuro, Helada,
+  Caverna Profunda y Magma nivel 3 con tesoro). Río/lago oscuro
+  nadables, salidas ocultas excavables desde arriba o abajo, minimapa
+  subterráneo, vida por profundidad, zona multijugador `subterraneo`
+  (servidor actualizado, sin desplegar). Decor/comida por celdas
+  deterministas alrededor del jugador (culling).
+- **26 comidas** por dieta/bioma con nodos en cada ambiente, bayas de
+  colores con efectos, inventario con iconos, guardar si estás lleno,
+  dieta Pokédex aprovecha mejor, salvajes buscan su comida específica.
+- Verificado: `prueba_subterraneo_comida.js` OK (BFS 34 bocas + 6
+  cámaras), cuevas/excavar, ecología, mapa grande, multijugador y resto
+  en verde; `node --check` del juego y servidor. Ecología es aleatoria:
+  falló 1 de 6 corridas sin relación (5/5 después).
+- **Estado: SIN SUBIR.** Solo cambiaron `repo_git/index.html` y
+  `repo_git/README.md`; los 10 `datos_sprites_*.js` idénticos (md5).
 
 ## 💢 Más agresividad (2026-12-17)
-- Niveles por especie: 611 tranquilos, 192 territoriales, 158 agresivos
-  y 27 muy agresivos (Primeape, Gyarados, Sharpedo, Tyranitar, Garchomp,
-  Hydreigon, Krookodile, Pangoro, Fearow…).
-- Territorio marcado (círculo rojo + arañazos); aviso gruñendo con 💢 y
-  embestida si invades o te acercas a su cría/comida. Ataque en grupo
-  (Beedrill, Spearow…), nocturnos más bravos de noche, contraataque si
-  los atacas, más XP al derrotarlos. Huir/esconderse/nadar/escalar
-  funciona y vuelven a su territorio.
-- Verificado con `prueba_agresividad.js` y el resto de pruebas en verde.
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
-  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+- Pepeno: «Añade más agresividad a algunos Pokémon».
+- **Niveles por especie**: 611 tranquilos, 192 territoriales, 158
+  agresivos y 27 muy agresivos (Primeape, Gyarados, Sharpedo, Tyranitar,
+  Garchomp, Hydreigon, Krookodile, Pangoro, Fearow…), por curados +
+  reglas de comportamiento/dieta/tipo/tamaño. La mayoría sigue tranquila.
+- Territorio marcado con círculo punteado rojo y arañazos; si invades,
+  te acercas a su cría o a su comida: aviso gruñendo con 💢 y luego
+  persecución con embestidas. Ataque en grupo (Beedrill, Spearow,
+  Mankey/Primeape, Carvanha/Sharpedo nacen en grupo y se suman).
+  Nocturnos más bravos de noche. Si los atacas, los agresivos
+  contraatacan en vez de huir. Dan más XP (+35% por nivel) y pegan más.
+- Huir funciona: salir del territorio, esconderse en madriguera/cueva,
+  nadar o escalar donde no llegan los calma y vuelven a su zona.
+- Verificado: `prueba_agresividad.js` AGRESIVIDAD OK (Primeape persigue,
+  Bulbasaur no, huida y madriguera calman, Beedrill en grupo) y resto de
+  pruebas en verde; `node --check` del juego y los 10 datos. GIF:
+  `pokemon_agresivo.gif` (composición con frames reales).
+- **Estado: SIN SUBIR.** Solo cambiaron `repo_git/index.html` y
+  `repo_git/README.md`; los 10 `datos_sprites_*.js` idénticos (md5).
 
-## ⚔️ Ataques, debilidades/resistencias y estadísticas (2026-12-17)
-- **103 ataques** en español con tipo, categoría físico/especial/estado,
-  potencia, precisión, enfriamiento propio y efectos (quemadura,
-  veneno, parálisis, ralentiza, dormir/congelar, drenaje que cura y
-  mejoras como Danza Espada, Agilidad, Fortaleza y Acua Aro). Aprendes
-  por tipo y nivel (naces con Placaje, Ataque Rápido y el ataque de tu
-  tipo; mejores a Nv.7/14/22/32/44/58/74), máximo 4 equipados: **Q** o
-  **1-4** cambian de ataque, botón **⚔️** en móvil, chip en el HUD con
-  ataque/tipo/potencia. Alcance según el ataque: frontal corto,
-  disparo/rayo largo o alrededor contra varios.
-- **Tabla de tipos clásica** ×2/×0.5/×0 con duales que se multiplican
-  (hielo ×4 contra planta/volador; eléctrico no afecta a tierra), con
-  «¡Es muy eficaz!», icono del tipo y daño flotante.
-- **Estadísticas base reales** (PokéAPI) de las 988 especies
-  (PS/Atq/Def/AtqEsp/DefEsp/Vel) en nacimiento, HUD, subir de nivel y
-  evolucionar; daño con fórmula estilo juegos (nivel, potencia,
-  Atq/Def o AtqEsp/DefEsp, STAB ×1.5, efectividad) y vida máxima desde
-  tu PS + nivel.
-- Los **salvajes tienen nivel** (etapa/rareza/zona; visible junto a su
-  nombre) y pelean con sus ataques: agresivos/depredadores buscan
-  ventaja de tipo contra ti y contra su presa, tranquilos usan
-  Placaje. Efectos de estado con icono para todos, sin gore; ecología
-  y multijugador intactos.
+## ⚔️ Ataques, debilidades/resistencias y estadísticas (2026-12-17, SIN SUBIR)
+- **103 ataques** con nombre en español, tipo, categoría
+  físico/especial/estado, potencia, precisión, enfriamiento propio y
+  efecto (quemadura, veneno, parálisis, ralentiza, dormir/congelar,
+  cura al drenar y mejoras Danza Espada/Maquinación/Agilidad/
+  Fortaleza/Acua Aro/Danza Dragón). Se aprenden por tipo y nivel:
+  naces con Placaje, Ataque Rápido y el ataque icónico de tu tipo
+  (Charmander: Ascuas; Bulbasaur: Látigo Cepa + Picotazo Veneno), y
+  desbloqueas mejores a Nv.7/14/22/32/44/58/74. Máximo **4 equipados**
+  (Placaje + los mejores con daño + 1 mejora); **Q** o **1-4** cambian
+  de ataque, botón **⚔️** en móvil, y el chip del HUD muestra el ataque
+  listo con su tipo (color) y potencia. Alcance según el ataque: corto
+  frontal, disparo/rayo largo o alrededor golpeando a varios.
+- **Debilidades y resistencias clásicas** (×2/×0.5/×0; con dos tipos se
+  multiplican: hielo ×4 contra planta/volador, planta ×0.25 contra
+  fuego/volador, eléctrico no afecta a tierra). Narración «¡Es muy
+  eficaz!» / «No es muy eficaz...» / «No le afecta…», icono del tipo y
+  número de daño flotante.
+- **Estadísticas base reales** (PokéAPI) de las **988 especies**:
+  PS/Atq/Def/AtqEsp/DefEsp/Vel visibles en la revelación de nacimiento,
+  en el HUD y al subir de nivel/evolucionar. El daño usa la fórmula de
+  los juegos adaptada (nivel, potencia, Atq/Def o AtqEsp/DefEsp, STAB
+  ×1.5, efectividad, tamaño suave): Charmander Nv.5 con Ascuas pega 17
+  a Bulbasaur contra 5 de Placaje. Tu vida máxima sale de tu PS base +
+  nivel (Snorlax aguanta mucho más que Charmander) sin romper
+  hambre/curación.
+- **Los salvajes también pelean con sus ataques** y tienen nivel según
+  etapa/rareza/zona (profundo y cima, más nivel; se ve junto a su
+  nombre): agresivos y depredadores eligen el ataque con ventaja de
+  tipo contra ti o contra su presa (la caza con ventaja es más rápida
+  y la presa resistente aguanta más), los tranquilos usan Placaje.
+  Efectos de estado con icono sobre la cabeza para ti y para ellos;
+  quemadura/veneno dañan por tiempo (a los salvajes los dejan débiles,
+  sin gore) y Acua Aro cura poco a poco. Ecología, manadas, simbiosis
+  y multijugador intactos (la animación de ataque ya se sincronizaba).
 - **Créditos y licencia:** catálogo de ataques y tabla de tipos
   adaptados de **PokéSurvivor de JPTER78**
   (https://github.com/JPTER78/pokesurvivor), licencia **PolyForm
-  Noncommercial 1.0.0** (uso no comercial con atribución).
+  Noncommercial 1.0.0** (uso no comercial con atribución; la tabla aquí
+  es la clásica ×2/×0.5/×0, sin el suavizado del original).
   Required Notice: Copyright 2026 JPTER78 (https://github.com/JPTER78/pokesurvivor)
-  Estadísticas base: PokéAPI.
-- Verificado con `prueba_ataques.js` y el resto de pruebas en verde
-  (ecología aleatoria falla a veces como antes); `node --check` del
-  juego y los datos. Foto: `vista_ataques.jpg` en local.
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
-  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+  Estadísticas base: PokéAPI. El aviso también va en la pantalla de
+  inicio y en la revelación de nacimiento del juego.
+- Verificado con `prueba_ataques.js` (ATAQUES OK: 103 ataques, 988
+  especies con stats y ataque, fuego ×2, eléctrico ×0, duales ×4/×0.25,
+  STAB, AtqEsp/DefEsp cambian el daño, desbloqueo por nivel, efectos y
+  elección con ventaja) y el resto de pruebas en verde (ecología es
+  aleatoria y falla a veces igual que antes de este cambio: la caza/
+  comensal dependen del hambre al nacer). `node --check` del template,
+  del HTML local, del `repo_git/index.html` y de los 10 datos.
+  Foto: `vista_ataques.jpg` (Charmander Ascuas contra Bulbasaur,
+  composición con sprites reales).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados y
+  listos; solo cambiaron `repo_git/index.html` y este README (los 10
+  `datos_sprites_*.js` idénticos byte a byte, md5). Se publica cuando
+  Pepeno diga «súbelo», junto con cuevas/subterráneo/agresividad.
 
 ## 🌦️ Terreno rico, climas y desastres naturales (SIN SUBIR)
-- Terreno por bioma: flores, helechos, charcos, dunas, conchas,
-  grietas de lava que queman, huellas/cristales de hielo, reflejos en
-  el agua, sombras de nubes, hojas/polen, luciérnagas y ceniza.
-- 9 climas según bioma/hora/altura (sol, nublado, lluvia, tormenta con
-  rayos, niebla, nevada, arena, calor, viento) con efectos en ataques
-  (lluvia: agua ×1.5 y fuego ×0.5; sol al revés), velocidad, visión,
-  hambre y comportamiento de los salvajes, que se refugian o salen
-  según el tiempo.
-- 7 desastres ocasionales con aviso (terremoto que abre una cueva
-  oculta, erupción, inundación, sequía, huracán, avalancha e incendio
-  que la lluvia apaga), refugio en cueva/madriguera/agua/altura según
-  el desastre, sin gore, y recuperación del terreno con comida nueva.
-- Verificado con `prueba_clima_desastres.js` y el resto de pruebas;
-  `node --check` del juego y los datos. GIF: `vista_clima.gif` en local.
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
-  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+- **Terreno más rico por bioma**: racimos de flores, helechos, rocas con
+  musgo, hongos decorativos, charcos con ondas cuando llueve, dunas con
+  sombra, huesos en el desierto, conchas en la playa, **grietas de lava
+  con brillo que queman si te paras encima** (los de fuego no), ceniza,
+  huellas y cristales de hielo en la nieve, brillos/reflejos del sol y la
+  luna en el agua, burbujas de lodo en el pantano y grietas en el hielo.
+  Sombras de nubes paseando, hojas/polen de día, luciérnagas de noche,
+  ceniza en el volcán y nieve en altura. Todo por celdas con culling:
+  el rendimiento móvil no cambia.
+- **9 climas por bioma, hora y altura** (cambian cada 1-2 min, chip en
+  el HUD y en el reloj): sol, nublado, lluvia, tormenta con rayos,
+  niebla, nevada, tormenta de arena, calor extremo y viento fuerte.
+  En la selva llueve seguido, en el desierto manda el calor/arena, en
+  la cima nieve/viento y el pantano de noche se llena de niebla.
+- **Efectos jugables**: lluvia potencia agua ×1.5 y apaga fuego ×0.5
+  (y cura quemaduras; los de planta se reviven), sol potencia fuego y
+  planta, tormenta potencia eléctrico pero los rayos son peligrosos
+  nadando o en la cima, arena daña a quien no sea tierra/roca/acero,
+  calor da hambre extra y castiga al hielo, nieve ralentiza salvo a
+  los de hielo, niebla reduce la visión, viento empuja (y acelera a
+  los voladores). Los salvajes reaccionan: se refugian/duermen con
+  tormenta/arena/nevada, los de agua/planta salen a jugar bajo la
+  lluvia y los de hielo se esconden del calor.
+- **7 desastres naturales ocasionales con aviso documental** (círculo
+  de peligro en el suelo, ~12 s para refugiarse, sin gore): terremoto
+  (tiembla la pantalla, caen piedras y la grieta **abre una boca
+  oculta** de la red subterránea), erupción (ceniza y ríos de lava
+  temporales), inundación (sube el agua; acuáticos felices, terrestres
+  a zonas altas), sequía larga (menos comida/hambre extra), huracán
+  en la costa (olas y viento que empuja), avalancha en la cordillera
+  e incendio forestal que **la lluvia apaga**. Refugio según desastre:
+  cueva/madriguera siempre, agua para incendio/erupción/sequía, altura
+  para inundación, volar para terremoto. Al terminar, el terreno se
+  recupera, crece comida nueva y ganas +10 XP si lo viviste.
+- Verificado con `prueba_clima_desastres.js` (CLIMA-DESASTRES OK:
+  distribución de climas por bioma/hora/altura, factores de ataque con
+  daño real Ascuas sol 29 vs lluvia 11, daño/velocidad/visión por
+  clima, desastres por bioma, refugios y decor de terreno) y el resto
+  de pruebas en verde (ecología/nadando aleatorias fallan a veces como
+  antes de este cambio). `node --check` del template, HTML local,
+  `repo_git/index.html` y los 10 datos. GIF: `vista_clima.gif`
+  (tormenta con rayo, Squirtle feliz y Charmander refugiado,
+  composición con sprites reales).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados;
+  solo cambiaron `repo_git/index.html` y este README (los 10
+  `datos_sprites_*.js` idénticos byte a byte, md5). Se publica cuando
+  Pepeno diga «súbelo», junto con lo acumulado sin subir.
 
-## 🏠🎒 Refugios e inventario (sin subir todavía)
-- Recolecta **materiales** de tu bioma (ramas, hojas, piedras, lodo,
-  seda, hielo, huesos, conchas, troncos, coral) caminando sobre ellos
-  o atacándolos, y construye tu **refugio con R** (botón 🏠 en móvil):
-  nido, madriguera reforzada, iglú, cabaña de hojas, tipi, refugio de
-  piedras, nido en el árbol, coral, telaraña o huesos según tu
-  especie y bioma.
-- Tu refugio es tu hogar: dormir ahí cura más y protege de clima y
-  desastres, tiene **cofre**, se **mejora a nivel 3** y se **repara**
-  tras un desastre. Si te desmayas cerca, despiertas en casa.
-- **Inventario con I** (botón 🎒): comida, materiales y objetos
-  especiales, con capacidad según tu tamaño y fuerza. Los salvajes
-  también cargan cosas, tienen su refugio, lo defienden y los
-  comensales pueden robarte comida.
+## 🏠🎒 Refugios construibles e inventario — SIN SUBIR
+- **Materiales por bioma** (10): ramas, hojas grandes, piedras, lodo,
+  seda, bloques de hielo, huesos, conchas, troncos y coral. Nodos en
+  cada bioma (selva hoja/seda, nieve hielo, mar coral/concha, desierto
+  hueso…): se recogen **caminando encima** o atacándolos, y vuelven a
+  crecer. El aviso dice cuánto te falta para tu refugio.
+- **Refugio según especie/bioma** (10): nido de ramas, madriguera
+  reforzada (tierra/roca), iglú (nieve/hielo), cabaña de hojas
+  (selva/playa), tipi de troncos (bosque), refugio de piedras
+  (montaña/volcán), nido en el árbol (voladores), refugio de coral
+  (acuáticos nadando), telaraña (bichos) y refugio de huesos
+  (desierto). Construir con **R** o botón 🏠: tarda unos segundos con
+  barra de progreso y partículas; alejarse cancela y devuelve
+  materiales. Queda en el mundo y en el minimapa.
+- **Es tu hogar**: dormir ahí con Z cura más que cueva/madriguera y
+  protege de clima y desastres; **cofre** para guardar/sacar comida y
+  materiales (22/32/42 según nivel); **mejora a nivel 2-3** (más
+  defensa, cofre y cura) y **reparación** tras un desastre (el
+  desastre golpea el refugio si está en su zona). Si te desmayas
+  cerca, despiertas en casa.
+- **Inventario completo con I** o botón 🎒 (horizontal): comida,
+  materiales y objetos especiales (pluma de voladores = velocidad,
+  escama de acuáticos = XP) con iconos y cantidades; comer/usar,
+  guardar en cofre y soltar al suelo. **Capacidad según tamaño y
+  fuerza** (Joltik 22, Bulbasaur 26, Onix 35, Wailord 41). HUD con
+  🎒 total/capacidad y nivel de refugio.
+- **Salvajes con inventario y refugio**: ~45% carga comida o un
+  material (se ve el iconito al llevarlo a casa), ~30% tiene su
+  refugio junto a su territorio con cofre y lo defiende; lleva su
+  carga a sus crías, la suelta si huye o pierde, y los comensales
+  (Murkrow, Meowth, Nickit…) te pueden **robar una comida** de la
+  mochila. Multijugador: refugios locales por jugador (sin tocar el
+  servidor).
+- Verificado con `prueba_refugios.js` (REFUGIOS-INVENTARIO OK:
+  recolectar→construir→dormir→cofre→mejorar→reparar, capacidad por
+  especie, refugio por tipo/bioma) y el resto de pruebas en verde
+  (ecología/nadando aleatorias como antes). GIF `vista_refugio.gif`
+  + foto `vista_refugio.jpg` (cabaña + inventario/cofre, composición
+  con sprites reales).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados;
+  solo cambiaron `repo_git/index.html` y README (los 10
+  `datos_sprites_*.js` idénticos byte a byte, md5). Se publica cuando
+  Pepeno diga «súbelo», junto con lo acumulado sin subir.
 
-## 🎬 Eventos documentales por bioma (sin subir todavía)
-- Como los TikToks de Los Archivos del Profesor Oak, pero en **todos
-  los biomas**: 48 eventos (4 por bioma: selva, bosque, pradera,
-  playa, desierto, nieve, volcán, montaña, río, mar, pantano y
-  subterráneo) con fases, protagonistas y narración documental.
-  Duelos de gigantes (Tyranitar vs Aggron), el tesoro de gemas de
-  Sableye disputado por Garchomp, Aron evolucionando tras sobrevivir,
-  rescates de crías, migraciones, nacimientos y fiestas.
-- Sigue la ✨ del minimapa: puedes mirar (XP), ayudar a un bando
-  atacando al antagonista, rescatar a la cría o robar el tesoro.
-  Uno cada pocos minutos cerca de ti, sin gore.
+## 🎬 Eventos documentales por bioma (SIN SUBIR)
+- Como el video de Los Archivos del Profesor Oak que subió Pepeno
+  (Aron sobreviviendo en la cueva, Sableye y su tesoro de gemas,
+  Garchomp peleando por él, Tyranitar vs Aggron/Steelix, evolución
+  dramática tras sobrevivir), pero **en todos los biomas pasan cosas
+  interesantes**: **48 eventos, 4 por bioma** (selva, bosque,
+  pradera, playa, desierto, nieve, volcán, montaña, río, mar,
+  pantano y subterráneo).
+- Cada evento tiene **fases** (aviso → acción → desenlace, ~33 s),
+  protagonistas con nombre e iconos 💢/❤️/👀/❗, **narración
+  documental** específica al inicio, en la acción y al final, y
+  círculo de escenario con título. Tipos de guion: duelo de
+  gigantes, caza, tesoro disputado, robo, rescate de cría, manada/
+  migración, nacimiento, refugio contra el clima, fiesta y
+  **evolución ante tus ojos** (Aron→Lairon, Larvitar→Pupitar,
+  Numel→Camerupt). Sin gore: nadie muere en el guion.
+- El jugador puede **mirar** (XP por presenciar el desenlace),
+  **huir** (si te alejas mucho se cancela), **ayudar** atacando al
+  antagonista o poniéndose junto a la cría (más XP + botín de
+  comida/material/objeto) o **robar el tesoro** parándose encima
+  (gemas, miel, perla, hongo dorado…).
+- **Frecuencia balanceada**: primer evento a los ~45 s y luego uno
+  cada 2.5-4.5 min cerca de ti, en tu bioma actual, sin saturar.
+  Indicador ✨ pulsante en el borde de pantalla y estrella en el
+  minimapa (también bajo tierra).
+- Respeta lo ya hecho: los protagonistas no rompen la ecología
+  (agresividad/caza no pisan el guion y al terminar vuelven a su
+  vida), convive con clima/desastres/refugios/ataques.
+- Verificado con `prueba_eventos_doc.js` (EVENTOS-DOC OK: 12
+  biomas × 4 eventos, los 48 completan fases con narración y
+  recompensa, ayudar/robar > mirar, Aron evoluciona a Lairon,
+  frecuencia sin saturar) y el resto de pruebas (ecología aleatoria
+  falla algunas corridas igual que antes de este cambio). GIF
+  `vista_evento_doc.gif` + foto `vista_evento_doc.jpg` (tesoro de
+  Sableye, composición con sprites reales).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/`
+  regenerados. Se publica cuando Pepeno diga «súbelo», junto con lo
+  acumulado sin subir.
 
-## ✨ Sprites de ataques (sin subir todavía)
-- Cada uno de los **103 ataques** ahora se ve con su sprite pixel-art
-  (llama, gota, burbuja, hoja, rayo, fragmento de hielo, roca,
-  telaraña, garra, mandíbulas, sombra, corazón…), coloreado por tipo
-  y animado según el ataque: proyectil con estela, rayo, golpe,
-  aura, nova, cono, meteoros, remolino o mejora. Lo usan el jugador
-  y los salvajes. Formas y paletas adaptadas de **PokéSurvivor de
-  JPTER78** (PolyForm Noncommercial; ver créditos).
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
-  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+## ✨ Sprites de ataques del fangame + revisión de virus (SIN SUBIR)
+- Pepeno pidió sacar los sprites de ataques que faltaran de
+  PokéSurvivor y revisar si el zip tiene virus. **El zip no trae PNG
+  de efectos**: trae **23 formas pixel-art generadas por código**
+  (`js/entities/vfx.js`: llama, gota, burbuja, hoja, rayo, fragmento,
+  roca, masa, aguja, estrella, estela, viento, telaraña, anillo,
+  media luna, nota, impacto, garra, mandíbulas, flecha, bola, sombra
+  y corazón), **paletas por tipo** y qué forma usa cada movimiento.
+  Se adaptaron a Mundo Natural: los **103 ataques** tienen sprite
+  propio (Ascuas=llama, Pistola Agua=gota, Impactrueno=rayo,
+  Látigo Cepa=hojas, Rayo Hielo=fragmento con rayo, Rayo=zigzag
+  eléctrico…), con proyectil/estela, rayo, golpe, aura, nova, cono,
+  meteoros, minas, remolino, terremoto y mejora según el
+  comportamiento, para jugador, salvajes (caza/rivalidad/defensa/
+  ataque a ti) y duelos documentales. Dibujo sin suavizado, píxel
+  nítido. Maquinación era el único sin forma en el original: flecha
+  psíquica. Script: `integrar_sprites_ataques.py` (solo lee el zip,
+  no ejecuta nada de adentro). Licencia PolyForm Noncommercial con
+  atribución a JPTER78, como ya estaba en créditos.
+- **Revisión de virus (estática, sin ejecutar nada del zip):** 15,640
+  entradas; 13,476 PNG de Pokémon (todos con cabecera PNG válida),
+  código JS/HTML/CSS, fuentes y documentos. **Ningún ejecutable**
+  (.exe/.dll/.bat/.ps1/.msi/.jar/.apk…), ninguna firma MZ/ELF/Mach-O
+  ni zip incrustado, sin rutas tramposas ni enlaces simbólicos. El
+  único `.sh` es una herramienta del autor para publicar su dominio
+  (compila y hace commit, sin descargas). Sin `eval`/`atob`/base64
+  largo en el juego (solo en una herramienta de tráiler y tests), sin
+  mineros de cripto, sin WebSockets ocultos. Sí se conecta a
+  servicios normales de un juego web si se juega en su sitio:
+  Firebase (cuentas/ranking/coop), su dominio pokesurvivor.com,
+  YouTube para saber si hay directo y WebRTC para cooperativo. No
+  hay ClamAV instalado aquí, así que fue revisión manual estática:
+  **no se encontró nada malicioso, pero eso no es garantía
+  absoluta**; como con cualquier fangame, mejor jugarlo en su web
+  oficial y no ejecutar scripts de herramientas si no hace falta.
+- Verificado con `prueba_sprites_ataques.js` (SPRITES-ATAQUES OK:
+  23 formas, 19 paletas, 103 ataques con visual, cada
+  comportamiento crea efectos y expiran, Ascuas vuela al objetivo)
+  y el resto de pruebas. GIF `sprites_ataques.gif` + foto
+  `sprites_ataques.jpg` (Ascuas, Pistola Agua, Impactrueno, Látigo
+  Cepa y Rayo Hielo; composición con sprites reales).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/`
+  regenerados; solo cambian `repo_git/index.html` y README (los 10
+  `datos_sprites_*.js` idénticos). Se publica cuando Pepeno diga
+  «súbelo», junto con lo acumulado sin subir.
 
-## 🌄 Terreno estilo Pokémon Reloaded/GBA (sin subir todavía)
-- Todos los entornos con terreno pixel-art nuevo: selva, bosque,
-  pradera con flores, playa con conchas, desierto con dunas, nieve
-  con cristales, volcán con basalto y grietas de brasa, mar y río
-  con olas animadas, pantano con nenúfares, lago helado con
-  grietas, caminos de tierra/piedra, montaña roca→nieve por
-  altura, acantilados con estratos, orillas escalonadas y
-  subterráneo de losas y roca. Árboles, pinos, palmeras, cactus,
-  hierba alta y flores también en pixel-art, con el degradado de
-  color por ambiente de siempre.
-- Crédito: terreno **recreado por código** en Mundo Natural,
-  inspirado en la estética GBA de **Pokémon Reloaded** (fangame de
-  F3R; cliente Android de Klisee). El APK oficial es solo el
-  emulador y no trae tiles, así que ningún asset salió de ahí.
-  Fan game gratuito, sin fines comerciales.
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo
-  cambiaron `index.html` y este README; los 10
-  `datos_sprites_*.js` idénticos.
+## 🌄 Terreno estilo Pokémon Reloaded/GBA (SIN SUBIR)
+- Pepeno pidió sacar el terreno gráfico de Pokémon Reloaded Android.
+  Se bajó el APK oficial (github.com/Klisee/pokemon-reloaded-android,
+  release v1.1.0, arm64-v8a, 40 MB) y se inspeccionó **solo como
+  datos** (sin instalar ni ejecutar nada): 316 entradas; los assets
+  son controles táctiles, shaders (`mods/*.ini`), fuentes, licencias
+  y un soundfont, y el motor es `libgm8emulator.so`. **El APK es solo
+  el cliente emulador: no trae el juego ni tiles/terreno**, así que
+  no había terreno que extraer.
+- Por eso el terreno se **recreó por código** con estética
+  Reloaded/GBA (pixel-art de bloques de 2px, misma resolución de
+  tile 32px, paleta por ambiente, bordes escalonados), sin afirmar
+  que salió del APK. Crédito en el juego: inspiración Pokémon
+  Reloaded (fangame de F3R; cliente Android de Klisee), sin assets
+  del APK. Scripts: `integrar_terreno_reloaded.py` +
+  `integrar_terreno_reloaded2.py`.
+- **Biomas/superficies cubiertos, todo con patrones cacheados
+  128×128** (canvas offscreen, se crea una vez): selva (hojas
+  grandes, sombra densa, flor exótica), bosque (agujas, piñas,
+  sombra de copa), pradera (florecitas pixel, hierba alta en
+  manchones), playa (ondas de arena, conchas), desierto (dunas,
+  grietas secas, piedritas), nieve (cristales, montículos,
+  huellas), volcán (basalto, ceniza, grietas con brasa), mar y río
+  (olas en chevrón animadas en 2 cuadros, espuma), pantano (lodo,
+  nenúfares, juncos, burbujas), lago helado (grietas y burbujas
+  bajo el hielo), camino de tierra/piedra (guijarros, losas,
+  variante con nieve), montaña por altura (roca→escarcha→nieve→
+  cima, bloques y grietas), acantilado (estratos + grietas pixel),
+  orillas y espuma escalonadas en bloques de 8px, y subterráneo
+  (suelo de losas por tema de cámara, pared de roca, río oscuro
+  animado). Decoración pixel-art: copas de árbol/selva, pinos
+  (con nieve), palmeras (frondas escalonadas + cocos), cactus,
+  hierba alta, flores, arbustos con hojas pixel; puentes con
+  vetas y clavos; boca de cueva con facetas.
+- Se mantiene: degradado por ambiente y mezcla entre biomas,
+  colisiones/spawns/puentes/cuevas/agua/montañas intactos (solo
+  cambió el dibujo), nítido sin suavizado, rendimiento móvil con
+  patrones cacheados.
+- Foto `terreno_reloaded.jpg` (1280×720, 12 entornos; composición
+  con las mismas paletas/patrones, no captura). Verificado con
+  `node --check`, `prueba_pasto.js` (PASTO+TERRENO OK: patrones de
+  los 11 biomas + camino/roca2-6/cueva cacheados),
+  `prueba_mapa_agua.js`, `prueba_montanas.js`,
+  `prueba_subterraneo_comida.js`, `prueba_cuevas_excavar.js` y
+  `prueba_mapa_grande.js`, todas en verde.
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/`
+  regenerados; solo cambian `repo_git/index.html` y README (los 10
+  `datos_sprites_*.js` idénticos byte a byte, md5). Se publica
+  cuando Pepeno diga «súbelo», junto con lo acumulado sin subir.
 
-## 🎮 Menú, carga, guardado e interacciones (sin subir todavía)
-- **Menú principal** con fondo de bioma animado y Pokémon caminando:
-  Jugar/Continuar, Nueva partida, Cómo jugar, Álbum y Créditos.
-- **Pantalla de carga** con barra de progreso real por etapas
-  (Pokédex, sprites, entorno, minimapa, ecología) y tips
-  documentales del Profesor Oak.
-- **Guardado en 3 ranuras** en tu navegador: continúa donde ibas
-  (posición, nivel, refugio y cofre, mochila, ataques, hora del
-  día, incluso bajo tierra). Guardado automático cada minuto, al
-  dormir y al salir; manual en pausa (P). Exporta/importa tu
-  partida como archivo JSON para llevarla a otro aparato.
-- **Más interacciones** con F o el botón ✋: acaricia y da comida a
-  los salvajes para ganar amistad ❤️, un compañero puede seguirte
-  🐾, empuja rocas 🪨, sacude árboles 🌳, pesca en la orilla 🎣,
-  duerme junto a otros 😴, marca lugares en el minimapa 📍 (M) y
-  colecciona los eventos documentales en tu álbum 🎬 (L).
-- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo
-  cambiaron `index.html` y este README; los 10
-  `datos_sprites_*.js` idénticos.
+## 🎮 Menú de jugar + pantalla de carga + guardado + interacciones (SIN SUBIR)
+- Pepeno pidió menú de jugar, pantalla de carga, guardar el progreso
+  y más interacciones. Flujo nuevo: **menú principal** horizontal
+  (fondo de bioma animado con Pokémon caminando, sprites reales;
+  Jugar/Continuar, Nueva partida, Cómo jugar, Álbum, Créditos;
+  nombre y servidor ahí) → **3 ranuras** → nombre/entorno →
+  nacimiento aleatorio → **pantalla de carga** → mundo. Continuar
+  salta directo a tu partida.
+- **Carga real por etapas** con barra y %: Pokédex, sprites de tu
+  especie y 8 vecinos del bioma (espera decodificación), celdas del
+  entorno por chunks con `await` entre tandas (no congela el móvil),
+  minimapa, ecología/recuperar historia. 11 tips documentales
+  rotando. Igual en local y en GitHub partido (mismo template).
+- **Guardado**: 3 ranuras en localStorage (`mn_ranura_1..3`) con
+  nombre, especie y miniatura, nivel, bioma y fecha/hora. Automático
+  cada minuto, al dormir, al salir/ocultar la pestaña; manual en
+  pausa (P/⏸️). Continúas donde ibas: posición y zona
+  (superficie/subterráneo, con cueva y regreso), vida/hambre/XP/
+  nivel/especie evolucionada, inventario, cofre y refugio,
+  madriguera, ataques equipados, eventos vistos (álbum), hora del
+  día, clima, biomas/subzonas/cámaras visitadas, entradas de cueva
+  abiertas, marcadores, amistades y rocas empujadas. Borrar con
+  confirmación. **Exportar/importar JSON** por ranura y desde pausa
+  (validado y saneado: especie existente, números clampados,
+  catálogos de comida/materiales). Multijugador: nombre/servidor de
+  la ranura se respetan y el progreso local persiste entre sesiones.
+  localStorage lleno/bloqueado: aviso amable, el juego sigue y se
+  sugiere exportar.
+- **Más interacciones** con F o botón contextual ✋ (móvil, cambia
+  según lo cercano; no tapa controles): hablar con salvajes
+  (acariciar ❤️, jugar 🎾, dar comida de tu mochila según su dieta,
+  invitar compañero 🐾 con 3 corazones —te sigue ~3 min, se renueva
+  acariciando—, sentarse/dormir junto 😴 con cura extra; los
+  agresivos gruñen 💢), empujar rocas 🪨 (tierra/roca/lucha,
+  grandes o Nv.12+: descubre comida o cueva oculta), sacudir
+  árboles 🌳 por fruta, pescar 🎣 en orillas con espera y pez según
+  zona (mar/helada/pantano/río), marcar lugares 📍 con M (12, en
+  minimapa, guardados) y **álbum** 🎬 de eventos documentales
+  vistos/ayudados/robados (L o menú/pausa).
+- Implementación en secciones claras `MENU-GUARDADO` del template
+  (script reproducible `integrar_menu_guardado.py`, idempotente;
+  aplicado sobre el template ya con el terreno Reloaded, sin pisar
+  ese trabajo). Pausa congela la simulación; salir al menú guarda y
+  cierra el WebSocket.
+- Verificado: `node --check`, `prueba_menu_guardado.js` nueva
+  (MENU-GUARDADO OK: guardar/cargar ranura completa, borrar,
+  exportar/importar + rechazo de basura, continuar
+  posición/inventario/refugio/subterráneo, almacenamiento lleno,
+  amistad/comida/compañero que sigue, roca/árbol/pesca/marcador/
+  álbum) y el resto de pruebas en verde (ecología sigue flaky como
+  antes: pasa unas corridas y falla otras; nacimiento actualizado
+  al nuevo flujo con carga). Fotos `menu_principal.jpg` y
+  `ranuras_guardado.jpg` (1280×720, composición con sprites reales,
+  no capturas; script `vista_menu_guardado.py`).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/`
+  regenerados (cada archivo <3.5 MB; incluye también el terreno
+  Reloaded sin subir). Se publica cuando Pepeno diga «súbelo»,
+  junto con todo lo acumulado sin subir.
 
-## 🌊🪽🗺️ Agua inmersiva, vuelo y mapa más grande (SIN SUBIR)
+## 🌊🪽🗺️ Agua inmersiva, vuelo y mapa más grande (2026-12-17, SIN SUBIR)
 
-- **Agua viva:** oleaje con espuma que avanza por la orilla, mareas
-  según la hora, crestas, fondo visible con algas y corales,
-  reflejos de sol/luna, burbujas, salpicaduras, estela, corrientes
-  que empujan al nadar (río, remolinos 🌀, tormenta) y vida
-  acuática: peces saltando, bancos, tortugas, tentáculos y aves
-  pescando. Cascadas con niebla y arcoíris.
-- **Vuelo 🪽:** 212 especies vuelan con **V** o el botón **🪽**
-  (Espacio/S = altura bajo/alto), sobre agua, acantilados y
-  montañas, con más hambre y tormenta que obliga a bajar. Los
-  salvajes migran en V, cazan desde el aire y escapan volando.
-- **Mapa 43200×32400:** continente este (tundra, glaciar, bambú,
-  sabana, cañón rojo), continente sur (manglar, arrecife de coral),
-  isla volcánica y archipiélago, unidos por puentes de tierra.
-  12 entornos de nacimiento, 41 cuevas con Gran Cámara de Cristal
-  y 64 eventos documentales en 20 biomas.
-- **Estado: SIN SUBIR.** `index.html` (~1.63 MB) + 10
-  `datos_sprites_*.js` (<3.5 MB cada uno) regenerados en local;
-  se publica cuando Pepeno diga «súbelo».
+- **Agua/mar inmersivos:** oleaje animado con espuma que avanza y
+  retrocede en la orilla, mareas según la hora, crestas en mar
+  abierto, fondo visible (arena, algas, corales, sombras de peces),
+  reflejos de sol/luna, burbujas, salpicaduras al entrar/saltar/
+  aterrizar, estela con ondas, anillos de lluvia y cascadas con
+  niebla, espuma y arcoíris. **Corrientes** que empujan al nadar:
+  el río baja al mar, los afluentes corren a su desembocadura, el
+  lago gira, hay remolinos 🌀 y en tormenta las olas grandes
+  zarandean y nadar cuesta más. Vida acuática visible con culling:
+  peces saltando, bancos bajo la superficie, tortugas, tentáculos
+  en el mar y aves pescando en picada (partículas con tope móvil).
+- **Vuelo 🪽:** 212 especies vuelan (110 fuertes de tipo volador/
+  alas claras + 102 planeadores/levitadores; Doduo/Dodrio no, sin
+  alas). Despegar/aterrizar con **V** o botón **🪽** (pasa a
+  🛬 ATERRIZAR), **Espacio/S** en el aire = altura bajo/alto.
+  Sombra que se achica, cruza agua/acantilados/árboles/montañas,
+  más velocidad y más hambre; aterriza donde sea salvo agua
+  profunda si no nada. Viento acelera, tormenta/huracán obliga a
+  bajar (busca orilla si estás sobre el mar). 94 especies con
+  animación PMD real de vuelo (FlapAround/Hover/Float, hojas
+  reconstruidas incrementalmente a resolución completa) y 118 con
+  respaldo walk/idle + aleteo/balanceo por código. Salvajes:
+  migración en V, caza desde el aire, percha para dormir, presas
+  que escapan volando. La revelación de nacimiento dice si vuelas
+  (o si volarás al evolucionar), el compañero volador sigue por el
+  cielo y el multijugador sincroniza vuelo/altura (servidor local
+  actualizado, **sin desplegar**: hay que redesplegarlo en Render
+  para que el vuelo se vea en línea; con el servidor viejo el juego
+  sigue funcionando sin sincronizar el vuelo).
+- **Mapa más grande: 43200×32400** (antes 32400×24300; +78% de
+  área) sin mover el continente viejo: **continente este** (tundra,
+  glaciar, bosque de bambú, sabana dorada, cañón rojo), **continente
+  sur** (manglar, sabana del sur, arrecife de coral) e **isla
+  volcánica** al sureste, con **archipiélago** de islitas en los
+  canales. Dos puentes de tierra (noreste y suroeste) para llegar
+  caminando; también nadando o volando. 8 terrenos nuevos con
+  paleta/decor propios (acacias, bambú, corales), comida,
+  materiales, clima, refugio según bioma, pools de vida salvaje y
+  2 eventos documentales cada uno (64 en total, 20 biomas). 5
+  entornos de nacimiento nuevos (sabana, bambú, manglar, glaciar,
+  isla volcánica; 12 en total, sigue aleatorio sin legendarios).
+  Ríos nuevos (cañón, bambú, manglar, glaciar, sabana del sur),
+  puentes, cascadas, relieve (cima del glaciar y cráter de la isla
+  nivel 3), 7 bocas de cueva nuevas (41 en total) con la **Gran
+  Cámara de Cristal** ampliada y galerías que conectan todo bajo
+  tierra. Minimapa más grande y legible (168×126). Guardado
+  compatible (posiciones acotadas al mapa nuevo) y límites de
+  multijugador cliente/servidor local actualizados. Rendimiento:
+  todo sigue por celdas/culling; el costo por frame depende de la
+  vista, no del tamaño del mapa.
+- Verificado: `node --check`, `prueba_agua_vuelo.js` nueva (TODO OK:
+  marea/oleaje, corriente empuja, remolino, vuelo cruza río con
+  animación fly, aterrizaje seguro, no-volador no despega, presa
+  escapa volando, tormenta baja), `prueba_mapa_grande.js`
+  actualizada (BFS terrestre llega a los 12 spawns, 41 cuevas,
+  picos y puentes; decor en vista ≤194) y el resto de pruebas en
+  verde (ecología flaky como antes: pasa unas corridas y falla
+  otras; nadando en verde en las repeticiones). Fotos
+  `agua_vuelo.jpg` + `agua_vuelo.gif`, `minimapa_nuevo.jpg` y
+  `terreno_sabana.jpg` (composiciones con sprites reales y
+  geografía real muestreada, no capturas; script
+  `vista_agua_vuelo_mapa.py`).
+- **Estado: SIN SUBIR.** Local un solo HTML (~36.1 MB) + `repo_git/`
+  regenerados (index ~1.63 MB + 10 `datos_sprites_*.js` de
+  3.23–3.39 MB, todos <3.5 MB; las hojas cambiaron por la
+  animación fly, así que los md5 son nuevos). Nada de push: se
+  publica cuando Pepeno diga «súbelo», junto con todo lo acumulado.
 
 ## 🤿 Profundidad del agua y buceo (SIN SUBIR)
 
-- **4 niveles:** orilla somera (fondo visible), agua media, agua
-  profunda (sombras grandes) y abismo en mar abierto (oscuro, con
-  lucecitas de Lanturn). Degradado de color y minimapa de
-  profundidad.
-- **Buceo con G o botón 🤿:** acuáticos fuertes hasta el abismo,
-  anfibios a lo profundo, con barra de aire 🫧, presión que da
-  hambre y velo submarino con rayos de luz. Tesoros hundidos 🦪,
-  cuevas submarinas y la sombra enorme que sube desde abajo…
-- **Estado: SIN SUBIR.** Solo cambió `index.html`; los 10
-  `datos_sprites_*.js` idénticos. Se publica cuando Pepeno diga
-  «súbelo».
+- **4 niveles de profundidad** en todo el agua: orilla somera (se ve
+  el fondo: arena, algas, corales), agua media, agua profunda
+  (sombras grandes abajo) y abismo en mar abierto (casi negro, con
+  lucecitas). El color oscurece en degradado por tile y el minimapa
+  pinta el agua profunda/abismo más oscura. Lagos grandes profundos
+  en el centro, arrecife medio, pantano somero, río centro medio.
+  Chip de clima con nivel y metros cuando nadas.
+- **Buceo con G o botón 🤿** (Espacio/S bajo el agua = subir un
+  nivel): acuáticos fuertes bajan hasta el abismo, anfibios curados
+  (Clodsire y cía.) a lo profundo, quien sabe nadar a agua media y
+  quien no nada solo chapotea en la orilla. Barra de aire 🫧:
+  el fuerte casi no gasta en media y gasta despacio en
+  profunda/abismo; el anfibio sale a respirar seguido. Sin aire:
+  emerges tosiendo (-6 PS). Presión/frío en profunda/abismo: más
+  hambre. Velo submarino azul con rayos de luz y lucecitas.
+- **Vida por profundidad:** superficie (Wingull, Lotad, Psyduck),
+  media (bancos), profunda (Sharpedo, Gyarados, Tentacruel,
+  Wailord) y abismo (Chinchou/Lanturn con luz, Relicanth, Huntail,
+  Gorebyss). Los pools cambian con la profundidad del punto; los
+  salvajes de profundidad se ven como sombra desde la superficie y
+  nítidos cuando buceas. **Sombra enorme** que sube desde abajo en
+  agua profunda/abismo con aviso documental: si te quedas buceando
+  puede aparecer Sharpedo/Gyarados.
+- **10 tesoros hundidos** (perla 🦪 objeto nuevo, cristal, escama,
+  coral) y **6 cuevas submarinas** que se recogen buceando encima;
+  quedan guardados en la partida. Refugio de coral nivel 2+: arco
+  con burbujas que te rellenan el aire cerca. 4 eventos
+  documentales nuevos de profundidad (68 en total): luces en el
+  abismo, la sombra que sube, tesoro del arrecife y dueño del lago.
+- Arreglo de paso: el límite de nado/caminata del mar quedó en el
+  mapa nuevo (43200×32400); antes cortaba en 32100/23970 y el mar
+  abierto del sur/este no se podía nadar entero.
+- Verificado: `node --check`, `prueba_profundidad.js` nueva (TODO
+  OK: niveles, capacidad, aire, tesoros/cuevas en agua, buceo al
+  abismo, sin aire emerge, sombra con aviso, pool del abismo) y el
+  resto de pruebas en verde salvo ecología flaky como antes (pasa
+  unas corridas y falla otras, sin relación con esto). Vista
+  `profundidad_buceo.jpg` + `.gif` (composición con sprites reales,
+  script `vista_profundidad.py`).
+- **Estado: SIN SUBIR.** Local un solo HTML (37,940,074 bytes) +
+  `repo_git/` regenerados (index 1,657,408 bytes + 10
+  `datos_sprites_*.js` de 3.23–3.39 MB, todos <3.5 MB; los datos
+  quedaron idénticos, solo cambió el index). Servidor local con
+  buceo sincronizado, sin desplegar. Se publica cuando Pepeno diga
+  «súbelo», junto con todo lo acumulado.
 
-## 🌄 Fondos e iconos de Pokémon Reloaded (SIN SUBIR)
+## 🌄 Sprites de Pokémon Reloaded desde Mega (SIN SUBIR)
 
-- 16 fondos de batalla «realistic» de **Pokémon Reloaded (F3R)**
-  —selva, playa, volcán, glaciar, cueva, mar…— como fondo del menú
-  principal (rotan) y de la pantalla de nacimiento según tu
-  entorno, más los iconos de categoría físico/especial/estado en
-  el chip de ataque. Uso no comercial, con créditos a F3R.
-- **Estado: SIN SUBIR.** Solo cambió `index.html`; los 10
-  `datos_sprites_*.js` idénticos. Se publica cuando Pepeno diga
-  «súbelo».
+- Pepeno pasó un link de Mega: bajó sin cuenta por la API pública
+  de Mega (descifrado con la clave del link, sin ejecutar nada).
+  Archivo: **«Proyecto Reloaded The Last Beta 1.9.3.2.zip»**,
+  207,668,736 bytes, SHA-256
+  `c714e7127c870e3ef4ae285254c3c6e05f502eecb1e5c062d105a8403a4a8f8b`.
+  Es el juego completo de F3R (GameMaker): 34,829 entradas,
+  26,613 sprites de batalla `.gmspr`, 6,380 GIF, 1,216 WAV.
+- **Revisión estática (sin ejecutar nada):** 3 EXE (juego +
+  2 herramientas del propio fangame), 0 scripts
+  (.bat/.ps1/.vbs/.js/.scr/.msi/.jar/.lnk), los 104 «.dll» son
+  datos de texto del juego (ninguno es PE real), sin URLs raras en
+  txt/ini. Sin evidencia de virus; como siempre, revisión estática
+  no es garantía absoluta. El zip se borró de /tmp tras extraer.
+- **Qué se pudo sacar:** los efectos de ataque y tiles del
+  overworld van dentro del ejecutable GameMaker cifrado
+  (entropía 8.0, protección GM8.1) y no se extrajeron sin
+  decompilar; los efectos de ataques siguen siendo los pixel-art
+  por código ya integrados. Sí salieron, de `data/`:
+  **16 fondos de batalla «realistic»** (selva, bosque, pradera,
+  playa, desierto, nieve, volcán, sabana, bambú, manglar, glaciar,
+  isla volcánica, cueva, mar, pantano, río; 480×270, ~454 KB) y
+  los **iconos de categoría** físico/especial/estado.
+- **Integrado:** fondo del entorno en la revelación al nacer,
+  fondos rotando cada 9 s en el menú principal (con los Pokémon
+  paseando encima) e icono de categoría en el chip de ataque.
+  Créditos a F3R / Pokémon Reloaded, uso no comercial, en menú,
+  revelación y pantalla de créditos. Assets en
+  `workspace/mundo_natural/sprites_reloaded/`, integrador
+  `integrar_reloaded.py`, prueba `prueba_reloaded.js` (OK) y vista
+  `reloaded_fondos.jpg`.
+- **Estado: SIN SUBIR.** Local un solo HTML (38,549,117 bytes) +
+  `repo_git/` regenerados (index 2,266,451 bytes; los 10
+  `datos_sprites_*.js` idénticos). Se publica cuando Pepeno diga
+  «súbelo», junto con todo lo acumulado.
 
 ## ⚔️🌄 Reloaded descompilado: sprites de ataques + suelos (SIN SUBIR)
-- Ejecutable GameMaker 8.0 de Pokémon Reloaded The Last Beta 1.9.3.2
-  descompilado (gamedata descifrado, sin ejecutar el juego): 3900
-  sprites y 270 backgrounds catalogados.
-- Los 103 ataques usan sprites reales de efectos de Reloaded
-  (Llamarada, ChorroAgua, Hoja, Rayo, BolaSombra…) y cada bioma su
-  suelo `bck_*` real. Crédito a F3R, uso no comercial.
-- **Estado: SIN SUBIR.** Solo cambió `index.html`; los 10
-  `datos_sprites_*.js` son los mismos de la vuelta anterior. Se
+- Pepeno: «Descompilalo». El ejecutable de Pokémon Reloaded The Last
+  Beta 1.9.3.2 es **GameMaker 8.0** (no Studio: no hay data.win).
+  Se descifró el gamedata embebido con la tabla de sustitución del
+  propio EXE (formato documentado, descifrador propio en C, sin
+  ejecutar el juego ni tocar su código) y se catalogaron **3900
+  sprites y 270 backgrounds**.
+- Integrado: ~41 sprites reales de efectos de ataque (spr_Llamarada,
+  spr_ChorroAgua, spr_Hoja, spr_Rayo, spr_BolaSombra, spr_Tornado2,
+  spr_psicoataque, spr_BolaVoltio, spr_explosion_fire…) mapeados a
+  las formas del sistema de ataques, así los 103 ataques usan el
+  sprite real de Reloaded (la forma `note` sigue procedural), y 18
+  suelos `bck_*` reales por bioma (bck_cesped, bck_cespedBosque,
+  bck_arena, bck_nieve, bck_cueva1, bck_ocean…) como base del
+  patrón de terreno, con el detalle por código encima. Créditos a
+  F3R, uso no comercial; sin redistribuir código del juego.
+- Assets: `workspace/mundo_natural/sprites_reloaded/fx_atlas.png` +
+  `suelo_atlas.png` (con mapas JSON); integrador
+  `integrar_reloaded_decomp.py`; prueba `prueba_reloaded_decomp.js`;
+  vista `reloaded_descompilado.gif/.jpg`.
+- **Estado: SIN SUBIR.** Local un solo HTML (38,649,632 bytes) +
+  `repo_git/` regenerados (index 2,366,966 bytes + 10 datos). Se
   publica cuando Pepeno diga «súbelo».
 
-## 🌄 Terreno generado desde tiles de Reloaded (SIN SUBIR)
-El terreno se genera desde los tiles bck_* reales de Pokémon Reloaded
-(F3R, uso no comercial con crédito): base espejada sin costuras,
-parches del mismo tile, variantes recoloreadas por bioma, caminos,
-roca de montaña y cuevas con tiles reales, transiciones entre biomas
-con el tile vecino, orilla bck_playa y acantilados con roca real.
+## 🌄 Terreno generado desde tiles de Reloaded (2026-12-17, SIN SUBIR)
+- Pepeno: «Del terreno úsalo para generar el mio». El terreno ya no es
+  solo el suelo bck_* de base: se genera desde los tiles reales de
+  Pokémon Reloaded (F3R, descompilado GM8.0, no comercial con crédito).
+- Generación por bioma: base espejada sin costuras + 16 parches
+  recortados del mismo tile con flips (patrón cacheado 128×128),
+  variantes recoloreadas donde falta tile (manglar, arrecife, helada,
+  tundra, isla volcánica) y detalle propio nuevo para sabana, manglar,
+  arrecife, cañón, glaciar, bambú, isla volcánica y tundra.
+- Caminos desde bck_tierra, roca de montaña por altura desde
+  bck_cueva2/bck_tierra/bck_hierba5/bck_nieve recoloreados, pared de
+  cueva bck_cueva2 oscurecido, agua de cueva bck_ocean2 oscurecido y
+  suelos de cueva alternando bck_cueva1/bck_cueva2.
+- Transiciones entre biomas con el patrón real del vecino desvanecido
+  (ya no velo de color), orilla con tile bck_playa y cara de
+  acantilado con textura de roca real por altura.
+- Colisiones, mapa 43200×32400, clima, guardado y menú intactos.
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados;
+  los 10 `datos_sprites_*.js` idénticos byte a byte, solo cambiaron
+  `repo_git/index.html` y `README.md` de esta vuelta (más lo acumulado).
 
-## ⚡ Lag y bugs (SIN SUBIR)
-Arreglo de rendimiento y bug de caminos/afluentes invisibles (`distSegmento` duplicada), caché de geografía por tile, decor pre-renderizada, HUD/minimapa con throttle y DPR adaptativo. Pendiente de publicar hasta que el autor diga «súbelo».
+## ⚡ Lag y bugs arreglados (SIN SUBIR)
+- **Bug grave**: `distSegmento` estaba definida dos veces y la de cuevas pisaba a la de geografía: los caminos de tierra y los ríos afluentes no se detectaban (NaN). Renombrada a `distSegmentoSub`; caminos y afluentes ya existen en el mapa.
+- **Caché de geografía por tile**: bioma/altura/camino/fango/hielo/profundidad/luz se calculan una vez por tile (antes ~1.488 llamadas/frame a 900×420). Medido en simulación: rejilla de 30 frames 470ms → 17ms (~28×).
+- **Decor pixel-art pre-renderizada**: cada copa de árbol eran ~136 fillRect/frame; ahora 1 drawImage por ejemplar.
+- **HUD/minimapa con throttle** (~12 Hz y ~8 Hz) y chip de ataque/botones sin reescribir innerHTML 60×/s.
+- **DPR adaptativo**: arranca en 1.5 (antes 2 = 4× píxeles) y baja a 1 si el FPS cae; sube si sobra.
+- En menú ya no se dibuja el mundo entero; en pausa se dibuja a ~10 fps.
+- Pruebas: nueva `prueba_lag_bugs.js`; ecología con azar con semilla y escenario de caza aislado (antes flaky); pasto actualizado al código nuevo.
+- Regenerado local un solo HTML + `repo_git/` listo, **sin publicar** hasta que Pepeno diga «súbelo».
+- Bugs extra de la auditoría: guardado ya no recorta el mapa nuevo al viejo (continuar en sabana/manglar/isla volcánica ya no te teletransporta), evolucionar nadando a una forma que no nada te deja en la orilla, empezar partida nueva ya no hereda cueva/evolución/marcadores de la anterior, HTML escapado en ranuras/álbum/marcadores importados y sessionStorage protegido.
+
+## 🌳 Bug: sacudir el árbol te dejaba pillado (SIN SUBIR)
+- Pepeno jugando: «cuando sacudes el árbol te quedas pillado». Causa:
+  `sacudirArbol` ponía `anim='attack'`, `accion=22`,
+  `accionTipo='sacudir'`, pero `accion` solo se liberaba si
+  `accionTipo===anim` al acabar el ciclo de animación. Nunca coincidía,
+  `accion` quedaba >0 para siempre y el movimiento exigía `accion===0`.
+  Mismo patrón en empujar roca, acariciar, excavar y construir refugio.
+- Arreglo: `jugador.accion` ahora es un temporizador que baja con `dt`
+  cada frame y se libera solo (con timeout de seguridad), y las
+  interacciones (sacudir/empujar/caricia/excavar/construir) se cancelan
+  al moverte. Pescar ya se cancelaba al moverse y construir alejándote
+  con reembolso; dar comida no bloqueaba. Reset de acción al empezar
+  partida y al salir al menú; no se apilan interacciones.
+- Regresión nueva `prueba_sacudir_arbol.js`: sacudir y moverse en 4
+  direcciones, quieto, repetir, junto a agua/acantilado/puente y todas
+  las interacciones hermanas.
+- Regenerado local un solo HTML + `repo_git/` listo, **sin publicar**
+  hasta que Pepeno diga «súbelo». Solo cambiaron los `index.html` y
+  este README/NOTAS; los 10 `datos_sprites_*.js` idénticos byte a byte.
+
+## ✨ Gráficos mejorados (SIN SUBIR)
+- Iluminación día/noche rica: crepúsculo dorado al amanecer/atardecer,
+  noche azul con halo cálido alrededor del jugador y viñeta suave
+  cacheada (también en cuevas). Sustituye al velo plano de antes.
+- Sombras suaves cacheadas (un drawImage) que se estiran y cambian de
+  lado según el sol, con sombra de contacto pegada a los pies.
+- Detalle fino disperso por bioma (matitas, flores, piedritas, huellas
+  en nieve), caminos con relieve de luz/sombra y oclusión ambiental al
+  pie de los acantilados.
+- Ataques con destello de impacto según tipo, evolución con anillo de
+  luz, rayos y estrellitas, y daño flotante más grande con rebote.
+- HUD/minimapa/botones/menú pulidos: panel con cristal, barras con
+  brillo, botones táctiles más grandes con relieve, anillo pulsante del
+  jugador en el minimapa.
+- Calidad adaptativa: si el FPS cae, bajan partículas/detalle/viñeta
+  (nivel gráfico 2→0) sin perder nitidez de sprites; al sobrar, sube.
+- Incluye el arreglo de sacudir el árbol (la acción se libera sola).
+- Foto antes/después: `graficos_antes_despues.jpg`. Prueba nueva:
+  `prueba_graficos.js`. Suite completa 28/28 en verde.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo» (repo_git listo:
+  solo cambiaron index.html + README frente a lo publicado; los 10
+  datos_sprites_*.js quedaron idénticos en contenido).
+
+## 🎛️ Botones contextuales (SIN SUBIR)
+- Pepeno: «También quítale los botones que no use el Pokémon». La
+  botonera táctil solo muestra lo que tu Pokémon puede usar ahora:
+  🪽 volar solo si vuela (y no bajo tierra; volando siempre queda
+  aterrizar), 🤿 bucear solo si bucea y está en el agua (buceando
+  queda emerger), E excavar solo excavadores (o en tu madriguera
+  para salir), B comer solo con comida en la mochila o alcanzable
+  cerca (nodo, arbusto, hongo, peces/algas nadando, sol/insectos
+  según dieta), 🏠 refugio solo con materiales completos para
+  construir, construyendo o con refugio propio, y ✋ interactuar
+  solo cerca de algo (salvaje, roca, árbol, orilla para pescar o
+  cueva oculta bajo tus pies, que el ✋ marca o abre si excavas).
+- Siempre quedan atacar, cambiar ataque, saltar, dormir y mochila;
+  joystick, chat y pausa igual. En el menú no sale botonera.
+- Los botones visibles se reacomodan en ranuras junto al pulgar
+  (abajo a la derecha, 62-68px), sin huecos ni encimes con el
+  joystick ni el minimapa en horizontal. Al evolucionar se
+  actualizan solos: si ganas vuelo aparece 🪽, si lo pierdes
+  desaparece y aterrizas seguro (ya existía el aterrizaje).
+- Las teclas (V/G/E/F/R/C) siguen existiendo y avisan breve si no
+  aplican a tu Pokémon o situación. Marcar lugar sigue en M.
+- Foto: `botones_contextuales.jpg` (Bulbasaur con 5 botones arriba,
+  Squirtle en el río con 8 abajo). Prueba nueva:
+  `prueba_botones_contextuales.js`. Suite completa 29/29 en verde.
+- Incluye gráficos mejorados y el arreglo de sacudir el árbol.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo» (repo_git
+  listo: solo cambiaron index.html + README frente a lo publicado;
+  los 10 datos_sprites_*.js idénticos byte a byte).
+
+## ⚡ Lag al cargar terreno (SIN SUBIR)
+- Pepeno: «Quita el lag ala hora de cargar terreno». Causa medida: al
+  cruzar a zona nueva el frame pagaba de golpe generar celdas enteras
+  (mediana ~4.5 ms, p95 ~7.9 ms, peor ~21.7 ms en escritorio; en móvil
+  más), datos de tiles nuevos, crear el patrón del bioma al entrar y,
+  cada cierto rato, el vaciado total de la caché de tiles que
+  recalculaba la vista completa (~22 ms). Las rocas empujadas además
+  generaban hasta 16 celdas de golpe cada 12 frames.
+- Arreglo: precarga en anillo alrededor del jugador y hacia donde se
+  mueve, con presupuesto de ~1.1-2.4 ms por frame según calidad
+  adaptativa (time-slicing). Las celdas se generan por pedazos con un
+  generador (`generarCeldaGen`/`avanzarCelda`, misma semilla: celda
+  idéntica a la de antes, verificado por hash contra la versión
+  anterior), los tiles de geografía se adelantan por filas, los
+  patrones de bioma/terreno se precalientan uno por frame (también en
+  el menú y en la pantalla de carga) y el dibujo ya nunca genera
+  celdas en el frame: lo que falte aparece en los siguientes frames.
+- Geografía exacta más barata (mismos resultados): costas solo cerca
+  del mar, altura sin pagar esAgua/esPuente sin meseta, sin `**2` ni
+  `Math.hypot` en los caminos calientes. Celda completa: mediana
+  ~2.0-2.7 ms; tile nuevo: ~48 µs → ~13 µs; rejilla completa tras
+  vaciado: ~22 ms → ~3.2 ms. La caché de tiles ya expulsa solo los
+  2500 más viejos, nunca se vacía entera. Hojas de sprites con
+  `decoding='async'`.
+- Medición (simulación volando a 9 px/frame cruzando biomas, 900
+  frames): peor precarga por frame ~3.0 ms, 0 frames >32 ms y 100%
+  de celdas visibles listas antes de llegar. Prueba nueva:
+  `prueba_carga_terreno.js`. Sin quitar contenido ni bajar nitidez.
+- Incluye botones contextuales, gráficos mejorados y el arreglo de
+  sacudir el árbol.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo» (repo_git
+  listo: solo cambiaron index.html + README frente a lo acumulado;
+  los 10 datos_sprites_*.js idénticos byte a byte, md5 verificados).
+
+## 🌫️ Mapa con niebla de guerra (SIN SUBIR)
+- Pepeno: «Ahora el mapa que solo muestre el terreno donde estés y
+  no todo», y foto siempre de cómo quedó. El minimapa de superficie
+  y el de la red subterránea solo muestran el terreno explorado: lo
+  no visitado va en niebla oscura con borde suave (canvas de niebla
+  cacheado de 72×54, un píxel por celda de 600px, escalado con
+  suavizado; solo se rehace al revelar celdas nuevas).
+- Se revela al caminar/nadar/bucear cerca (radio 1750), más volando
+  (2700 bajo, 3900 alto) y menos bajo tierra (1150, rejilla
+  separada). El revelado es barato: solo si te moviste >270px,
+  cambiaste de zona o de radio. El minimapa muestra tu % explorado.
+- Refugio, marcadores, evento ✨, bocas de cueva, nombres de cámara
+  y otros jugadores solo salen en zona explorada o muy cerca
+  (<2400px en tu misma zona).
+- Guardado: lo explorado va en la ranura como bits en base64
+  (3888 celdas por zona, ~650 caracteres por zona) y se restaura al
+  continuar. Partida nueva: sin explorar salvo tu nacimiento
+  (radio 2200). Partidas viejas sin niebla: se revela solo tu
+  posición, tu refugio y tus marcadores, no todo el mundo.
+- Foto: `niebla_mapa.jpg` (mapa real en niebla con solo el camino
+  pradera→bosque→playa explorado, 4.9%). Prueba nueva:
+  `prueba_niebla_mapa.js` en verde (revelar, ocultar, vuelo revela
+  más, cueva menos, guardado ida/vuelta y corrupto).
+- Incluye lag al cargar terreno, botones contextuales, gráficos
+  mejorados y el arreglo de sacudir el árbol.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo» (repo_git
+  listo: index.html + README; los 10 datos_sprites_*.js con los
+  mismos tamaños de antes, todos <3.5 MB).
+
+## 🧬 Habilidades de Quetzal + terreno GBA (SIN SUBIR)
+- Pepeno subió la ROM de Pokémon Quetzal y pidió: «añade las
+  habilidades de los Pokémon, terreno más parecido al de Pokémon».
+  Lectura estática de bytes, sin ejecutar la ROM ni emulador; no se
+  redistribuye la ROM. Créditos a los autores de Quetzal en el juego,
+  uso no comercial.
+- Extraído de la ROM: nombres de habilidades en español (320) y
+  habilidades por especie (normal 1, normal 2 y oculta) de la tabla
+  de stats, validada contra los stats base conocidos: calza en 878
+  especies hasta la 905. Gen 9 (906-1025) va curada/respaldo por
+  tipo porque su orden interno en Quetzal es otro. Total: 1018
+  especies con habilidad asignada; el resto cae a habilidad por tipo.
+- Cada Pokémon nace con UNA habilidad (12% la oculta si tiene),
+  salvajes incluidos. Se muestra en la revelación de nacimiento, en
+  el chip de ataque del HUD, al nacer/evolucionar por narración y se
+  guarda en la ranura. Al evolucionar cambia a una de la nueva forma.
+- Efectos jugables: Espesura/Mar Llamas/Torrente/Enjambre (poca
+  vida), Intimidación, Agallas, Adaptable, Experto, Potencia Bruta,
+  Multiescamas, Filtro/Roca Sólida, Sebo; inmunidades Levitación,
+  Absorbe Elec./Agua (cura), Pararrayos, Colector, Piel Seca,
+  Absorbe Fuego, Herbívoro, Come Tierra y Superguarda; Robustez
+  aguanta con 1 PS; contacto Electricidad Estática/Cuerpo
+  Llama/Punto Tóxico/Efecto Espora/Piel Tosca; velocidad Clorofila,
+  Nado Rápido, Ímpetu Arena, Quitanieves, Pies Rápidos, Impulso;
+  clima al aparecer Llovizna/Sequía/Chorro Arena/Nevada; Cura
+  Lluvia, Hidratación, inmunidades a estados (Insomnio, Inmunidad,
+  Ignífugo, Cuerpo Puro...); Recogida/Miel/Cosecha encuentran comida.
+- Terreno más Pokémon/GBA: los tilesets de Quetzal salieron como
+  gráficos LZ77 pero sin sus paletas/metatiles no salen limpios, así
+  que la estética GBA se recreó por código sobre el suelo Reloaded
+  cacheado: rejilla sutil de 16px, manchones de hierba alta con
+  borde oscuro, flores, chevrones de agua y ondulaciones de arena,
+  por bioma, sin tocar colisiones ni rendimiento (patrones cacheados).
+- Foto: `habilidades_quetzal.jpg`. Prueba nueva
+  `prueba_habilidades.js`; suite completa 32/32 en verde +
+  `node --check` del template y de los generados.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo» (local un
+  solo HTML ~38.7 MB; repo_git listo, index ~2.34 MiB + 10
+  datos_sprites_*.js <3.5 MB; incluye niebla de mapa, lag de
+  terreno, botones contextuales, gráficos y sacudir árbol).
+
+## 🌳 Árboles con IA (SIN SUBIR)
+12 árboles pixel-art generados con IA por bioma (frondoso, fruta, anciano,
+pino, pino de nieve, palmera, selva, bambú, cactus, acacia, manglar y
+quemado de volcán), con colisión y sacudida como antes.
+
+## 🕳️ Cuevas con IA (SIN SUBIR)
+7 bocas nuevas con sprites generados con IA por bioma y 7 cámaras
+temáticas (hongos luminosos, fósiles, cristal gigante, hielo, lava,
+tesoro y lago subterráneo ampliado): 48 bocas y 15 cámaras conectadas.
+
+## ⛏️💎 Fondo de cuevas + vetas minerales excavables (SIN SUBIR)
+- Fondo interior más rico por código cacheado/calidad adaptativa, sin
+  regresar lag: paredes con capas, estratos y grietas; suelo con
+  piedritas, grietas y destellos minerales; charcos con onda y reflejo;
+  estalactitas arriba con gota cayendo, estalagmitas abajo de varios
+  tamaños y columnas donde se juntan, con paleta por tema (roca, hielo,
+  lava, cristal, hongos, fósil, lago). Brillo de cristales/hongos/vetas
+  raras, polvo cayendo en la luz y luz alrededor del jugador.
+- Vetas minerales visibles en paredes/suelo dentro de la cueva, que se
+  excavan ya dentro con E/botón contextual si tu Pokémon excava o tiene
+  garra (tierra/roca, acero, lucha, Sableye y curados): carbón, hierro,
+  cobre y mineral comestible cerca de la superficie; cristal y oro en
+  profundidad 2; gema, fósil mineral y piedra evolutiva (objeto especial)
+  en profundidad 3. Aviso «algo brilla en la pared» para vetas raras.
+- Las vetas se agotan (×2-4), quedan como roca picada y se regeneran
+  con el tiempo. Van al inventario (si la mochila está llena no se pierde
+  la veta): el mineral se come según dieta; hierro/cobre/oro/gema/
+  cristal/carbón refuerzan el refugio desde la mochila junto a él; con
+  gema u oro puedes intercambiar con un salvaje que cargue algo; la
+  piedra evolutiva da XP y despierta la evolución aunque falte la
+  condición del lugar (no salta el nivel).
+- Los salvajes de cueva también excavan vetas: los que comen minerales
+  y Sableye (busca gemas/cristal/oro) se las comen; otros cargan el
+  mineral y puedes intercambiar.
+- Arreglos de paso: bloque duplicado de árboles IA que rompía el script
+  (node --check ahora pasa en template y generados) y evento de hongos
+  luminosos con Parasect en vez de Shiinotic (sin sprite PMD).
+- Foto: fondo_cuevas_minerales.jpg. Prueba nueva
+  prueba_fondo_cuevas_minerales.js; suite completa 35/35 OK.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo»: local un solo
+  HTML (39,174,193 bytes) + repo_git listo (index 2,902,556 bytes +
+  10 datos_sprites_*.js de 3,232,907 a 3,390,385 bytes, todos <3.5 MB),
+  con todo lo acumulado sin subir.
+
+## ✨ Todo con fotos IA (SIN SUBIR)
+24 sprites pixel-art generados con IA para decor, comida/materiales, refugios, puente, letrero y madriguera, con atlas cacheado y respaldo por código. Foto: todo_ia.jpg en la carpeta del juego local.
