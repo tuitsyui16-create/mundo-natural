@@ -10,8 +10,8 @@ peleas con criaturas salvajes y subes de nivel, con narración estilo TikTok.
 ## Cómo jugar
 - Al abrir, elige dónde naces: 🌿 Selva, 🌲 Bosque, 🌸 Pradera, 🏖️ Playa,
   🌵 Desierto, ❄️ Nieve o 🌋 Volcán. Cada entorno tiene su historia, comida y peligro.
-- **Teclado:** WASD/flechas mover · **X** atacar · **Espacio** saltar · **C** comer · **Z** dormir/despertar · **Enter** chat.
-- **Móvil (horizontal):** joystick a la izquierda · botón **A** atacar · **B** comer · **S** saltar · **Z** dormir · botón 💬 chat.
+- **Teclado:** WASD/flechas mover · **X** atacar · **Q** o **1-4** cambiar ataque ⚔️ · **Espacio** saltar · **C** comer · **Z** dormir/despertar · **Enter** chat.
+- **Móvil (horizontal):** joystick a la izquierda · botón **A** atacar · **⚔️** cambiar ataque · **B** comer · **S** saltar · **Z** dormir · botón 💬 chat.
 - Barras: ❤️ vida (verde/amarilla/roja), 🍎 hambre (baja con el tiempo; si llega a 0 pierdes vida)
   y barra azul de experiencia. Come bayas 🫐 de los arbustos con B/C junto a ellos.
 - Dormir recupera vida pero el hambre sigue bajando. Si te desmayas, despiertas donde naciste.
@@ -376,3 +376,268 @@ acantilados directamente, sin sendero: despacio, con polvo y
 piedritas, y da más hambre. Los salvajes también escalan y pueden
 escapar de un depredador refugiándose en la pared. La pantalla de
 nacimiento avisa si tu Pokémon escala.
+
+## ⛏️🕳️ Cuevas y excavar (2026-12-17)
+- Interpretación: Pepeno pidió «cuevas y excavar, y si está el Pokémon
+  sobre una cueva». Se tomó como: entradas ocultas tapadas con tierra que
+  se abren excavando justo encima (suena hueco abajo y bajas a la cueva).
+- **18 cuevas** (antes 8): 10 nuevas en sierra, bosque, pradera, costa
+  este y selva, cada una con tema de cristales/suelo y vida de cueva
+  mezclada con la de su zona. **4 ocultas** (Selva, Bajo la Pradera,
+  Lago Este y del Tesoro): montículo agrietado, aviso «¡Se escucha hueco
+  abajo!», no salen en el minimapa hasta abrirlas; si no excavas, las
+  marcas con una X roja. Adentro: hongos que curan mucho, **minerales**
+  para excavar con E y comer, y **tesoro de bayas raras** al fondo
+  (seguro en las ocultas).
+- **Excavar con E / botón E** (142 especies: tipo tierra/roca + garras
+  curadas Sandshrew, Diglett, Drilbur, Bunnelby…): madriguera propia 🏠
+  para dormir seguro (recupera mucha más vida, hambre baja lento,
+  depredadores no entran) y guardar/sacar bayas; **túnel corto bajo el
+  agua** mirando hacia el río/lago (cruzas sin puente ni nadar);
+  minerales/raíces comestibles al excavar. La revelación de nacimiento
+  dice si tu Pokémon excava.
+- Salvajes excavadores cavan su madriguera, duermen en ella y se meten
+  bajo tierra huyendo: el cazador pierde su rastro (solo se ve el
+  montículo con la Z). Dormir en cueva también cura más.
+- Verificado con `prueba_cuevas_excavar.js` (CUEVAS-EXCAVAR OK: 18
+  cuevas/4 ocultas en tierra firme y alcanzables sin nadar por BFS,
+  142 excavadores, túnel bajo agua posible) y el resto de pruebas en
+  verde. GIF: `excavando_cueva.gif` (Sandshrew abriendo la entrada
+  oculta, composición con frames reales).
+- **Estado: SIN SUBIR** (Pepeno: «Son siubirlo»). Local un solo HTML +
+  `repo_git/` listos para cuando diga «súbelo».
+
+## 🕳️🍽️ Cuevas extendidas bajo todo el mapa + más comida (2026-12-17)
+- **Red subterránea oculta bajo TODO el mapa**: las **34 bocas** de cueva
+  (14 visibles con letrero + **20 ocultas** tapadas con tierra, repartidas
+  por selva, bosque, pradera, playa, desierto, nieve y volcán) están
+  unidas por galerías en las mismas coordenadas del mundo: entras en la
+  pradera y puedes salir en el bosque, la montaña o el desierto sin ver
+  el sol. Minimapa subterráneo con galerías, cámaras y bocas.
+- **6 cámaras**: Cristales, **Lago Oscuro** y **Río Oscuro** (agua bajo
+  tierra: los acuáticos nadan ahí), Cámara Helada y las profundas
+  **Caverna Profunda** y **Cámara de Magma** (nivel 3: especies raras y
+  fuertes, tesoro de bayas doradas, hongos dorados y cristales).
+- Salidas ocultas se abren excavando desde arriba **o desde abajo** con E.
+  Vida subterránea por profundidad (manadas de Zubat, depredadores de
+  cueva) y multijugador en la zona `subterraneo` compartida.
+- **26 tipos de comida** según dieta Pokédex y bioma: bayas azules, rojas
+  (curan más) y doradas (XP + velocidad), fruta, plátano, coco, nueces,
+  semillas, néctar, miel, raíces, hierbas, tuna de cactus, hielo, nieve,
+  carbón, minerales, cristal comestible, hongos y hongos dorados, algas,
+  peces chicos y grandes, insectos, energía del sol y restos. Nodos de
+  comida crecen en cada ambiente, **inventario** con iconos (si estás
+  lleno guardas en vez de comer), tu dieta aprovecha mejor su comida y
+  los salvajes buscan la suya específica.
+- Verificado con `prueba_subterraneo_comida.js` (SUBTERRANEO-COMIDA OK:
+  BFS subterráneo conecta las 34 bocas y 6 cámaras, 26 comidas válidas,
+  todas las dietas con comida) y el resto de pruebas en verde.
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Local un solo HTML
+  + `repo_git/` listos; solo cambiaron `repo_git/index.html` y este README.
+
+## 💢 Más agresividad (2026-12-17)
+- Niveles por especie: 611 tranquilos, 192 territoriales, 158 agresivos
+  y 27 muy agresivos (Primeape, Gyarados, Sharpedo, Tyranitar, Garchomp,
+  Hydreigon, Krookodile, Pangoro, Fearow…).
+- Territorio marcado (círculo rojo + arañazos); aviso gruñendo con 💢 y
+  embestida si invades o te acercas a su cría/comida. Ataque en grupo
+  (Beedrill, Spearow…), nocturnos más bravos de noche, contraataque si
+  los atacas, más XP al derrotarlos. Huir/esconderse/nadar/escalar
+  funciona y vuelven a su territorio.
+- Verificado con `prueba_agresividad.js` y el resto de pruebas en verde.
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
+  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+
+## ⚔️ Ataques, debilidades/resistencias y estadísticas (2026-12-17)
+- **103 ataques** en español con tipo, categoría físico/especial/estado,
+  potencia, precisión, enfriamiento propio y efectos (quemadura,
+  veneno, parálisis, ralentiza, dormir/congelar, drenaje que cura y
+  mejoras como Danza Espada, Agilidad, Fortaleza y Acua Aro). Aprendes
+  por tipo y nivel (naces con Placaje, Ataque Rápido y el ataque de tu
+  tipo; mejores a Nv.7/14/22/32/44/58/74), máximo 4 equipados: **Q** o
+  **1-4** cambian de ataque, botón **⚔️** en móvil, chip en el HUD con
+  ataque/tipo/potencia. Alcance según el ataque: frontal corto,
+  disparo/rayo largo o alrededor contra varios.
+- **Tabla de tipos clásica** ×2/×0.5/×0 con duales que se multiplican
+  (hielo ×4 contra planta/volador; eléctrico no afecta a tierra), con
+  «¡Es muy eficaz!», icono del tipo y daño flotante.
+- **Estadísticas base reales** (PokéAPI) de las 988 especies
+  (PS/Atq/Def/AtqEsp/DefEsp/Vel) en nacimiento, HUD, subir de nivel y
+  evolucionar; daño con fórmula estilo juegos (nivel, potencia,
+  Atq/Def o AtqEsp/DefEsp, STAB ×1.5, efectividad) y vida máxima desde
+  tu PS + nivel.
+- Los **salvajes tienen nivel** (etapa/rareza/zona; visible junto a su
+  nombre) y pelean con sus ataques: agresivos/depredadores buscan
+  ventaja de tipo contra ti y contra su presa, tranquilos usan
+  Placaje. Efectos de estado con icono para todos, sin gore; ecología
+  y multijugador intactos.
+- **Créditos y licencia:** catálogo de ataques y tabla de tipos
+  adaptados de **PokéSurvivor de JPTER78**
+  (https://github.com/JPTER78/pokesurvivor), licencia **PolyForm
+  Noncommercial 1.0.0** (uso no comercial con atribución).
+  Required Notice: Copyright 2026 JPTER78 (https://github.com/JPTER78/pokesurvivor)
+  Estadísticas base: PokéAPI.
+- Verificado con `prueba_ataques.js` y el resto de pruebas en verde
+  (ecología aleatoria falla a veces como antes); `node --check` del
+  juego y los datos. Foto: `vista_ataques.jpg` en local.
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
+  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+
+## 🌦️ Terreno rico, climas y desastres naturales (SIN SUBIR)
+- Terreno por bioma: flores, helechos, charcos, dunas, conchas,
+  grietas de lava que queman, huellas/cristales de hielo, reflejos en
+  el agua, sombras de nubes, hojas/polen, luciérnagas y ceniza.
+- 9 climas según bioma/hora/altura (sol, nublado, lluvia, tormenta con
+  rayos, niebla, nevada, arena, calor, viento) con efectos en ataques
+  (lluvia: agua ×1.5 y fuego ×0.5; sol al revés), velocidad, visión,
+  hambre y comportamiento de los salvajes, que se refugian o salen
+  según el tiempo.
+- 7 desastres ocasionales con aviso (terremoto que abre una cueva
+  oculta, erupción, inundación, sequía, huracán, avalancha e incendio
+  que la lluvia apaga), refugio en cueva/madriguera/agua/altura según
+  el desastre, sin gore, y recuperación del terreno con comida nueva.
+- Verificado con `prueba_clima_desastres.js` y el resto de pruebas;
+  `node --check` del juego y los datos. GIF: `vista_clima.gif` en local.
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
+  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+
+## 🏠🎒 Refugios e inventario (sin subir todavía)
+- Recolecta **materiales** de tu bioma (ramas, hojas, piedras, lodo,
+  seda, hielo, huesos, conchas, troncos, coral) caminando sobre ellos
+  o atacándolos, y construye tu **refugio con R** (botón 🏠 en móvil):
+  nido, madriguera reforzada, iglú, cabaña de hojas, tipi, refugio de
+  piedras, nido en el árbol, coral, telaraña o huesos según tu
+  especie y bioma.
+- Tu refugio es tu hogar: dormir ahí cura más y protege de clima y
+  desastres, tiene **cofre**, se **mejora a nivel 3** y se **repara**
+  tras un desastre. Si te desmayas cerca, despiertas en casa.
+- **Inventario con I** (botón 🎒): comida, materiales y objetos
+  especiales, con capacidad según tu tamaño y fuerza. Los salvajes
+  también cargan cosas, tienen su refugio, lo defienden y los
+  comensales pueden robarte comida.
+
+## 🎬 Eventos documentales por bioma (sin subir todavía)
+- Como los TikToks de Los Archivos del Profesor Oak, pero en **todos
+  los biomas**: 48 eventos (4 por bioma: selva, bosque, pradera,
+  playa, desierto, nieve, volcán, montaña, río, mar, pantano y
+  subterráneo) con fases, protagonistas y narración documental.
+  Duelos de gigantes (Tyranitar vs Aggron), el tesoro de gemas de
+  Sableye disputado por Garchomp, Aron evolucionando tras sobrevivir,
+  rescates de crías, migraciones, nacimientos y fiestas.
+- Sigue la ✨ del minimapa: puedes mirar (XP), ayudar a un bando
+  atacando al antagonista, rescatar a la cría o robar el tesoro.
+  Uno cada pocos minutos cerca de ti, sin gore.
+
+## ✨ Sprites de ataques (sin subir todavía)
+- Cada uno de los **103 ataques** ahora se ve con su sprite pixel-art
+  (llama, gota, burbuja, hoja, rayo, fragmento de hielo, roca,
+  telaraña, garra, mandíbulas, sombra, corazón…), coloreado por tipo
+  y animado según el ataque: proyectil con estela, rayo, golpe,
+  aura, nova, cono, meteoros, remolino o mejora. Lo usan el jugador
+  y los salvajes. Formas y paletas adaptadas de **PokéSurvivor de
+  JPTER78** (PolyForm Noncommercial; ver créditos).
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo cambiaron
+  `index.html` y este README; los 10 `datos_sprites_*.js` idénticos.
+
+## 🌄 Terreno estilo Pokémon Reloaded/GBA (sin subir todavía)
+- Todos los entornos con terreno pixel-art nuevo: selva, bosque,
+  pradera con flores, playa con conchas, desierto con dunas, nieve
+  con cristales, volcán con basalto y grietas de brasa, mar y río
+  con olas animadas, pantano con nenúfares, lago helado con
+  grietas, caminos de tierra/piedra, montaña roca→nieve por
+  altura, acantilados con estratos, orillas escalonadas y
+  subterráneo de losas y roca. Árboles, pinos, palmeras, cactus,
+  hierba alta y flores también en pixel-art, con el degradado de
+  color por ambiente de siempre.
+- Crédito: terreno **recreado por código** en Mundo Natural,
+  inspirado en la estética GBA de **Pokémon Reloaded** (fangame de
+  F3R; cliente Android de Klisee). El APK oficial es solo el
+  emulador y no trae tiles, así que ningún asset salió de ahí.
+  Fan game gratuito, sin fines comerciales.
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo
+  cambiaron `index.html` y este README; los 10
+  `datos_sprites_*.js` idénticos.
+
+## 🎮 Menú, carga, guardado e interacciones (sin subir todavía)
+- **Menú principal** con fondo de bioma animado y Pokémon caminando:
+  Jugar/Continuar, Nueva partida, Cómo jugar, Álbum y Créditos.
+- **Pantalla de carga** con barra de progreso real por etapas
+  (Pokédex, sprites, entorno, minimapa, ecología) y tips
+  documentales del Profesor Oak.
+- **Guardado en 3 ranuras** en tu navegador: continúa donde ibas
+  (posición, nivel, refugio y cofre, mochila, ataques, hora del
+  día, incluso bajo tierra). Guardado automático cada minuto, al
+  dormir y al salir; manual en pausa (P). Exporta/importa tu
+  partida como archivo JSON para llevarla a otro aparato.
+- **Más interacciones** con F o el botón ✋: acaricia y da comida a
+  los salvajes para ganar amistad ❤️, un compañero puede seguirte
+  🐾, empuja rocas 🪨, sacude árboles 🌳, pesca en la orilla 🎣,
+  duerme junto a otros 😴, marca lugares en el minimapa 📍 (M) y
+  colecciona los eventos documentales en tu álbum 🎬 (L).
+- **Estado: SIN SUBIR** (Pepeno no ha dicho «súbelo»). Solo
+  cambiaron `index.html` y este README; los 10
+  `datos_sprites_*.js` idénticos.
+
+## 🌊🪽🗺️ Agua inmersiva, vuelo y mapa más grande (SIN SUBIR)
+
+- **Agua viva:** oleaje con espuma que avanza por la orilla, mareas
+  según la hora, crestas, fondo visible con algas y corales,
+  reflejos de sol/luna, burbujas, salpicaduras, estela, corrientes
+  que empujan al nadar (río, remolinos 🌀, tormenta) y vida
+  acuática: peces saltando, bancos, tortugas, tentáculos y aves
+  pescando. Cascadas con niebla y arcoíris.
+- **Vuelo 🪽:** 212 especies vuelan con **V** o el botón **🪽**
+  (Espacio/S = altura bajo/alto), sobre agua, acantilados y
+  montañas, con más hambre y tormenta que obliga a bajar. Los
+  salvajes migran en V, cazan desde el aire y escapan volando.
+- **Mapa 43200×32400:** continente este (tundra, glaciar, bambú,
+  sabana, cañón rojo), continente sur (manglar, arrecife de coral),
+  isla volcánica y archipiélago, unidos por puentes de tierra.
+  12 entornos de nacimiento, 41 cuevas con Gran Cámara de Cristal
+  y 64 eventos documentales en 20 biomas.
+- **Estado: SIN SUBIR.** `index.html` (~1.63 MB) + 10
+  `datos_sprites_*.js` (<3.5 MB cada uno) regenerados en local;
+  se publica cuando Pepeno diga «súbelo».
+
+## 🤿 Profundidad del agua y buceo (SIN SUBIR)
+
+- **4 niveles:** orilla somera (fondo visible), agua media, agua
+  profunda (sombras grandes) y abismo en mar abierto (oscuro, con
+  lucecitas de Lanturn). Degradado de color y minimapa de
+  profundidad.
+- **Buceo con G o botón 🤿:** acuáticos fuertes hasta el abismo,
+  anfibios a lo profundo, con barra de aire 🫧, presión que da
+  hambre y velo submarino con rayos de luz. Tesoros hundidos 🦪,
+  cuevas submarinas y la sombra enorme que sube desde abajo…
+- **Estado: SIN SUBIR.** Solo cambió `index.html`; los 10
+  `datos_sprites_*.js` idénticos. Se publica cuando Pepeno diga
+  «súbelo».
+
+## 🌄 Fondos e iconos de Pokémon Reloaded (SIN SUBIR)
+
+- 16 fondos de batalla «realistic» de **Pokémon Reloaded (F3R)**
+  —selva, playa, volcán, glaciar, cueva, mar…— como fondo del menú
+  principal (rotan) y de la pantalla de nacimiento según tu
+  entorno, más los iconos de categoría físico/especial/estado en
+  el chip de ataque. Uso no comercial, con créditos a F3R.
+- **Estado: SIN SUBIR.** Solo cambió `index.html`; los 10
+  `datos_sprites_*.js` idénticos. Se publica cuando Pepeno diga
+  «súbelo».
+
+## ⚔️🌄 Reloaded descompilado: sprites de ataques + suelos (SIN SUBIR)
+- Ejecutable GameMaker 8.0 de Pokémon Reloaded The Last Beta 1.9.3.2
+  descompilado (gamedata descifrado, sin ejecutar el juego): 3900
+  sprites y 270 backgrounds catalogados.
+- Los 103 ataques usan sprites reales de efectos de Reloaded
+  (Llamarada, ChorroAgua, Hoja, Rayo, BolaSombra…) y cada bioma su
+  suelo `bck_*` real. Crédito a F3R, uso no comercial.
+- **Estado: SIN SUBIR.** Solo cambió `index.html`; los 10
+  `datos_sprites_*.js` son los mismos de la vuelta anterior. Se
+  publica cuando Pepeno diga «súbelo».
+
+## 🌄 Terreno generado desde tiles de Reloaded (SIN SUBIR)
+El terreno se genera desde los tiles bck_* reales de Pokémon Reloaded
+(F3R, uso no comercial con crédito): base espejada sin costuras,
+parches del mismo tile, variantes recoloreadas por bioma, caminos,
+roca de montaña y cuevas con tiles reales, transiciones entre biomas
+con el tile vecino, orilla bck_playa y acantilados con roca real.
