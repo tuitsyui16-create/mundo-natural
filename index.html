@@ -5284,7 +5284,7 @@ SEGMENTOS_SUB.forEach((sg,i)=>{
     INDICE_SUB.get(k).push(i);
   }
 });
-function distSegmento(x,y,sg){
+function distSegmentoSub(x,y,sg){
   const dx=sg.x2-sg.x1, dy=sg.y2-sg.y1, L2=dx*dx+dy*dy||1;
   let t=((x-sg.x1)*dx+(y-sg.y1)*dy)/L2; t=Math.max(0,Math.min(1,t));
   return Math.hypot(x-(sg.x1+dx*t), y-(sg.y1+dy*t));
@@ -5301,14 +5301,14 @@ function camaraEnSub(x,y){
 function dentroCueva(x,y){
   if (camaraEnSub(x,y)) return true;
   for (const sg of segmentosCerca(x,y))
-    if (distSegmento(x,y,sg) < sg.ancho/2) return true;
+    if (distSegmentoSub(x,y,sg) < sg.ancho/2) return true;
   return false;
 }
 function esAguaSubterranea(x,y){
   const c = camaraEnSub(x,y);
   if (c && c.lago && ((x-c.x)/(c.rx*0.72))**2 + ((y-c.y)/(c.ry*0.72))**2 < 1) return true;
   for (const sg of segmentosCerca(x,y))
-    if (sg.rio && distSegmento(x,y,sg) < 82) return true;
+    if (sg.rio && distSegmentoSub(x,y,sg) < 82) return true;
   return false;
 }
 function profundidadSub(x,y){
@@ -5399,10 +5399,13 @@ if ('ontouchstart' in window) document.body.classList.add('tactil');
 // Aviso de girar el teléfono (solo en vertical, se puede saltar)
 const girar = document.getElementById('girar');
 function revisarOrientacion(){
-  girar.classList.toggle('mostrar', innerHeight>innerWidth && !sessionStorage.getItem('verticalOk'));
+  let okVertical = false;
+  try { okVertical = !!sessionStorage.getItem('verticalOk'); } catch(e){}
+  girar.classList.toggle('mostrar', innerHeight>innerWidth && !okVertical);
 }
 document.getElementById('seguirVertical').onclick=()=>{
-  sessionStorage.setItem('verticalOk','1'); girar.classList.remove('mostrar'); };
+  try { sessionStorage.setItem('verticalOk','1'); } catch(e){}
+  girar.classList.remove('mostrar'); };
 addEventListener('resize',revisarOrientacion); revisarOrientacion();
 
 // ---------- Narración estilo TikTok ----------
@@ -5754,10 +5757,14 @@ function textoChipAtaque(){
     (a.cat==='estado' ? ' · mejora' : ` · potencia ${a.pot}`)+
     ` (${jugador.ataqueSel+1}/${total} · Q)`;
 }
+let ultimoChipAtaque = '';
 function actualizarChipAtaque(){
   const chip = document.getElementById('ataqueChip');
   if (!chip) return;
   const a = ataqueActualJugador();
+  const claveChip = a.n+'|'+jugador.ataqueSel+'/'+jugador.ataques.length;
+  if (claveChip===ultimoChipAtaque) return; // sin re-parsear innerHTML 60x/s
+  ultimoChipAtaque = claveChip;
   const iconoCat = ICONOS_CATEGORIA[a.cat];
   chip.innerHTML = (iconoCat
     ? '<img alt="" src="' + iconoCat + '" style="height:13px;vertical-align:-2px;border-radius:3px"> '
@@ -6606,7 +6613,16 @@ function aplicarEvolucionJugador(){
       if (orillaEv){ jugador.x = orillaEv.x; jugador.y = orillaEv.y; }
     }
     narrar('🪽 Tu nueva forma no vuela: bajas planeando hasta tierra firme.');
-  } else if (!volabaAntes && puedeVolarId(especieJugador)){
+  }
+  if (typeof nivelNadoId==='function' && nivelNadoId(especieJugador)===0 &&
+      (jugador.nadando || jugador.buceando || esAguaProfunda(jugador.x,jugador.y))){
+    jugador.buceando = false; jugador.nivelBuceo = 0; jugador.aire = 100;
+    const orillaEv2 = puntoOrillaDesde(jugador.x, jugador.y);
+    if (orillaEv2){ jugador.x = orillaEv2.x; jugador.y = orillaEv2.y; }
+    jugador.nadando = false;
+    narrar('💦 Tu nueva forma no nada: chapoteas hasta la orilla, empapado pero a salvo.');
+  }
+  if (!volabaAntes && puedeVolarId(especieJugador)){
     narrar('🪽 ¡Tu nueva forma puede volar! Pulsa V o el botón 🪽 para despegar.');
   }
   const info = infoEspecie(especieJugador);
@@ -7012,6 +7028,17 @@ function empezar(entorno, especie){
   document.getElementById('hud').style.display='block';
   document.getElementById('minimapa').style.display='block';
   jugando = true; biomaActual=''; subzonaActual='';
+  // Reset completo de sesión (sin heredar cueva/evolución/evento anterior)
+  enCueva=false; cuevaActual=null; regreso=null; cuevaCd=0;
+  evolucionando=0; destinoEvoJugador=null;
+  document.getElementById('evolucion').style.display='none';
+  marcadores=[]; albumEventos=[]; amistadPorEspecie={}; rocasMovidas=[];
+  biomasVisitados=new Set(); subzonasVisitadas=new Set();
+  camarasVisitadas.clear();
+  for (const e of ENTRADAS_CUEVA){ if (/oculta|bajo-pradera|lago-este|tesoro/.test(e.id)) e.oculta=true; e.marcada=false; e.visitada=false; }
+  if (typeof eventoDocActivo!=='undefined') eventoDocActivo=null;
+  companero=null; pesca=null; tiempoDia=0.32;
+  jugador.buceando=false; jugador.nivelBuceo=0; jugador.aire=100;
   const sz0 = subzonaEn(jugador.x,jugador.y);
   if (sz0){ subzonasVisitadas.add(sz0.id); subzonaActual=sz0.id; }
   jugador.nivel = 1; jugador.xp = 0; jugador.hambre = 100;
@@ -7133,7 +7160,7 @@ function validarGuardado(d){
   d.especie = especie;
   d.nombre = String(d.nombre||'Pokémon').slice(0,16) || 'Pokémon';
   d.servidor = String(d.servidor||'').slice(0,200);
-  d.x = numSeguro(d.x, 60, 32340, 11475); d.y = numSeguro(d.y, 60, 24240, 14625);
+  d.x = numSeguro(d.x, 60, 43140, 11475); d.y = numSeguro(d.y, 60, 32340, 14625);
   d.zona = d.zona==='subterraneo' ? 'subterraneo' : 'superficie';
   d.nivel = Math.floor(numSeguro(d.nivel, 1, 100, 1));
   d.xp = numSeguro(d.xp, 0, 100000, 0);
@@ -7169,7 +7196,7 @@ function validarGuardado(d){
     dx:numSeguro(r.dx,-200,200,0), dy:numSeguro(r.dy,-200,200,0)})) : [];
   if (d.refugio && typeof d.refugio==='object'){
     const r = d.refugio;
-    d.refugio = {x:numSeguro(r.x,60,32340,0), y:numSeguro(r.y,60,24240,0),
+    d.refugio = {x:numSeguro(r.x,60,43140,0), y:numSeguro(r.y,60,32340,0),
       tipo:String(r.tipo||'nido').slice(0,20),
       nivel:Math.floor(numSeguro(r.nivel,1,3,1)),
       hp:numSeguro(r.hp,1,5000,100), hpMax:numSeguro(r.hpMax,10,5000,115),
@@ -7181,7 +7208,7 @@ function validarGuardado(d){
       d.refugio.tipo = 'nido';
   } else d.refugio = null;
   d.madriguera = (d.madriguera && typeof d.madriguera==='object')
-    ? {x:numSeguro(d.madriguera.x,60,32340,0), y:numSeguro(d.madriguera.y,60,24240,0)}
+    ? {x:numSeguro(d.madriguera.x,60,43140,0), y:numSeguro(d.madriguera.y,60,32340,0)}
     : null;
   d.biomasVisitados = Array.isArray(d.biomasVisitados)
     ? d.biomasVisitados.filter(b=>typeof b==='string').slice(0,40) : [];
@@ -7454,9 +7481,9 @@ function renderRanuras(){
     } else {
       const info = infoEspecie(g.especie);
       d.innerHTML = `<div class="miniGrande" style="${miniaturaCSS(g.especie,1.714)}"></div>`+
-        `<b class="nombreRanura">${g.nombre}</b>`+
+        `<b class="nombreRanura">${escHTML(g.nombre)}</b>`+
         `<small>${info?info.n:'#'+g.especie} · Nivel ${g.nivel}<br>`+
-        `${g.bioma||''}${g.zona==='subterraneo'?' 🕳️':''}<br>💾 ${fechaBonita(g.guardadoEn)}</small>`+
+        `${escHTML(g.bioma||'')}${g.zona==='subterraneo'?' 🕳️':''}<br>💾 ${fechaBonita(g.guardadoEn)}</small>`+
         `<div class="acciones">`+
         (ranuraModo==='nueva'
           ? `<button data-acc="nueva">✨ Reemplazar con nueva</button>`
@@ -7611,6 +7638,9 @@ function htmlCreditos(){
   <li>🌄 Terreno y sprites de ataques de Pokémon Reloaded (fangame de F3R), extraídos descompilando su ejecutable GameMaker 8.0, uso no comercial con crédito a F3R.</li>
   <li>💾 Guardado local en tu navegador (localStorage), 3 ranuras por aparato.</li></ul>`;
 }
+function escHTML(t){ return String(t==null?'':t)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;'); }
 function htmlAlbum(){
   const album = jugando || ranuraActual ? albumEventos
     : (leerRanuras().find(Boolean)||{}).album || [];
@@ -7619,14 +7649,14 @@ function htmlAlbum(){
   const iconoModo = {ayudado:'🌟 ayudaste', robado:'💎 robaste el tesoro', mirado:'👀 lo miraste'};
   return album.slice().reverse().map(a=>
     `<div class="albumItem">${a.especie?`<div class="mini" style="${miniaturaCSS(a.especie)}"></div>`:'<div class="mini" style="font-size:34px;text-align:center;line-height:56px">🎬</div>'}`+
-    `<div><b>${a.titulo}</b><small>${a.bioma||''} · ${iconoModo[a.modo]||a.modo} · ${fechaBonita(a.fecha)}</small></div></div>`
+    `<div><b>${escHTML(a.titulo)}</b><small>${escHTML(a.bioma||'')} · ${escHTML(iconoModo[a.modo]||a.modo)} · ${fechaBonita(a.fecha)}</small></div></div>`
   ).join('');
 }
 function htmlMarcadores(){
   if (!marcadores.length)
     return `<p style="text-align:center">📍 Aún no marcas ningún lugar.<br>Pulsa <b>M</b> (o F/✋ sin nada cerca) para guardar este rincón en tu minimapa.</p>`;
   return marcadores.map((m,i)=>
-    `<div class="marcadorItem"><span>📍 ${m.nombre} <small>(${m.zona==='subterraneo'?'bajo tierra':'superficie'})</small></span>`+
+    `<div class="marcadorItem"><span>📍 ${escHTML(m.nombre)} <small>(${m.zona==='subterraneo'?'bajo tierra':'superficie'})</small></span>`+
     `<button data-marcador="${i}">Borrar</button></div>`).join('')+
     `<p style="text-align:center;font-size:12.5px;opacity:.9">Salen como 📍 en tu minimapa y se guardan con tu partida.</p>`;
 }
@@ -7646,6 +7676,8 @@ function cerrarPausa(){
 }
 function salirAlMenu(){
   guardarPartida('salir');
+  evolucionando=0; destinoEvoJugador=null;
+  document.getElementById('evolucion').style.display='none';
   jugador.volando = false; jugador.alturaVuelo = 0; jugador.vueloObjetivo = 0;
   cerrarPausa(); cerrarPanel();
   jugando = false; companero = null; pesca = null;
@@ -8101,11 +8133,10 @@ if (typeof document!=='undefined' && document.getElementById('menuPrincipal'))
 // ---------- Dibujo ----------
 const lienzo = document.getElementById('lienzo'), ctx = lienzo.getContext('2d');
 const minimapa = document.getElementById('minimapa'), mctx = minimapa.getContext('2d');
-let DPR = 1;
+let DPR = 1, dprMaximo = 1.5; // calidad adaptativa (lag): pixel-art a 1.5
+// se ve nítido y pinta 44% menos píxeles que a DPR 2; si el FPS cae, baja.
 function ajustar(){
-  // Lienzo a resolución real del dispositivo (antes: CSS px y el navegador
-  // lo estiraba = borroso en móviles). Vista en px CSS, dibujo nítido.
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = Math.min(dprMaximo, window.devicePixelRatio || 1);
   lienzo.width = Math.round(innerWidth*DPR);
   lienzo.height = Math.round(innerHeight*DPR);
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -8396,17 +8427,37 @@ function ruidoSuave(x,y,escala){
 // ---- Decoración pixel-art estilo Reloaded/GBA (mapas de bloques) ----
 // Cada carácter es un bloque; se dibuja con fillRect sin suavizado, en
 // la misma escala que antes (las colisiones no cambian).
+const CACHE_MAPA_PIXEL = new Map();
+const IDS_MAPA_PIXEL = new WeakMap(); let idMapaPixel = 0;
 function dibujarMapaPixel(mapa,paleta,s,x0,y0,celda){
-  const c = celda*s;
-  for (let fy=0;fy<mapa.length;fy++){
-    const fila = mapa[fy];
-    for (let fx=0;fx<fila.length;fx++){
-      const col = paleta[fila[fx]];
-      if (!col) continue;
-      ctx.fillStyle = col;
-      ctx.fillRect(x0+fx*c, y0+fy*c, c+0.6, c+0.6);
+  // Pre-renderizado una vez por (mapa,paleta,escala): antes cada copa de
+  // árbol eran ~136 fillRect por frame; ahora 1 drawImage.
+  const c = celda*s, esc = Math.round(c*20)/20;
+  let idM = IDS_MAPA_PIXEL.get(mapa);
+  if (!idM){ idM = ++idMapaPixel; IDS_MAPA_PIXEL.set(mapa,idM); }
+  let idP = IDS_MAPA_PIXEL.get(paleta);
+  if (!idP){ idP = ++idMapaPixel; IDS_MAPA_PIXEL.set(paleta,idP); }
+  const clave = idM+'|'+idP+'|'+esc;
+  let img = CACHE_MAPA_PIXEL.get(clave);
+  if (!img){
+    const anchoFila = Math.max(...mapa.map(f=>f.length));
+    img = document.createElement('canvas');
+    img.width = Math.ceil(anchoFila*esc)+1;
+    img.height = Math.ceil(mapa.length*esc)+1;
+    const g = img.getContext('2d');
+    for (let fy=0;fy<mapa.length;fy++){
+      const fila = mapa[fy];
+      for (let fx=0;fx<fila.length;fx++){
+        const col = paleta[fila[fx]];
+        if (!col) continue;
+        g.fillStyle = col;
+        g.fillRect(fx*esc, fy*esc, esc+0.6, esc+0.6);
+      }
     }
+    if (CACHE_MAPA_PIXEL.size>220) CACHE_MAPA_PIXEL.clear();
+    CACHE_MAPA_PIXEL.set(clave,img);
   }
+  ctx.drawImage(img, x0, y0);
 }
 const COPA_ARBOL = [
 '......gggg......',
@@ -10168,11 +10219,41 @@ function dibujarEventoDoc(camX,camY,W,H,ahora){
 }
 /*==EVENTOS-DOC-FIN==*/
 
+// ---------- Caché de geografía por tile (lag) ----------
+// La geografía es estática: bioma/altura/camino/fango/hielo/profundidad/
+// luz de cada tile se calculan UNA vez y se reutilizan cada frame.
+const CACHE_TILES = new Map();
+function datosTileCache(tx, ty, cx, cy){
+  const clave = tx + ty*4096;
+  let d = CACHE_TILES.get(clave);
+  if (d) return d;
+  const bioma = biomaEn(cx,cy);
+  const esAguaT = bioma==='mar'||bioma==='rio'||bioma==='pantano'||bioma==='helada';
+  d = { bioma, altura: alturaEn(cx,cy), camino: esCamino(cx,cy)?1:0,
+        fango: esFango(cx,cy), hielo: esHielo(cx,cy),
+        prof: esAguaT ? profundidadAguaEn(cx,cy).nivel : 0,
+        luz: ruidoSuave(cx,cy,340)-0.5,
+        luz2: ruidoSuave(cx+9000,cy+4000,150)-0.5 };
+  if (CACHE_TILES.size>9000) CACHE_TILES.clear();
+  CACHE_TILES.set(clave,d);
+  return d;
+}
 // ---------- Bucle principal ----------
-let ultimo = performance.now(), acumuladoXP = 0;
+let ultimo = performance.now(), acumuladoXP = 0, fpsAcum = 0, fpsCuenta = 0, ultimoHUD = 0, ultimoMinimapa = 0, ultimoDibujoPausa = 0;
 function paso(ahora){
   requestAnimationFrame(paso);
-  const dt = Math.min(50, ahora-ultimo)/16.67; ultimo = ahora;
+  const dtCrudo = ahora-ultimo;
+  const dt = Math.min(50, dtCrudo)/16.67; ultimo = ahora;
+  // Calidad adaptativa: si el frame medio pasa de ~24ms sostenido, baja
+  // el DPR (menos píxeles = menos lag); si sobra, vuelve a subir.
+  if (jugando){
+    fpsAcum += dtCrudo; fpsCuenta++;
+    if (fpsCuenta>=90){
+      const medio = fpsAcum/fpsCuenta; fpsAcum=0; fpsCuenta=0;
+      if (medio>24 && dprMaximo>1){ dprMaximo = Math.max(1, dprMaximo-0.25); ajustar(); }
+      else if (medio<15 && dprMaximo<1.5){ dprMaximo = Math.min(1.5, dprMaximo+0.25); ajustar(); }
+    }
+  }
   const W = innerWidth, H = innerHeight; // px CSS (el lienzo va a DPR)
   const anchoMapa = enCueva ? CUEVA.ancho : MUNDO.ancho;
   const altoMapa  = enCueva ? CUEVA.alto  : MUNDO.alto;
@@ -10259,7 +10340,7 @@ function paso(ahora){
             narrar('🌊🪽 El viento del mar abierto te devuelve a la costa. Mejor no alejarse tanto volando.'); } }
           else { jugador.x=nx; jugador.y=ny; }
         }
-        else if (aguaDestino && nivelNadoJ===0){
+        else if (aguaDestino && nivelNadoJ===0 && !jugador.nadando && !esAguaProfunda(jugador.x,jugador.y)){
           if (avisoAgua<=0){ avisoAgua=420;
             narrar(evitaAguaId(especieJugador)
               ? 'Ni loco: el agua es tu peor enemiga. Mejor por el puente. 🌉'
@@ -10519,11 +10600,16 @@ function paso(ahora){
     actualizarEcologia(dt, criaturasActivas());
     actualizarEventosDoc(dt); // 🎬 eventos documentales por bioma
     actualizarInteracciones(dt); // ✋ amistad/compañero/pesca/guardado auto
-    actualizarHUD();
+    if (ahora-ultimoHUD>80){ ultimoHUD=ahora; actualizarHUD(); }
     enviarEstado(ahora);
     actualizarRemotos(dt);
   }
 
+  // En menú no se pinta el mundo (solo el fondo del menú): menos lag/calor.
+  // En pausa se pinta a ~10 fps para que el agua siga viva tras el panel.
+  if (!jugando) return;
+  if (pausaAbierta && (ahora-ultimoDibujoPausa)<100) return;
+  ultimoDibujoPausa = ahora;
   // ---------- Dibujar mundo: tiles de 32px estilo GBA ----------
   if (enCueva) dibujarSueloCueva(camX,camY,W,H);
   const TILE=32, tAhora = ahora*0.001;
@@ -10536,12 +10622,14 @@ function paso(ahora){
   const ty0=Math.floor(camY/TILE)-1, ty1=Math.floor((camY+H)/TILE)+1;
   const colsG=tx1-tx0+1, filasG=ty1-ty0+1;
   const gridBioma=new Array(colsG*filasG), gridAltura=new Float32Array(colsG*filasG),
-        gridCamino=new Uint8Array(colsG*filasG);
+        gridCamino=new Uint8Array(colsG*filasG), gridDatos=new Array(colsG*filasG);
   for (let gyI=0;gyI<filasG;gyI++) for (let gxI=0;gxI<colsG;gxI++){
     const cxG=(tx0+gxI)*TILE+16, cyG=(ty0+gyI)*TILE+16, idxG=gyI*colsG+gxI;
-    gridBioma[idxG]=biomaEn(cxG,cyG);
-    gridAltura[idxG]=alturaEn(cxG,cyG);
-    gridCamino[idxG]=esCamino(cxG,cyG)?1:0;
+    const dTile = datosTileCache(tx0+gxI, ty0+gyI, cxG, cyG);
+    gridDatos[idxG]=dTile;
+    gridBioma[idxG]=dTile.bioma;
+    gridAltura[idxG]=dTile.altura;
+    gridCamino[idxG]=dTile.camino;
   }
   for (let gy=Math.floor(camY/TILE)*TILE; gy<camY+H+TILE; gy+=TILE)
     for (let gx=Math.floor(camX/TILE)*TILE; gx<camX+W+TILE; gx+=TILE){
@@ -10564,7 +10652,7 @@ function paso(ahora){
         // mundo (sin costuras en el mapa gigante)
         dibujarPatronTile(patronPasto(bId),tx,ty,px,py,0);
         // Degradado de ambiente: manchas suaves de luz/sombra por zonas
-        const luz = ruidoSuave(cx,cy,340)-0.5, luz2 = ruidoSuave(cx+9000,cy+4000,150)-0.5;
+        const luz = gridDatos[idxG].luz, luz2 = gridDatos[idxG].luz2;
         if (luz>0.02){ ctx.fillStyle=`rgba(255,255,200,${(luz*0.20).toFixed(3)})`;
           ctx.fillRect(px,py,TILE+1,TILE+1); }
         else if (luz<-0.02){ ctx.fillStyle=`rgba(10,50,20,${(-luz*0.22).toFixed(3)})`;
@@ -10573,20 +10661,26 @@ function paso(ahora){
           ctx.fillRect(px,py,TILE+1,TILE+1); }
         // Mezcla suave con el ambiente vecino: degradado hacia el borde en
         // vez de corte seco (ambos lados se cruzan, ~2 tiles de transicion)
-        const vecinosMezcla = [[idxG-colsG,0,-1],[idxG+colsG,0,1],[idxG-1,-1,0],[idxG+1,1,0]];
-        for (const [nIdx,dx,dy] of vecinosMezcla){
-          const nb = gridBioma[nIdx];
-          if (!nb || nb===bId || esAguaBioma(nb) || gridCamino[nIdx]) continue;
-          // El tile real del vecino se funde sobre este (sin corte seco)
-          dibujarTransicionTerreno(nb, tx, ty, px, py, dx, dy);
-        }
+        // Vecinos desenrollados (sin arrays por tile: menos GC)
+        let nbM = gridBioma[idxG-colsG];
+        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG-colsG])
+          dibujarTransicionTerreno(nbM, tx, ty, px, py, 0, -1);
+        nbM = gridBioma[idxG+colsG];
+        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG+colsG])
+          dibujarTransicionTerreno(nbM, tx, ty, px, py, 0, 1);
+        nbM = gridBioma[idxG-1];
+        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG-1])
+          dibujarTransicionTerreno(nbM, tx, ty, px, py, -1, 0);
+        nbM = gridBioma[idxG+1];
+        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG+1])
+          dibujarTransicionTerreno(nbM, tx, ty, px, py, 1, 0);
       }
       if (!esAguaTile && !gridCamino[idxG]){
         // Orilla degradada: arena junto al agua, lodo en el pantano,
         // hielo transitable en el borde del lago helado
-        if (esFango(cx,cy)){ ctx.fillStyle='rgba(107,90,52,.48)';
+        if (gridDatos[idxG].fango){ ctx.fillStyle='rgba(107,90,52,.48)';
           ctx.fillRect(px,py,TILE+1,TILE+1); }
-        else if (esHielo(cx,cy)){ ctx.fillStyle='rgba(205,238,252,.82)';
+        else if (gridDatos[idxG].hielo){ ctx.fillStyle='rgba(205,238,252,.82)';
           ctx.fillRect(px,py,TILE+1,TILE+1);
           ctx.fillStyle='rgba(255,255,255,.8)';
           if (h<0.5) ctx.fillRect(px+4+(h*83)%20,py+7+(h*61)%17,11,2.6); }
@@ -10645,7 +10739,7 @@ function paso(ahora){
         const vecinosAgua = [gridBioma[idxG-colsG],gridBioma[idxG+colsG],
           gridBioma[idxG-1],gridBioma[idxG+1]].filter(esAguaBioma).length;
         const interior = vecinosAgua===4;
-        const profTile = profundidadAguaEn(cx,cy);
+        const profTile = { nivel: gridDatos[idxG].prof };
         // 🤿 Degradado de profundidad: oscurece media/profunda/abismo
         if (profTile.nivel>=1){
           ctx.fillStyle = profTile.nivel===1 ? 'rgba(16,84,150,.20)'
@@ -11102,7 +11196,7 @@ function paso(ahora){
   }
   dibujarVeloBuceo(W,H,ahora); // 🤿 azul de profundidad + rayos + lucecitas
   dibujarEventoDoc(camX,camY,W,H,ahora); // 🎬 escenario/indicador del evento
-  dibujarMinimapa();
+  if (ahora-ultimoMinimapa>120){ ultimoMinimapa=ahora; dibujarMinimapa(); }
 }
 function actualizarHUD(){
   const pct = Math.max(0,jugador.hp/jugador.maxhp*100);
@@ -11153,14 +11247,16 @@ function actualizarHUD(){
   }
   const btnBuceo = document.getElementById('btnG');
   if (btnBuceo){
-    btnBuceo.innerHTML = jugador.buceando ? '🫧<span>EMERGER</span>'
+    const htmlBuceo = jugador.buceando ? '🫧<span>EMERGER</span>'
                                            : '🤿<span>BUCEAR</span>';
+    if (btnBuceo._html!==htmlBuceo){ btnBuceo._html=htmlBuceo; btnBuceo.innerHTML=htmlBuceo; }
     btnBuceo.style.opacity = nivelBuceoId(especieJugador)>0 ? '1' : '.45';
   }
   const btnVuelo = document.getElementById('btnV');
   if (btnVuelo){
-    btnVuelo.innerHTML = jugador.volando ? '🛬<span>ATERRIZAR</span>'
+    const htmlVuelo = jugador.volando ? '🛬<span>ATERRIZAR</span>'
                                          : '🪽<span>VOLAR</span>';
+    if (btnVuelo._html!==htmlVuelo){ btnVuelo._html=htmlVuelo; btnVuelo.innerHTML=htmlVuelo; }
     btnVuelo.style.opacity = puedeVolarId(especieJugador) ? '1' : '.45';
   }
   const chipClima = document.getElementById('climaChip');
