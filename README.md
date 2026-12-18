@@ -641,3 +641,6 @@ El terreno se genera desde los tiles bck_* reales de Pokémon Reloaded
 parches del mismo tile, variantes recoloreadas por bioma, caminos,
 roca de montaña y cuevas con tiles reales, transiciones entre biomas
 con el tile vecino, orilla bck_playa y acantilados con roca real.
+
+## ⚡ Lag y bugs (SIN SUBIR)
+Arreglo de rendimiento y bug de caminos/afluentes invisibles (`distSegmento` duplicada), caché de geografía por tile, decor pre-renderizada, HUD/minimapa con throttle y DPR adaptativo. Pendiente de publicar hasta que el autor diga «súbelo».
