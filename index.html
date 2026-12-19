@@ -8903,7 +8903,7 @@ if (typeof document!=='undefined' && document.getElementById('menuPrincipal'))
 /*==MENU-GUARDADO-FIN==*/
 
 // ---------- Dibujo ----------
-const lienzo = document.getElementById('lienzo'), ctx = lienzo.getContext('2d');
+const lienzo = document.getElementById('lienzo'); let ctx = lienzo.getContext('2d'); const ctxPantalla = ctx;
 const minimapa = document.getElementById('minimapa'), mctx = minimapa.getContext('2d');
 let DPR = 1, dprMaximo = 1.5; // calidad adaptativa (lag): pixel-art a 1.5
 // se ve nítido y pinta 44% menos píxeles que a DPR 2; si el FPS cae, baja.
@@ -9357,8 +9357,8 @@ function dibujarArbolIA(d, s){
   ctx.beginPath(); ctx.ellipse(4*s, 4*s, ancho*0.34, 10*s, 0, 0, 6.29); ctx.fill();
   const prev = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(ARBOLES_IA_IMG, m[0]*168 + (168-m[2])/2, m[1]*168 + (168-m[3]),
-                m[2], m[3], -ancho/2 + bal, -alto, ancho, alto);
+  ctx.drawImage(spriteIA(ARBOLES_IA_IMG, m[0]*168 + (168-m[2])/2, m[1]*168 + (168-m[3]),
+                m[2], m[3], ancho, alto), -ancho/2 + bal, -alto, ancho, alto);
   ctx.imageSmoothingEnabled = prev;
   return true;
 }
@@ -9375,7 +9375,7 @@ function dibujarTodoIA(nombre,x,y,ancho){
   if (!m || !TODO_IA_IMG || !TODO_IA_IMG.complete || !TODO_IA_IMG.naturalWidth) return false;
   const alto=ancho*m[3]/m[2], prev=ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(TODO_IA_IMG,m[0]*160+(160-m[2])/2,m[1]*140+(140-m[3]),m[2],m[3],
+  ctx.drawImage(spriteIA(TODO_IA_IMG,m[0]*160+(160-m[2])/2,m[1]*140+(140-m[3]),m[2],m[3],ancho,alto),
                 x-ancho/2,y-alto,ancho,alto);
   ctx.imageSmoothingEnabled=prev; return true;
 }
@@ -9693,7 +9693,7 @@ function dibujarSpriteCuevaIA(nombre,x,y,ancho){
   ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath();
   ctx.ellipse(x+3,y+5,ancho*0.42,Math.max(7,ancho*0.09),0,0,6.29); ctx.fill();
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(CUEVAS_IA_IMG,m[0]*200+(200-m[2])/2,m[1]*168+(168-m[3]),m[2],m[3],
+  ctx.drawImage(spriteIA(CUEVAS_IA_IMG,m[0]*200+(200-m[2])/2,m[1]*168+(168-m[3]),m[2],m[3],ancho,alto),
                 x-ancho/2,y-alto,ancho,alto);
   ctx.imageSmoothingEnabled=prev; return true;
 }
@@ -11542,393 +11542,7 @@ function actualizarPrecargaTerreno(ahora, W, H){
 }
 /*==CARGA-TERRENO-FIN==*/
 
-// ---------- Bucle principal ----------
-let ultimo = performance.now(), acumuladoXP = 0, fpsAcum = 0, fpsCuenta = 0, ultimoHUD = 0, ultimoMinimapa = 0, ultimoDibujoPausa = 0;
-function paso(ahora){
-  requestAnimationFrame(paso);
-  const dtCrudo = ahora-ultimo;
-  const dt = Math.min(50, dtCrudo)/16.67; ultimo = ahora;
-  // Calidad adaptativa: si el frame medio pasa de ~24ms sostenido, baja
-  // el DPR (menos píxeles = menos lag); si sobra, vuelve a subir.
-  if (jugando){
-    fpsAcum += dtCrudo; fpsCuenta++;
-    if (fpsCuenta>=90){
-      const medio = fpsAcum/fpsCuenta; fpsAcum=0; fpsCuenta=0;
-      ajustarNivelGrafico(medio); // ✨ efectos según FPS, sprites nítidos
-      if (medio>24 && dprMaximo>1){ dprMaximo = Math.max(1, dprMaximo-0.25); ajustar(); }
-      else if (medio<15 && dprMaximo<1.5){ dprMaximo = Math.min(1.5, dprMaximo+0.25); ajustar(); }
-    }
-  }
-  const W = innerWidth, H = innerHeight; // px CSS (el lienzo va a DPR)
-  const anchoMapa = enCueva ? CUEVA.ancho : MUNDO.ancho;
-  const altoMapa  = enCueva ? CUEVA.alto  : MUNDO.alto;
-  const camara = (pos,total,vista)=> vista>=total ? -(vista-total)/2
-    : Math.max(0, Math.min(total-vista, pos-vista/2));
-  let camX = camara(jugador.x,anchoMapa,W);
-  let camY = camara(jugador.y,altoMapa,H);
-  if (sacudida>0){ // 🫨 terremoto: tiembla la pantalla
-    camX += (Math.random()-0.5)*sacudida*2;
-    camY += (Math.random()-0.5)*sacudida*1.6; }
-
-  if (jugando && !pausaAbierta){
-    // Día y noche (ciclo de ~4 minutos)
-    tiempoDia = (tiempoDia + dt*0.00007) % 1;
-    actualizarClimaDesastres(dt); // 🌦️ clima, desastres, viento, rayos
-    actualizarVueloJugador(dt);   // 🪽 altura/aterrizaje/tormenta
-    actualizarBuceo(dt);          // 🤿 aire/presión/tesoros/sombra
-    actualizarParticulasAgua(dt); // 🌊 salpicaduras, burbujas, estelas
-    actualizarEfectosAtaque(dt); // ✨ sprites de ataques en vuelo
-    // Movimiento
-    let dx=0, dy=0;
-    if (teclas['a']||teclas['arrowleft']) dx-=1;
-    if (teclas['d']||teclas['arrowright']) dx+=1;
-    if (teclas['w']||teclas['arrowup']) dy-=1;
-    if (teclas['s']||teclas['arrowdown']) dy+=1;
-    if (joy.activo && Math.hypot(joy.x,joy.y)>0.18){ dx=joy.x; dy=joy.y; }
-    actualizarAccionJugador(dt, !!(dx||dy)); // 🔓 la acción siempre se libera
-    const moviendo = (dx||dy) && jugador.accion===0 && !jugador.dormido && !inventarioAbierto && evolucionando===0 && !(jugador.efectos && jugador.efectos.dormir>0);
-    if (moviendo){
-      const d = Math.hypot(dx,dy); dx/=d; dy/=d;
-      jugador.dir = direccionDe(dx,dy);
-      const nivelNadoJ = nivelNadoId(especieJugador);
-      const factorMedio = (jugador.volando && jugador.alturaVuelo>16
-        ? (nivelVueloId(especieJugador)>=2 ? 1.55 : 1.3) *
-          (jugador.vueloAlto ? 1.22 : 1) * factorVueloClima(climaActual)
-        : jugador.nadando ? (nivelNadoJ>=2 ? 1.3 : 0.92) *
-            (jugador.buceando ? 0.94 : 1) * // 🤿 bajo el agua vas un poco más lento
-            (climaActual==='tormenta' && biomaEn(jugador.x,jugador.y)==='mar'
-              ? 0.72 : 1) // ⛈️ olas grandes: nadar cuesta
-        : (nivelNadoJ>=2 ? 0.72 : 1)) // acuático fuerte: rápido en agua, torpe en tierra
-        * (!enCueva && esFango(jugador.x,jugador.y) ? 0.72   // lodo del pantano
-         : !enCueva && esHielo(jugador.x,jugador.y) ? 1.08 : 1); // resbala en el hielo
-      // 🧗 Pegado a una pared y siendo tierra/roca: trepas despacio
-      const escalaJ = !enCueva && !jugador.nadando && !jugador.volando &&
-        puedeEscalarId(especieJugador);
-      const paredJ = escalaJ ? paredEn(jugador.x,jugador.y,dx,dy) : 0;
-      jugador.escalando = paredJ!==0;
-      if (jugador.escalando){
-        if (!escaloPrimeraVez){ escaloPrimeraVez=true; ganarXP(4);
-          narrar(paredJ>0
-            ? '🧗 ¡Te agarras de la roca y trepas la pared! Los Pokémon de tierra y roca escalan acantilados sin sendero. Despacio, eso sí, y da hambre.'
-            : '🧗 Bajas por la pared agarrándote de la roca, sin daño. Ser de tierra/roca tiene sus ventajas.'); }
-        if (Math.random()<0.10)
-          efectosEco.push({x:jugador.x,y:jugador.y+8,t:55,icono:Math.random()<0.5?'💨':'🪨'});
-      }
-      const vel = 3.4 * (0.8+0.25*factorTamano(infoEspecie(especieJugador)||{}))/1.05 *
-        (jugador.hambre<=0 ? 0.65 : 1) * (jugador.saltoT>0 ? 1.12 : 1) * factorMedio *
-        (jugador.escalando ? 0.45 : 1) * (performance.now()<jugador.velHasta ? jugador.velFactor : 1) *
-        factorVelocidadEfectos(jugador) *
-        factorVelocidadHabilidad(jugador, climaActual, jugador.nadando) *
-        (enCueva ? 1 : factorVelocidadClima(tiposJugador(), climaActual, jugador.nadando));
-      let nx = jugador.x + dx*vel*dt, ny = jugador.y + dy*vel*dt;
-      if (enCueva){
-        const libreCueva=(x,y)=>dentroCueva(x,y) &&
-          !(esAguaSubterranea(x,y) && nivelNadoJ===0) &&
-          !cuevaSolidos.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14);
-        if (libreCueva(nx,ny)){ jugador.x=nx; jugador.y=ny; }
-        else if (libreCueva(nx,jugador.y)) jugador.x=nx;
-        else if (libreCueva(jugador.x,ny)) jugador.y=ny;
-        else if (esAguaSubterranea(nx,ny) && nivelNadoJ===0 && avisoAgua<=0){
-          avisoAgua=420;
-          narrar('El río oscuro es profundo y no sabes nadar. Sigue la orilla de la galería. 🌊🕳️'); }
-        // Salir por cualquier boca abierta de la red
-        if (cuevaCd<=0){
-          const salida = entradaCercaSub(jugador.x,jugador.y,46);
-          if (salida && !salida.oculta) salirCueva(salida);
-        }
-      } else {
-        nx = Math.max(30, Math.min(MUNDO.ancho-30, nx));
-        ny = Math.max(40, Math.min(MUNDO.alto-30, ny));
-        const bDestino = biomaEn(nx,ny);
-        const aguaDestino = esAguaProfunda(nx,ny);
-        if (jugador.volando && jugador.alturaVuelo>16){
-          // 🪽 Por el aire: cruzas mar, ríos, acantilados, árboles y cimas
-          if (ny>32060 || nx>43020){ if (avisoAgua<=0){ avisoAgua=420;
-            narrar('🌊🪽 El viento del mar abierto te devuelve a la costa. Mejor no alejarse tanto volando.'); } }
-          else { jugador.x=nx; jugador.y=ny; }
-        }
-        else if (aguaDestino && nivelNadoJ===0 && !jugador.nadando && !esAguaProfunda(jugador.x,jugador.y)){
-          if (avisoAgua<=0){ avisoAgua=420;
-            narrar(evitaAguaId(especieJugador)
-              ? 'Ni loco: el agua es tu peor enemiga. Mejor por el puente. 🌉'
-              : bDestino==='mar' ? 'El mar es demasiado profundo y no sabes nadar. Solo puedes mojarte las patitas en la orilla. 🌊'
-                                   : 'El río es profundo y no sabes nadar. Busca un puente de madera para cruzar. 🌉'); }
-        }
-        else if (ny>32060 || nx>43020){ // límite del mar abierto (mapa 43200x32400)
-          if (avisoAgua<=0){ avisoAgua=420;
-            narrar('La corriente del mar abierto es demasiado fuerte. Mejor quédate cerca de la costa. 🌊'); }
-        }
-        else {
-          const solidosJugador = solidosCerca(nx,ny);
-          const libre=(x,y)=>{
-            if (y>32060 || x>43020) return false;
-            if (esAguaProfunda(x,y)) return nivelNadoJ>0 || jugador.nadando; // evolucionaste en el agua: chapotea a la orilla
-            return puedeCruzarAltura(jugador.x,jugador.y,x,y,puedeEscalarId(especieJugador) && !jugador.nadando) &&
-              !solidosJugador.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14); };
-          if (libre(nx,ny)){ jugador.x=nx; jugador.y=ny; }
-          else { // deslizarse por el borde
-            if (libre(nx,jugador.y)) jugador.x=nx;
-            else if (libre(jugador.x,ny)) jugador.y=ny;
-            else if (!puedeCruzarAltura(jugador.x,jugador.y,nx,ny,puedeEscalarId(especieJugador)) && avisoAcantilado<=0){
-              avisoAcantilado=600;
-              narrar('Una pared de roca te bloquea ⛰️ Busca una rampa de tierra o sigue un camino para subir. (Los de tierra y roca sí trepan la pared 🧗)');
-            }
-          }
-        }
-        // Entrar a una cueva caminando a su boca (las ocultas no: se excavan;
-        // volando pasas por encima, hay que aterrizar para entrar)
-        if (cuevaCd<=0 && !jugador.volando) for (const e of ENTRADAS_CUEVA)
-          if (!e.oculta && Math.hypot(e.x-jugador.x,e.y-jugador.y)<42){ entrarCueva(e); break; }
-      }
-      const animMov = jugador.volando && jugador.alturaVuelo>12
-        ? animVueloDe(infoEspecie(especieJugador))
-        : jugador.nadando ? 'swim' : 'walk';
-      if (jugador.saltoT<=0 && jugador.anim!==animMov){ jugador.anim=animMov; jugador.cuadro=0; jugador.tick=0; }
-      acumuladoXP += dt;
-      if (acumuladoXP>900){ acumuladoXP=0; ganarXP(2); } // XP por explorar
-    } else { jugador.escalando=false; if (jugador.accion===0 && !jugador.dormido && jugador.saltoT<=0){
-      const animQuieto = jugador.volando && jugador.alturaVuelo>12
-        ? animVueloDe(infoEspecie(especieJugador))
-        : jugador.nadando ? 'swim' : 'idle'; // flotando en el agua / en el aire
-      if (jugador.anim!==animQuieto){ jugador.anim=animQuieto; jugador.cuadro=0; jugador.tick=0; }
-    } }
-    // 🏊 Estado nadando: entrar/salir del agua según tu especie
-    const nadandoAhora = jugador.volando && jugador.alturaVuelo>14 ? false
-      : enCueva ? esAguaSubterranea(jugador.x,jugador.y) : esAguaProfunda(jugador.x,jugador.y);
-    if (nadandoAhora !== jugador.nadando){
-      jugador.nadando = nadandoAhora;
-      efectosEco.push({x:jugador.x,y:jugador.y-6,t:80,icono:'💦'});
-      salpicaduraAgua(jugador.x, jugador.y, 16); // 🌊 ¡splash! al entrar/salir
-      if (avisoNado<=0){ avisoNado=900;
-        narrar(nadandoAhora
-          ? (nivelNadoId(especieJugador)>=2
-              ? '🏊 ¡Al agua! Este es tu elemento: nada, pesca con B/C y explora el río, los lagos y el mar.'
-              : '🏊 Te metes al agua y nadas como puedes. Puedes cruzar el río sin puente.')
-          : 'Sales del agua sacudiéndote las gotas. 💧'); }
-      if (jugador.accion===0 && jugador.saltoT<=0 && !jugador.dormido){
-        jugador.anim = jugador.nadando ? 'swim' : 'idle';
-        jugador.cuadro=0; jugador.tick=0; }
-    }
-    if (avisoNado>0) avisoNado-=dt;
-    // 🌊 Corriente: nadando te empuja el río/mar/remolino; en tormenta
-    // las olas grandes te zarandean y cuesta avanzar.
-    if (jugador.nadando && !enCueva && !jugador.dormido){
-      const corJ = corrienteEn(jugador.x, jugador.y);
-      jugador.x = Math.max(30, Math.min(MUNDO.ancho-30, jugador.x + corJ.x*dt));
-      jugador.y = Math.max(40, Math.min(MUNDO.alto-30, jugador.y + corJ.y*dt));
-      if (corJ.remolino && Math.random()<0.01)
-        narrar('🌀 ¡Un remolino! La corriente te hace girar. Nada fuerte hacia la orilla para salir.');
-      else if (corJ.fuerza>0.85 && Math.random()<0.006)
-        narrar('🌊 La corriente está fuerte aquí: te empuja sin pedir permiso.');
-      // Estela con ondas + burbujas (con topes, rendimiento móvil)
-      if (Math.random()<0.30) ondaAgua(jugador.x, jugador.y+4);
-      if (Math.random()<0.22) burbujaAgua(jugador.x, jugador.y);
-    }
-    if (jugador.volando && jugador.alturaVuelo>16 &&
-        esAguaProfunda(jugador.x,jugador.y) && Math.random()<0.10)
-      ondaAgua(jugador.x, jugador.y+6); // tu sombra/estela sobre el agua
-    // 🏠🎒 Recolectar materiales, recoger objetos y construir el refugio
-    if (jugador.recolectaCd>0) jugador.recolectaCd-=dt;
-    if (!inventarioAbierto && !jugador.dormido &&
-        !(jugador.volando && jugador.alturaVuelo>20)){
-      recolectarMaterialCerca();
-      for (let i=objetosSuelo.length-1;i>=0;i--){
-        const o = objetosSuelo[i];
-        if (Math.hypot(o.x-jugador.x,o.y-jugador.y)<46 && recogerObjetoSuelo(o))
-          objetosSuelo.splice(i,1);
-      }
-    }
-    if (jugador.construyendo){
-      const c = jugador.construyendo;
-      if (Math.hypot(c.x-jugador.x,c.y-jugador.y)>150){
-        for (const [m,n] of Object.entries(c.costo))
-          jugador.materiales[m]=(jugador.materiales[m]||0)+n;
-        jugador.construyendo=null;
-        narrar('🏠 Te alejaste y la construcción se canceló. Recuperaste tus materiales.');
-      } else {
-        c.t += dt;
-        jugador.anim='attack';
-        if (Math.random()<0.14)
-          efectosEco.push({x:c.x+(Math.random()-0.5)*70,y:c.y-16,t:65,
-            icono:['🪵','💨','🔨','🍃'][Math.floor(Math.random()*4)]});
-        if (c.t>=c.total) terminarConstruccion();
-      }
-    }
-    if (!jugador.dormido) jugador.enRefugio = !jugador.volando &&
-      !!refugioPropioCerca(80);
-    // Salto: la sombra se queda en el suelo (x,y no cambia por saltar,
-    // así que no cruza acantilados ni agua: las colisiones de arriba mandan).
-    // Con Hop real el sprite ya sube dentro de su cuadro; con respaldo se
-    // añade la parábola. Aterriza donde está su sombra.
-    if (jugador.saltoT>0){
-      jugador.saltoT -= dt;
-      const progreso = 1 - Math.max(0,jugador.saltoT)/jugador.saltoDur;
-      jugador.alturaSalto = esSaltoReal(especieJugador) ? 0
-        : Math.sin(Math.PI*Math.min(1,progreso))*36;
-      if (jugador.saltoT<=0){ jugador.alturaSalto=0;
-        if (jugador.nadando){ efectosEco.push({x:jugador.x,y:jugador.y-6,t:70,icono:'💦'});
-          salpicaduraAgua(jugador.x, jugador.y, 12); }
-        jugador.anim = jugador.dormido ? 'sleep' : jugador.nadando ? 'swim' : 'idle';
-        jugador.cuadro=0; jugador.tick=0; }
-    }
-    // Animación (duraciones de la especie elegida)
-    const dursJ = dursDe(especieJugador, jugador.anim);
-    jugador.tick += dt;
-    if (jugador.tick >= dursJ[Math.min(jugador.cuadro,dursJ.length-1)]){
-      jugador.tick=0; jugador.cuadro++;
-      if (jugador.cuadro >= dursJ.length){
-        jugador.cuadro=0;
-        if (jugador.accion>0 && jugador.accionTipo===jugador.anim){
-          liberarAccionJugador();
-          jugador.anim = jugador.dormido ? 'sleep' : jugador.nadando ? 'swim' : 'idle';
-        }
-      }
-    }
-    if (jugador.ataqueCd>0) jugador.ataqueCd-=dt;
-    if (eficaciaCd>0) eficaciaCd-=dt;
-    if (jugador.herido>0) jugador.herido-=dt;
-    if (avisoAgua>0) avisoAgua-=dt;
-    if (avisoAcantilado>0) avisoAcantilado-=dt;
-    if (cuevaCd>0) cuevaCd-=dt;
-    if (jugador.excavaCd>0) jugador.excavaCd-=dt;
-    if (avisoHueco>0) avisoHueco-=dt;
-    // 👂 Sobre una cueva oculta: se escucha hueco abajo
-    if (!enCueva && avisoHueco<=0){
-      const oc = ENTRADAS_CUEVA.find(e=>e.oculta &&
-        Math.hypot(e.x-jugador.x,e.y-jugador.y)<86);
-      if (oc){ avisoHueco=1500;
-        narrar(puedeExcavarId(especieJugador)
-          ? '👂 ¡Se escucha hueco abajo! Hay una cueva tapada con tierra justo bajo tus patas. Excava con E para abrirla y bajar. ⛏️🕳️'
-          : '👂 El suelo suena hueco aquí… como si hubiera una cueva tapada con tierra. Un Pokémon de tierra/roca podría abrirla excavando. ⛏️'); }
-    }
-    // Tesoro de la cueva al tocarlo
-    if (enCueva && cuevaTesoro &&
-        Math.hypot(cuevaTesoro.x-jugador.x,cuevaTesoro.y-jugador.y)<54){
-      darComida('baya_dorada', cuevaTesoro.bayas); ganarXP(8);
-      narrar(`✨ ¡Tesoro de la cueva! ${cuevaTesoro.bayas} bayas doradas guardadas por alguien hace mucho. Van a tu inventario. (+8 XP)`);
-      cuevaTesoro=null;
-    }
-    if (enCueva){
-      if (!genCentroSub || Math.hypot(jugador.x-genCentroSub.x,jugador.y-genCentroSub.y)>900)
-        generarZonaSubterranea(jugador.x,jugador.y);
-      const cam = camaraEnSub(jugador.x,jugador.y);
-      if (cam && !camarasVisitadas.has(cam.id)){
-        camarasVisitadas.add(cam.id); ganarXP(cam.profundidad*8);
-        anunciarBioma('🕳️ '+cam.nombre);
-        narrar(cam.id==='lago-oscuro'
-          ? 'Un lago entero bajo tierra, negro como la noche. Algo enorme se mueve en el agua oscura… Los acuáticos pueden nadar aquí. 🌊🕳️'
-          : cam.profundidad>=3
-          ? `Llegaste a la ${cam.nombre}, lo más profundo de la red. Cristales gigantes, tesoros y Pokémon raros y fuertes. Aquí abajo manda la oscuridad. (+${cam.profundidad*8} XP)`
-          : `Descubriste la ${cam.nombre}, una cámara de la red subterránea. Hay comida de cueva y vida que nunca ve el sol. (+${cam.profundidad*8} XP)`);
-      }
-      // Boca tapada desde abajo: se abre excavando
-      if (avisoHueco<=0){
-        const tapada = entradaCercaSub(jugador.x,jugador.y,110);
-        if (tapada && tapada.oculta){ avisoHueco=1500;
-          narrar(puedeExcavarId(especieJugador)
-            ? '👂 Arriba se escucha el mundo… Esta boca está tapada con tierra. Excava con E para abrirla y salir por aquí. ⛏️☀️'
-            : '👂 Esta salida está tapada con tierra. Un Pokémon de tierra/roca podría abrirla excavando desde aquí abajo. ⛏️'); }
-      }
-    }
-    const altJugador = enCueva ? 0 : alturaEn(jugador.x,jugador.y);
-    if (!enCueva && !vioAlturaColosal && altJugador>=4){
-      vioAlturaColosal=true; ganarXP(10);
-      narrar('🏔️ El viento de la altura te pega en la cara y el frío muerde. Las nubes quedan abajo: estás en la montaña colosal. Aquí el hambre baja más rápido.');
-    }
-    if (!enCueva && !vioMirador && altJugador>=5){
-      vioMirador=true; ganarXP(25);
-      narrar('¡Llegaste a la cima colosal! 🏔️☁️ Desde aquí tu mundo se ve infinito: selvas, ríos, desiertos y el mar a lo lejos, todo chiquito bajo las nubes. Eres el rey de la montaña.');
-    }
-    // Hambre y vida
-    jugador.hambre = Math.max(0, jugador.hambre - dt*(jugador.dormido?(jugador.enMadriguera||enCueva||jugador.enRefugio?0.0008:0.0016):0.0042)*entornoInicio.peligro*factorTamano(infoEspecie(especieJugador)||{})*(1+Math.max(0,altJugador-2)*0.22)*(jugador.escalando?1.9:1)*
-      (jugador.volando ? (jugador.vueloAlto?2.3:1.85) : 1)*
-      (jugador.buceando && jugador.nivelBuceo>=2 ? 1.4 : 1)); // frío de altura + escalar + volar + presión 🤿
-    if (jugador.hambre<=0){
-      jugador.hp -= dt*0.02;
-      if (Math.random()<0.004) narrar('Tu estómago ruge… necesitas comer bayas ya 🫐');
-    } else if (jugador.dormido) jugador.hp = Math.min(jugador.maxhp, jugador.hp + dt*(jugador.enRefugio?curaDormirRefugio(jugador.refugio?jugador.refugio.nivel:1):(jugador.enMadriguera||enCueva)?0.11:0.05)); // siesta en refugio/cueva/madriguera cura más 💤🏠
-    else if (jugador.hambre>60) jugador.hp = Math.min(jugador.maxhp, jugador.hp + dt*0.008);
-    asegurarEfectos(jugador);
-    if ((jugador.habilidad===53||jugador.habilidad===118||jugador.habilidad===139) &&
-      jugando && !jugador.dormido){
-    jugador.recogidaCd = (jugador.recogidaCd||0)-dt;
-    if (jugador.recogidaCd<=0){ jugador.recogidaCd = 5400+Math.random()*5400;
-      if (typeof darComida==='function' && !mochilaLlena(1)){
-        darComida(jugador.habilidad===118?'miel':'baya_azul',1);
-        narrar(`🧬 ¡${nombreHabilidad(jugador.habilidad)}! Encontraste `+
-          (jugador.habilidad===118?'miel 🍯':'una baya 🫐')+' por el camino.');
-      } }
-  }
-  if (actualizarEfectos(jugador,dt)>0 && Math.random()<0.5)
-      efectosEco.push({x:jugador.x,y:jugador.y-34,t:70,
-        icono:jugador.efectos.veneno>0?'☠️':'🔥'});
-    if (jugador.hp<=0) desmayarse();
-    // Bayas que vuelven a crecer
-    actualizarArbustos(dt);
-    for (const h of cuevaHongos) if (h.cantidad<h.max){
-      h.espera += dt; if (h.espera>1200){ h.espera=0; h.cantidad++; } }
-    if (enCueva) actualizarVetasCueva(dt); // ⛏️ vetas que se regeneran
-    // Bioma actual (fuera de la cueva)
-    const b = enCueva ? biomaActual : biomaEn(jugador.x,jugador.y);
-    if (!enCueva && b!==biomaActual){
-      biomaActual=b; anunciarBioma(BIOMAS[b].nombre);
-      if (!biomasVisitados.has(b)){
-        biomasVisitados.add(b); ganarXP(6);
-        const frases = {
-          selva:'La selva te abraza con su humedad. Aquí todo crece… incluido el peligro.',
-          bosque:'El bosque huele a pino y tierra mojada. Un buen lugar para perderse.',
-          pradera:'La pradera se abre ante ti, llena de flores y mariposas.',
-          playa:'Llegaste a la playa. El mar canta a lo lejos.',
-          desierto:'El desierto. El sol cae como una piedra caliente.',
-          nieve:'La nieve cruje bajo tus patas. Hace un frío que muerde.',
-          volcan:'El volcán dormido… la tierra tiembla un poquito. ¿O fue tu imaginación?',
-          rio: nivelNadoId(especieJugador)>0
-            ? 'Agua dulce… ¡a nadar! 🏊 Magikarp y Goldeen se apartan a tu paso.'
-            : 'Agua dulce y profunda. Busca un puente de madera para cruzarlo. 🌉',
-          pantano: nivelNadoId(especieJugador)>0
-            ? 'El pantano: agua baja con nenúfares. Lotad flota y Wooper se esconde en el lodo. 🐸'
-            : 'Un pantano fangoso. En la orilla se camina lento; el agua es para quien sabe nadar. 🐸',
-          helada: nivelNadoId(especieJugador)>0
-            ? '¡Qué fría! Seel y Spheal juegan entre el hielo. 🧊'
-            : 'Un lago helado: camina por el hielo del borde, el centro es agua fría y profunda. 🧊',
-          mar: nivelNadoId(especieJugador)>0
-            ? 'El mar abierto. Aquí viven los más grandes… y tú puedes nadar entre ellos. 🌊'
-            : 'El agua te moja las patitas.'};
-        if (frases[b]) narrar(frases[b]);
-      }
-    }
-    // Subzona nueva descubierta
-    if (!enCueva){
-      const sz = subzonaEn(jugador.x,jugador.y);
-      if (sz && sz.id!==subzonaActual){
-        subzonaActual = sz.id; anunciarBioma(sz.nombre);
-        if (!subzonasVisitadas.has(sz.id)){
-          subzonasVisitadas.add(sz.id); ganarXP(4); narrar(sz.frase);
-        }
-      } else if (!sz) subzonaActual='';
-    }
-    // 🧬 Evolución en curso / encolada hasta estar tranquilo
-    if (evolucionando>0){ evolucionando-=dt;
-      if (Math.random()<0.35) efectosEco.push({x:jugador.x+(Math.random()-0.5)*70,
-        y:jugador.y-20-Math.random()*50, icono:'✨', t:70});
-      if (evolucionando<=0){ evolucionando=0; aplicarEvolucionJugador(); } }
-    else if (evolucionando===0 && (ahora%900)<20) revisarEvolucionJugador();
-    // Ecología viva (solo activos cercanos: caza, manadas, simbiosis…)
-    asegurarCriaturas(dt);
-    actualizarEcologia(dt, criaturasActivas());
-    actualizarEventosDoc(dt); // 🎬 eventos documentales por bioma
-    actualizarInteracciones(dt); // ✋ amistad/compañero/pesca/guardado auto
-    if (ahora-ultimoHUD>80){ ultimoHUD=ahora; actualizarHUD(); }
-    enviarEstado(ahora);
-    actualizarRemotos(dt);
-  }
-
-  actualizarPrecargaTerreno(ahora, W, H); // ⚡ terreno listo sin tirones
-  // En menú no se pinta el mundo (solo el fondo del menú): menos lag/calor.
-  // En pausa se pinta a ~10 fps para que el agua siga viva tras el panel.
-  if (!jugando) return;
-  if (pausaAbierta && (ahora-ultimoDibujoPausa)<100) return;
-  ultimoDibujoPausa = ahora;
+function dibujarTilesTerreno(camX,camY,W,H,ahora){
   // ---------- Dibujar mundo: tiles de 32px estilo GBA ----------
   if (enCueva) dibujarSueloCueva(camX,camY,W,H);
   const TILE=32, tAhora = ahora*0.001;
@@ -12318,6 +11932,477 @@ function paso(ahora){
         ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px+TILE-10,py,3,TILE+1); }
     }
   }
+}
+/* ===== CHUNKS DE TERRENO (limpieza anti-lag, pedido de Pepeno) =====
+   El terreno ya NO se pinta tile por tile cada frame. Cada chunk de
+   480x480 (15x15 tiles) se pre-renderiza UNA vez en un canvas propio,
+   fila por fila con presupuesto por frame (chunk por chunk), y por
+   frame solo se copian 4-6 imágenes de chunk. Las imágenes IA de
+   decor/árboles/cuevas se pre-escalan una vez y quedan en caché. */
+const CHUNK_T=480, CHUNK_MX=32, CHUNK_MY=96, MAX_CHUNKS=28;
+const cacheChunks=new Map(); let colaChunks=[];
+function chunkTerreno(cx,cy){
+  const clave=cx+','+cy; let ch=cacheChunks.get(clave);
+  if(ch){ ch.uso=performance.now(); return ch; }
+  const canvas=document.createElement('canvas');
+  canvas.width=CHUNK_T+CHUNK_MX*2; canvas.height=CHUNK_T+CHUNK_MY+32;
+  const g=canvas.getContext('2d'); g.imageSmoothingEnabled=false;
+  const b=BIOMAS[biomaEn(cx*CHUNK_T+240,cy*CHUNK_T+240)];
+  g.fillStyle=b?b.suelo:'#67d96e'; g.fillRect(0,0,canvas.width,canvas.height);
+  ch={cx,cy,canvas,g,filas:0,uso:performance.now()};
+  cacheChunks.set(clave,ch);
+  if(cacheChunks.size>MAX_CHUNKS){
+    let vieja=null,viejo=1e18;
+    for(const [k,v] of cacheChunks) if(v.filas>=15&&v.uso<viejo){viejo=v.uso;vieja=k;}
+    if(vieja) cacheChunks.delete(vieja);
+  }
+  return ch;
+}
+function avanzarChunks(presupuestoMs){
+  const fin=performance.now()+presupuestoMs;
+  while(colaChunks.length && performance.now()<fin){
+    const ch=colaChunks[0];
+    if(ch.filas>=15){ colaChunks.shift(); continue; }
+    const ctxAntes=ctx; ctx=ch.g;
+    ctx.save(); ctx.translate(CHUNK_MX,CHUNK_MY);
+    dibujarTilesTerreno(ch.cx*CHUNK_T, ch.cy*CHUNK_T+ch.filas*32, CHUNK_T, 32, 0);
+    ctx.restore(); ctx=ctxAntes;
+    ch.filas++;
+    if(ch.filas>=15) colaChunks.shift();
+  }
+}
+function dibujarTerrenoChunks(camX,camY,W,H,ahora){
+  const cx0=Math.floor(camX/CHUNK_T), cx1=Math.floor((camX+W)/CHUNK_T);
+  const cy0=Math.floor(camY/CHUNK_T), cy1=Math.floor((camY+H)/CHUNK_T);
+  const pedidos=[];
+  for(let cy=cy0-1;cy<=cy1+1;cy++) for(let cx=cx0-1;cx<=cx1+1;cx++){
+    if(cx<0||cy<0||cx*CHUNK_T>MUNDO.ancho||cy*CHUNK_T>MUNDO.alto) continue;
+    const ch=chunkTerreno(cx,cy);
+    if(ch.filas<15) pedidos.push({ch,vis:cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1});
+  }
+  pedidos.sort((a,b)=>(b.vis-a.vis));
+  colaChunks=pedidos.map(p=>p.ch);
+  avanzarChunks(nivelGrafico>=2?5:3.5);
+  for(let cy=cy0;cy<=cy1;cy++) for(let cx=cx0;cx<=cx1;cx++){
+    const ch=cacheChunks.get(cx+','+cy); if(!ch) continue;
+    ctx.drawImage(ch.canvas, cx*CHUNK_T-CHUNK_MX-camX, cy*CHUNK_T-CHUNK_MY-camY);
+  }
+  const t=ahora*0.001;
+  for(let ty=Math.floor(camY/32);ty*32<camY+H;ty++)
+    for(let tx=Math.floor(camX/32);tx*32<camX+W;tx++){
+      const h=((tx*374761393+ty*668265263)>>>0)/4294967295;
+      if(h>0.16) continue;
+      const d=datosTileCache(tx,ty,tx*32+16,ty*32+16);
+      if(d.bioma!=='mar'&&d.bioma!=='rio'&&d.bioma!=='arrecife') continue;
+      const px=tx*32-camX, py=ty*32-camY+10+Math.sin(t*2.4+tx*1.7+ty)*3;
+      ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fillRect(px+5,py,15,2.6);
+    }
+}
+const CACHE_SPRITE_IA=new Map();
+function spriteIA(img,sx,sy,sw,sh,ancho,alto){
+  const w=Math.max(8,Math.round(ancho/8)*8), h=Math.max(8,Math.round(alto/8)*8);
+  const clave=(img===TODO_IA_IMG?'t':img===ARBOLES_IA_IMG?'a':'c')+sx+','+sy+','+w+'x'+h;
+  let sp=CACHE_SPRITE_IA.get(clave);
+  if(!sp){
+    sp=document.createElement('canvas'); sp.width=w; sp.height=h;
+    const g=sp.getContext('2d'); g.imageSmoothingEnabled=false;
+    g.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+    if(CACHE_SPRITE_IA.size>220) CACHE_SPRITE_IA.clear();
+    CACHE_SPRITE_IA.set(clave,sp);
+  }
+  return sp;
+}
+
+// ---------- Bucle principal ----------
+let ultimo = performance.now(), acumuladoXP = 0, fpsAcum = 0, fpsCuenta = 0, ultimoHUD = 0, ultimoMinimapa = 0, ultimoDibujoPausa = 0;
+function paso(ahora){
+  requestAnimationFrame(paso);
+  const dtCrudo = ahora-ultimo;
+  const dt = Math.min(50, dtCrudo)/16.67; ultimo = ahora;
+  // Calidad adaptativa: si el frame medio pasa de ~24ms sostenido, baja
+  // el DPR (menos píxeles = menos lag); si sobra, vuelve a subir.
+  if (jugando){
+    fpsAcum += dtCrudo; fpsCuenta++;
+    if (fpsCuenta>=90){
+      const medio = fpsAcum/fpsCuenta; fpsAcum=0; fpsCuenta=0;
+      ajustarNivelGrafico(medio); // ✨ efectos según FPS, sprites nítidos
+      if (medio>24 && dprMaximo>1){ dprMaximo = Math.max(1, dprMaximo-0.25); ajustar(); }
+      else if (medio<15 && dprMaximo<1.5){ dprMaximo = Math.min(1.5, dprMaximo+0.25); ajustar(); }
+    }
+  }
+  const W = innerWidth, H = innerHeight; // px CSS (el lienzo va a DPR)
+  const anchoMapa = enCueva ? CUEVA.ancho : MUNDO.ancho;
+  const altoMapa  = enCueva ? CUEVA.alto  : MUNDO.alto;
+  const camara = (pos,total,vista)=> vista>=total ? -(vista-total)/2
+    : Math.max(0, Math.min(total-vista, pos-vista/2));
+  let camX = camara(jugador.x,anchoMapa,W);
+  let camY = camara(jugador.y,altoMapa,H);
+  if (sacudida>0){ // 🫨 terremoto: tiembla la pantalla
+    camX += (Math.random()-0.5)*sacudida*2;
+    camY += (Math.random()-0.5)*sacudida*1.6; }
+
+  if (jugando && !pausaAbierta){
+    // Día y noche (ciclo de ~4 minutos)
+    tiempoDia = (tiempoDia + dt*0.00007) % 1;
+    actualizarClimaDesastres(dt); // 🌦️ clima, desastres, viento, rayos
+    actualizarVueloJugador(dt);   // 🪽 altura/aterrizaje/tormenta
+    actualizarBuceo(dt);          // 🤿 aire/presión/tesoros/sombra
+    actualizarParticulasAgua(dt); // 🌊 salpicaduras, burbujas, estelas
+    actualizarEfectosAtaque(dt); // ✨ sprites de ataques en vuelo
+    // Movimiento
+    let dx=0, dy=0;
+    if (teclas['a']||teclas['arrowleft']) dx-=1;
+    if (teclas['d']||teclas['arrowright']) dx+=1;
+    if (teclas['w']||teclas['arrowup']) dy-=1;
+    if (teclas['s']||teclas['arrowdown']) dy+=1;
+    if (joy.activo && Math.hypot(joy.x,joy.y)>0.18){ dx=joy.x; dy=joy.y; }
+    actualizarAccionJugador(dt, !!(dx||dy)); // 🔓 la acción siempre se libera
+    const moviendo = (dx||dy) && jugador.accion===0 && !jugador.dormido && !inventarioAbierto && evolucionando===0 && !(jugador.efectos && jugador.efectos.dormir>0);
+    if (moviendo){
+      const d = Math.hypot(dx,dy); dx/=d; dy/=d;
+      jugador.dir = direccionDe(dx,dy);
+      const nivelNadoJ = nivelNadoId(especieJugador);
+      const factorMedio = (jugador.volando && jugador.alturaVuelo>16
+        ? (nivelVueloId(especieJugador)>=2 ? 1.55 : 1.3) *
+          (jugador.vueloAlto ? 1.22 : 1) * factorVueloClima(climaActual)
+        : jugador.nadando ? (nivelNadoJ>=2 ? 1.3 : 0.92) *
+            (jugador.buceando ? 0.94 : 1) * // 🤿 bajo el agua vas un poco más lento
+            (climaActual==='tormenta' && biomaEn(jugador.x,jugador.y)==='mar'
+              ? 0.72 : 1) // ⛈️ olas grandes: nadar cuesta
+        : (nivelNadoJ>=2 ? 0.72 : 1)) // acuático fuerte: rápido en agua, torpe en tierra
+        * (!enCueva && esFango(jugador.x,jugador.y) ? 0.72   // lodo del pantano
+         : !enCueva && esHielo(jugador.x,jugador.y) ? 1.08 : 1); // resbala en el hielo
+      // 🧗 Pegado a una pared y siendo tierra/roca: trepas despacio
+      const escalaJ = !enCueva && !jugador.nadando && !jugador.volando &&
+        puedeEscalarId(especieJugador);
+      const paredJ = escalaJ ? paredEn(jugador.x,jugador.y,dx,dy) : 0;
+      jugador.escalando = paredJ!==0;
+      if (jugador.escalando){
+        if (!escaloPrimeraVez){ escaloPrimeraVez=true; ganarXP(4);
+          narrar(paredJ>0
+            ? '🧗 ¡Te agarras de la roca y trepas la pared! Los Pokémon de tierra y roca escalan acantilados sin sendero. Despacio, eso sí, y da hambre.'
+            : '🧗 Bajas por la pared agarrándote de la roca, sin daño. Ser de tierra/roca tiene sus ventajas.'); }
+        if (Math.random()<0.10)
+          efectosEco.push({x:jugador.x,y:jugador.y+8,t:55,icono:Math.random()<0.5?'💨':'🪨'});
+      }
+      const vel = 3.4 * (0.8+0.25*factorTamano(infoEspecie(especieJugador)||{}))/1.05 *
+        (jugador.hambre<=0 ? 0.65 : 1) * (jugador.saltoT>0 ? 1.12 : 1) * factorMedio *
+        (jugador.escalando ? 0.45 : 1) * (performance.now()<jugador.velHasta ? jugador.velFactor : 1) *
+        factorVelocidadEfectos(jugador) *
+        factorVelocidadHabilidad(jugador, climaActual, jugador.nadando) *
+        (enCueva ? 1 : factorVelocidadClima(tiposJugador(), climaActual, jugador.nadando));
+      let nx = jugador.x + dx*vel*dt, ny = jugador.y + dy*vel*dt;
+      if (enCueva){
+        const libreCueva=(x,y)=>dentroCueva(x,y) &&
+          !(esAguaSubterranea(x,y) && nivelNadoJ===0) &&
+          !cuevaSolidos.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14);
+        if (libreCueva(nx,ny)){ jugador.x=nx; jugador.y=ny; }
+        else if (libreCueva(nx,jugador.y)) jugador.x=nx;
+        else if (libreCueva(jugador.x,ny)) jugador.y=ny;
+        else if (esAguaSubterranea(nx,ny) && nivelNadoJ===0 && avisoAgua<=0){
+          avisoAgua=420;
+          narrar('El río oscuro es profundo y no sabes nadar. Sigue la orilla de la galería. 🌊🕳️'); }
+        // Salir por cualquier boca abierta de la red
+        if (cuevaCd<=0){
+          const salida = entradaCercaSub(jugador.x,jugador.y,46);
+          if (salida && !salida.oculta) salirCueva(salida);
+        }
+      } else {
+        nx = Math.max(30, Math.min(MUNDO.ancho-30, nx));
+        ny = Math.max(40, Math.min(MUNDO.alto-30, ny));
+        const bDestino = biomaEn(nx,ny);
+        const aguaDestino = esAguaProfunda(nx,ny);
+        if (jugador.volando && jugador.alturaVuelo>16){
+          // 🪽 Por el aire: cruzas mar, ríos, acantilados, árboles y cimas
+          if (ny>32060 || nx>43020){ if (avisoAgua<=0){ avisoAgua=420;
+            narrar('🌊🪽 El viento del mar abierto te devuelve a la costa. Mejor no alejarse tanto volando.'); } }
+          else { jugador.x=nx; jugador.y=ny; }
+        }
+        else if (aguaDestino && nivelNadoJ===0 && !jugador.nadando && !esAguaProfunda(jugador.x,jugador.y)){
+          if (avisoAgua<=0){ avisoAgua=420;
+            narrar(evitaAguaId(especieJugador)
+              ? 'Ni loco: el agua es tu peor enemiga. Mejor por el puente. 🌉'
+              : bDestino==='mar' ? 'El mar es demasiado profundo y no sabes nadar. Solo puedes mojarte las patitas en la orilla. 🌊'
+                                   : 'El río es profundo y no sabes nadar. Busca un puente de madera para cruzar. 🌉'); }
+        }
+        else if (ny>32060 || nx>43020){ // límite del mar abierto (mapa 43200x32400)
+          if (avisoAgua<=0){ avisoAgua=420;
+            narrar('La corriente del mar abierto es demasiado fuerte. Mejor quédate cerca de la costa. 🌊'); }
+        }
+        else {
+          const solidosJugador = solidosCerca(nx,ny);
+          const libre=(x,y)=>{
+            if (y>32060 || x>43020) return false;
+            if (esAguaProfunda(x,y)) return nivelNadoJ>0 || jugador.nadando; // evolucionaste en el agua: chapotea a la orilla
+            return puedeCruzarAltura(jugador.x,jugador.y,x,y,puedeEscalarId(especieJugador) && !jugador.nadando) &&
+              !solidosJugador.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14); };
+          if (libre(nx,ny)){ jugador.x=nx; jugador.y=ny; }
+          else { // deslizarse por el borde
+            if (libre(nx,jugador.y)) jugador.x=nx;
+            else if (libre(jugador.x,ny)) jugador.y=ny;
+            else if (!puedeCruzarAltura(jugador.x,jugador.y,nx,ny,puedeEscalarId(especieJugador)) && avisoAcantilado<=0){
+              avisoAcantilado=600;
+              narrar('Una pared de roca te bloquea ⛰️ Busca una rampa de tierra o sigue un camino para subir. (Los de tierra y roca sí trepan la pared 🧗)');
+            }
+          }
+        }
+        // Entrar a una cueva caminando a su boca (las ocultas no: se excavan;
+        // volando pasas por encima, hay que aterrizar para entrar)
+        if (cuevaCd<=0 && !jugador.volando) for (const e of ENTRADAS_CUEVA)
+          if (!e.oculta && Math.hypot(e.x-jugador.x,e.y-jugador.y)<42){ entrarCueva(e); break; }
+      }
+      const animMov = jugador.volando && jugador.alturaVuelo>12
+        ? animVueloDe(infoEspecie(especieJugador))
+        : jugador.nadando ? 'swim' : 'walk';
+      if (jugador.saltoT<=0 && jugador.anim!==animMov){ jugador.anim=animMov; jugador.cuadro=0; jugador.tick=0; }
+      acumuladoXP += dt;
+      if (acumuladoXP>900){ acumuladoXP=0; ganarXP(2); } // XP por explorar
+    } else { jugador.escalando=false; if (jugador.accion===0 && !jugador.dormido && jugador.saltoT<=0){
+      const animQuieto = jugador.volando && jugador.alturaVuelo>12
+        ? animVueloDe(infoEspecie(especieJugador))
+        : jugador.nadando ? 'swim' : 'idle'; // flotando en el agua / en el aire
+      if (jugador.anim!==animQuieto){ jugador.anim=animQuieto; jugador.cuadro=0; jugador.tick=0; }
+    } }
+    // 🏊 Estado nadando: entrar/salir del agua según tu especie
+    const nadandoAhora = jugador.volando && jugador.alturaVuelo>14 ? false
+      : enCueva ? esAguaSubterranea(jugador.x,jugador.y) : esAguaProfunda(jugador.x,jugador.y);
+    if (nadandoAhora !== jugador.nadando){
+      jugador.nadando = nadandoAhora;
+      efectosEco.push({x:jugador.x,y:jugador.y-6,t:80,icono:'💦'});
+      salpicaduraAgua(jugador.x, jugador.y, 16); // 🌊 ¡splash! al entrar/salir
+      if (avisoNado<=0){ avisoNado=900;
+        narrar(nadandoAhora
+          ? (nivelNadoId(especieJugador)>=2
+              ? '🏊 ¡Al agua! Este es tu elemento: nada, pesca con B/C y explora el río, los lagos y el mar.'
+              : '🏊 Te metes al agua y nadas como puedes. Puedes cruzar el río sin puente.')
+          : 'Sales del agua sacudiéndote las gotas. 💧'); }
+      if (jugador.accion===0 && jugador.saltoT<=0 && !jugador.dormido){
+        jugador.anim = jugador.nadando ? 'swim' : 'idle';
+        jugador.cuadro=0; jugador.tick=0; }
+    }
+    if (avisoNado>0) avisoNado-=dt;
+    // 🌊 Corriente: nadando te empuja el río/mar/remolino; en tormenta
+    // las olas grandes te zarandean y cuesta avanzar.
+    if (jugador.nadando && !enCueva && !jugador.dormido){
+      const corJ = corrienteEn(jugador.x, jugador.y);
+      jugador.x = Math.max(30, Math.min(MUNDO.ancho-30, jugador.x + corJ.x*dt));
+      jugador.y = Math.max(40, Math.min(MUNDO.alto-30, jugador.y + corJ.y*dt));
+      if (corJ.remolino && Math.random()<0.01)
+        narrar('🌀 ¡Un remolino! La corriente te hace girar. Nada fuerte hacia la orilla para salir.');
+      else if (corJ.fuerza>0.85 && Math.random()<0.006)
+        narrar('🌊 La corriente está fuerte aquí: te empuja sin pedir permiso.');
+      // Estela con ondas + burbujas (con topes, rendimiento móvil)
+      if (Math.random()<0.30) ondaAgua(jugador.x, jugador.y+4);
+      if (Math.random()<0.22) burbujaAgua(jugador.x, jugador.y);
+    }
+    if (jugador.volando && jugador.alturaVuelo>16 &&
+        esAguaProfunda(jugador.x,jugador.y) && Math.random()<0.10)
+      ondaAgua(jugador.x, jugador.y+6); // tu sombra/estela sobre el agua
+    // 🏠🎒 Recolectar materiales, recoger objetos y construir el refugio
+    if (jugador.recolectaCd>0) jugador.recolectaCd-=dt;
+    if (!inventarioAbierto && !jugador.dormido &&
+        !(jugador.volando && jugador.alturaVuelo>20)){
+      recolectarMaterialCerca();
+      for (let i=objetosSuelo.length-1;i>=0;i--){
+        const o = objetosSuelo[i];
+        if (Math.hypot(o.x-jugador.x,o.y-jugador.y)<46 && recogerObjetoSuelo(o))
+          objetosSuelo.splice(i,1);
+      }
+    }
+    if (jugador.construyendo){
+      const c = jugador.construyendo;
+      if (Math.hypot(c.x-jugador.x,c.y-jugador.y)>150){
+        for (const [m,n] of Object.entries(c.costo))
+          jugador.materiales[m]=(jugador.materiales[m]||0)+n;
+        jugador.construyendo=null;
+        narrar('🏠 Te alejaste y la construcción se canceló. Recuperaste tus materiales.');
+      } else {
+        c.t += dt;
+        jugador.anim='attack';
+        if (Math.random()<0.14)
+          efectosEco.push({x:c.x+(Math.random()-0.5)*70,y:c.y-16,t:65,
+            icono:['🪵','💨','🔨','🍃'][Math.floor(Math.random()*4)]});
+        if (c.t>=c.total) terminarConstruccion();
+      }
+    }
+    if (!jugador.dormido) jugador.enRefugio = !jugador.volando &&
+      !!refugioPropioCerca(80);
+    // Salto: la sombra se queda en el suelo (x,y no cambia por saltar,
+    // así que no cruza acantilados ni agua: las colisiones de arriba mandan).
+    // Con Hop real el sprite ya sube dentro de su cuadro; con respaldo se
+    // añade la parábola. Aterriza donde está su sombra.
+    if (jugador.saltoT>0){
+      jugador.saltoT -= dt;
+      const progreso = 1 - Math.max(0,jugador.saltoT)/jugador.saltoDur;
+      jugador.alturaSalto = esSaltoReal(especieJugador) ? 0
+        : Math.sin(Math.PI*Math.min(1,progreso))*36;
+      if (jugador.saltoT<=0){ jugador.alturaSalto=0;
+        if (jugador.nadando){ efectosEco.push({x:jugador.x,y:jugador.y-6,t:70,icono:'💦'});
+          salpicaduraAgua(jugador.x, jugador.y, 12); }
+        jugador.anim = jugador.dormido ? 'sleep' : jugador.nadando ? 'swim' : 'idle';
+        jugador.cuadro=0; jugador.tick=0; }
+    }
+    // Animación (duraciones de la especie elegida)
+    const dursJ = dursDe(especieJugador, jugador.anim);
+    jugador.tick += dt;
+    if (jugador.tick >= dursJ[Math.min(jugador.cuadro,dursJ.length-1)]){
+      jugador.tick=0; jugador.cuadro++;
+      if (jugador.cuadro >= dursJ.length){
+        jugador.cuadro=0;
+        if (jugador.accion>0 && jugador.accionTipo===jugador.anim){
+          liberarAccionJugador();
+          jugador.anim = jugador.dormido ? 'sleep' : jugador.nadando ? 'swim' : 'idle';
+        }
+      }
+    }
+    if (jugador.ataqueCd>0) jugador.ataqueCd-=dt;
+    if (eficaciaCd>0) eficaciaCd-=dt;
+    if (jugador.herido>0) jugador.herido-=dt;
+    if (avisoAgua>0) avisoAgua-=dt;
+    if (avisoAcantilado>0) avisoAcantilado-=dt;
+    if (cuevaCd>0) cuevaCd-=dt;
+    if (jugador.excavaCd>0) jugador.excavaCd-=dt;
+    if (avisoHueco>0) avisoHueco-=dt;
+    // 👂 Sobre una cueva oculta: se escucha hueco abajo
+    if (!enCueva && avisoHueco<=0){
+      const oc = ENTRADAS_CUEVA.find(e=>e.oculta &&
+        Math.hypot(e.x-jugador.x,e.y-jugador.y)<86);
+      if (oc){ avisoHueco=1500;
+        narrar(puedeExcavarId(especieJugador)
+          ? '👂 ¡Se escucha hueco abajo! Hay una cueva tapada con tierra justo bajo tus patas. Excava con E para abrirla y bajar. ⛏️🕳️'
+          : '👂 El suelo suena hueco aquí… como si hubiera una cueva tapada con tierra. Un Pokémon de tierra/roca podría abrirla excavando. ⛏️'); }
+    }
+    // Tesoro de la cueva al tocarlo
+    if (enCueva && cuevaTesoro &&
+        Math.hypot(cuevaTesoro.x-jugador.x,cuevaTesoro.y-jugador.y)<54){
+      darComida('baya_dorada', cuevaTesoro.bayas); ganarXP(8);
+      narrar(`✨ ¡Tesoro de la cueva! ${cuevaTesoro.bayas} bayas doradas guardadas por alguien hace mucho. Van a tu inventario. (+8 XP)`);
+      cuevaTesoro=null;
+    }
+    if (enCueva){
+      if (!genCentroSub || Math.hypot(jugador.x-genCentroSub.x,jugador.y-genCentroSub.y)>900)
+        generarZonaSubterranea(jugador.x,jugador.y);
+      const cam = camaraEnSub(jugador.x,jugador.y);
+      if (cam && !camarasVisitadas.has(cam.id)){
+        camarasVisitadas.add(cam.id); ganarXP(cam.profundidad*8);
+        anunciarBioma('🕳️ '+cam.nombre);
+        narrar(cam.id==='lago-oscuro'
+          ? 'Un lago entero bajo tierra, negro como la noche. Algo enorme se mueve en el agua oscura… Los acuáticos pueden nadar aquí. 🌊🕳️'
+          : cam.profundidad>=3
+          ? `Llegaste a la ${cam.nombre}, lo más profundo de la red. Cristales gigantes, tesoros y Pokémon raros y fuertes. Aquí abajo manda la oscuridad. (+${cam.profundidad*8} XP)`
+          : `Descubriste la ${cam.nombre}, una cámara de la red subterránea. Hay comida de cueva y vida que nunca ve el sol. (+${cam.profundidad*8} XP)`);
+      }
+      // Boca tapada desde abajo: se abre excavando
+      if (avisoHueco<=0){
+        const tapada = entradaCercaSub(jugador.x,jugador.y,110);
+        if (tapada && tapada.oculta){ avisoHueco=1500;
+          narrar(puedeExcavarId(especieJugador)
+            ? '👂 Arriba se escucha el mundo… Esta boca está tapada con tierra. Excava con E para abrirla y salir por aquí. ⛏️☀️'
+            : '👂 Esta salida está tapada con tierra. Un Pokémon de tierra/roca podría abrirla excavando desde aquí abajo. ⛏️'); }
+      }
+    }
+    const altJugador = enCueva ? 0 : alturaEn(jugador.x,jugador.y);
+    if (!enCueva && !vioAlturaColosal && altJugador>=4){
+      vioAlturaColosal=true; ganarXP(10);
+      narrar('🏔️ El viento de la altura te pega en la cara y el frío muerde. Las nubes quedan abajo: estás en la montaña colosal. Aquí el hambre baja más rápido.');
+    }
+    if (!enCueva && !vioMirador && altJugador>=5){
+      vioMirador=true; ganarXP(25);
+      narrar('¡Llegaste a la cima colosal! 🏔️☁️ Desde aquí tu mundo se ve infinito: selvas, ríos, desiertos y el mar a lo lejos, todo chiquito bajo las nubes. Eres el rey de la montaña.');
+    }
+    // Hambre y vida
+    jugador.hambre = Math.max(0, jugador.hambre - dt*(jugador.dormido?(jugador.enMadriguera||enCueva||jugador.enRefugio?0.0008:0.0016):0.0042)*entornoInicio.peligro*factorTamano(infoEspecie(especieJugador)||{})*(1+Math.max(0,altJugador-2)*0.22)*(jugador.escalando?1.9:1)*
+      (jugador.volando ? (jugador.vueloAlto?2.3:1.85) : 1)*
+      (jugador.buceando && jugador.nivelBuceo>=2 ? 1.4 : 1)); // frío de altura + escalar + volar + presión 🤿
+    if (jugador.hambre<=0){
+      jugador.hp -= dt*0.02;
+      if (Math.random()<0.004) narrar('Tu estómago ruge… necesitas comer bayas ya 🫐');
+    } else if (jugador.dormido) jugador.hp = Math.min(jugador.maxhp, jugador.hp + dt*(jugador.enRefugio?curaDormirRefugio(jugador.refugio?jugador.refugio.nivel:1):(jugador.enMadriguera||enCueva)?0.11:0.05)); // siesta en refugio/cueva/madriguera cura más 💤🏠
+    else if (jugador.hambre>60) jugador.hp = Math.min(jugador.maxhp, jugador.hp + dt*0.008);
+    asegurarEfectos(jugador);
+    if ((jugador.habilidad===53||jugador.habilidad===118||jugador.habilidad===139) &&
+      jugando && !jugador.dormido){
+    jugador.recogidaCd = (jugador.recogidaCd||0)-dt;
+    if (jugador.recogidaCd<=0){ jugador.recogidaCd = 5400+Math.random()*5400;
+      if (typeof darComida==='function' && !mochilaLlena(1)){
+        darComida(jugador.habilidad===118?'miel':'baya_azul',1);
+        narrar(`🧬 ¡${nombreHabilidad(jugador.habilidad)}! Encontraste `+
+          (jugador.habilidad===118?'miel 🍯':'una baya 🫐')+' por el camino.');
+      } }
+  }
+  if (actualizarEfectos(jugador,dt)>0 && Math.random()<0.5)
+      efectosEco.push({x:jugador.x,y:jugador.y-34,t:70,
+        icono:jugador.efectos.veneno>0?'☠️':'🔥'});
+    if (jugador.hp<=0) desmayarse();
+    // Bayas que vuelven a crecer
+    actualizarArbustos(dt);
+    for (const h of cuevaHongos) if (h.cantidad<h.max){
+      h.espera += dt; if (h.espera>1200){ h.espera=0; h.cantidad++; } }
+    if (enCueva) actualizarVetasCueva(dt); // ⛏️ vetas que se regeneran
+    // Bioma actual (fuera de la cueva)
+    const b = enCueva ? biomaActual : biomaEn(jugador.x,jugador.y);
+    if (!enCueva && b!==biomaActual){
+      biomaActual=b; anunciarBioma(BIOMAS[b].nombre);
+      if (!biomasVisitados.has(b)){
+        biomasVisitados.add(b); ganarXP(6);
+        const frases = {
+          selva:'La selva te abraza con su humedad. Aquí todo crece… incluido el peligro.',
+          bosque:'El bosque huele a pino y tierra mojada. Un buen lugar para perderse.',
+          pradera:'La pradera se abre ante ti, llena de flores y mariposas.',
+          playa:'Llegaste a la playa. El mar canta a lo lejos.',
+          desierto:'El desierto. El sol cae como una piedra caliente.',
+          nieve:'La nieve cruje bajo tus patas. Hace un frío que muerde.',
+          volcan:'El volcán dormido… la tierra tiembla un poquito. ¿O fue tu imaginación?',
+          rio: nivelNadoId(especieJugador)>0
+            ? 'Agua dulce… ¡a nadar! 🏊 Magikarp y Goldeen se apartan a tu paso.'
+            : 'Agua dulce y profunda. Busca un puente de madera para cruzarlo. 🌉',
+          pantano: nivelNadoId(especieJugador)>0
+            ? 'El pantano: agua baja con nenúfares. Lotad flota y Wooper se esconde en el lodo. 🐸'
+            : 'Un pantano fangoso. En la orilla se camina lento; el agua es para quien sabe nadar. 🐸',
+          helada: nivelNadoId(especieJugador)>0
+            ? '¡Qué fría! Seel y Spheal juegan entre el hielo. 🧊'
+            : 'Un lago helado: camina por el hielo del borde, el centro es agua fría y profunda. 🧊',
+          mar: nivelNadoId(especieJugador)>0
+            ? 'El mar abierto. Aquí viven los más grandes… y tú puedes nadar entre ellos. 🌊'
+            : 'El agua te moja las patitas.'};
+        if (frases[b]) narrar(frases[b]);
+      }
+    }
+    // Subzona nueva descubierta
+    if (!enCueva){
+      const sz = subzonaEn(jugador.x,jugador.y);
+      if (sz && sz.id!==subzonaActual){
+        subzonaActual = sz.id; anunciarBioma(sz.nombre);
+        if (!subzonasVisitadas.has(sz.id)){
+          subzonasVisitadas.add(sz.id); ganarXP(4); narrar(sz.frase);
+        }
+      } else if (!sz) subzonaActual='';
+    }
+    // 🧬 Evolución en curso / encolada hasta estar tranquilo
+    if (evolucionando>0){ evolucionando-=dt;
+      if (Math.random()<0.35) efectosEco.push({x:jugador.x+(Math.random()-0.5)*70,
+        y:jugador.y-20-Math.random()*50, icono:'✨', t:70});
+      if (evolucionando<=0){ evolucionando=0; aplicarEvolucionJugador(); } }
+    else if (evolucionando===0 && (ahora%900)<20) revisarEvolucionJugador();
+    // Ecología viva (solo activos cercanos: caza, manadas, simbiosis…)
+    asegurarCriaturas(dt);
+    actualizarEcologia(dt, criaturasActivas());
+    actualizarEventosDoc(dt); // 🎬 eventos documentales por bioma
+    actualizarInteracciones(dt); // ✋ amistad/compañero/pesca/guardado auto
+    if (ahora-ultimoHUD>80){ ultimoHUD=ahora; actualizarHUD(); }
+    enviarEstado(ahora);
+    actualizarRemotos(dt);
+  }
+
+  actualizarPrecargaTerreno(ahora, W, H); // ⚡ terreno listo sin tirones
+  // En menú no se pinta el mundo (solo el fondo del menú): menos lag/calor.
+  // En pausa se pinta a ~10 fps para que el agua siga viva tras el panel.
+  if (!jugando) return;
+  if (pausaAbierta && (ahora-ultimoDibujoPausa)<100) return;
+  ultimoDibujoPausa = ahora;
+  if (enCueva) dibujarSueloCueva(camX,camY,W,H);
+  else dibujarTerrenoChunks(camX,camY,W,H,ahora);
+  const tAhora = ahora*0.001;
   // Puentes de madera (río principal y afluentes, cada uno con su ángulo)
   if (!enCueva) for (const puente of PUENTES){
     const bx = puente.x-camX, by = puente.y-camY;
