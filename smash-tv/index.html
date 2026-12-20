@@ -5,7 +5,7 @@
 #juego{width:100vw;height:calc(100vh - 70px);margin:auto;background:#000}
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
 canvas{width:100%!important;height:100%!important}</style></head><body>
-<div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button><div id="juego"></div>
+<div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="datos_0.js"></script><script src="datos_1.js"></script><script src="datos_2.js"></script>
@@ -28,6 +28,14 @@ const peer=new Peer(codigo);let jugadores=0;
 peer.on('connection',conn=>{const j=Math.min(3,jugadores++);conn.on('open',()=>conn.send({jugador:j+1}));
 conn.on('data',m=>{const tecla=CONTROLES[j][m.boton];if(!tecla)return;
 scaffolding.vm.postIOData('keyboard',{key:tecla,isDown:!!m.abajo});});});
+document.getElementById('transmitir').onclick=async()=>{
+  try{
+    const req=new PresentationRequest([location.href]);
+    await req.start();
+  }catch(e){
+    document.getElementById('codigo').textContent='📺 Abre este mismo link en el navegador de tu TV y toca Pantalla completa';
+  }
+};
 document.getElementById('pantalla').onclick=()=>document.documentElement.requestFullscreen();
 addEventListener('keydown',e=>{if(e.key==='Enter')scaffolding.greenFlag();});
 </script></body></html>
