@@ -10801,8 +10801,17 @@ function iniciarMenuGuardado(){
   document.getElementById('btnPausaGuardar').onclick = ()=>guardarPartida('manual');
   document.getElementById('btnPausaManglar').onclick = ()=>{
     const e = ENTORNOS.find(x=>x.id==='manglar');
-    jugador.x = e.x; jugador.y = e.y; jugador.dentroCasa = false;
-    criaturas.length = 0; cerrarPausa();
+    jugador.x = e.x; jugador.y = e.y;
+    jugador.dentroCasa = false; jugador.casaActual = null;
+    jugador.enRefugio = false; jugador.dormido = false;
+    jugador.volando = false; jugador.alturaVuelo = 0; jugador.vueloObjetivo = 0;
+    jugador.buceando = false; jugador.nivelBuceo = 0; jugador.buceoObjetivo = 0;
+    jugador.buceoManual = false; jugador.aire = 100; jugador.embestida = null;
+    enCueva = false; cuevaActual = null;
+    criaturas.length = 0;
+    if (typeof cacheChunks !== 'undefined') cacheChunks.clear();
+    if (typeof cargarHoja === 'function') cargarHoja(especieJugador);
+    cerrarPausa();
     narrar('🦀 Apareciste en el manglar, entre raíces y lodo húmedo.');
   };
   document.getElementById('btnPausaAlbum').onclick = ()=>abrirPanel('🎬 Álbum de eventos', htmlAlbum());
