@@ -3224,9 +3224,9 @@ function* generarCeldaGen(cx,cy){
     // Solo comidas con sprite (bayas de Pepeno / TODO_IA):
     // las de emoji ya no salen como recurso en el mundo.
     const tipos = (COMIDAS_POR_BIOMA[b]||[]).filter(tp=>
-      ['baya_azul','baya_roja','baya_dorada','fruta','mango','pina',
-       'platano','coco','nuez','semilla','nectar','miel','fruta_manglar',
-       'brote_bambu','vaina','pinon','baya_helada','tuna'].includes(tp));
+      ['baya_azul','baya_roja','baya_dorada','nuez','semilla','nectar',
+       'miel','fruta_manglar','brote_bambu','vaina','pinon',
+       'baya_helada','tuna'].includes(tp)); // sin racimo ni cocos
     if (!tipos.length) continue;
     const enAguaNodo = ['rio','mar','pantano','helada','arrecife'].includes(b);
     const prob = enAguaNodo ? 0.30 : b==='selva'||b==='bosque'||b==='pradera' ? 0.55
@@ -8422,23 +8422,11 @@ function moverEnCasa(dx, dy, dt){
     casaActual());
   // Paredes según tamaño: la sencilla es chiquita; con cuartos se
   // camina por todo el piso (nivel 3 más ancho y largo)
-  const tamCasa = tamanoCasa(casaActual());
-  if (tamCasa >= 2){
-    const limX = tamCasa >= 3 ? 166 : 144;
-    const limY0 = tamCasa >= 3 ? -86 : -76;
-    const limY1 = tamCasa >= 3 ? 104 : 92;
-    jugador.casaIx = Math.max(-limX, Math.min(limX, jugador.casaIx));
-    jugador.casaIy = Math.max(limY0, Math.min(limY1, jugador.casaIy));
-    const fondoLado = tamCasa >= 3 ? 64 : 24;
-    if (Math.abs(jugador.casaIx) > (tamCasa >= 3 ? 62 : 70) &&
-        jugador.casaIy > fondoLado)
-      jugador.casaIy = fondoLado;  // bajo los cuartos no hay piso
-  } else {
-    const escCasa = CASAS_3_TIPOS[tamCasa].esc;
-    const ex = jugador.casaIx/(168*escCasa), ey = (jugador.casaIy-6)/(104*escCasa);
-    const q = ex*ex + ey*ey;
-    if (q > 1){ jugador.casaIx /= Math.sqrt(q); jugador.casaIy = 6 + (jugador.casaIy-6)/Math.sqrt(q); }
-  }
+  // Un solo cuarto: se camina por todo el piso ovalado, en todo nivel
+  const ex = jugador.casaIx/158, ey = (jugador.casaIy-8)/92;
+  const q = ex*ex + ey*ey;
+  if (q > 1){ jugador.casaIx /= Math.sqrt(q);
+    jugador.casaIy = 8 + (jugador.casaIy-8)/Math.sqrt(q); }
   if (jugador.saltoT<=0 && jugador.anim!=='walk'){ jugador.anim='walk'; jugador.cuadro=0; jugador.tick=0; }
   acumuladoXP += dt;
   if (acumuladoXP>900){ acumuladoXP=0; ganarXP(2); }
@@ -10878,13 +10866,10 @@ function pintarPisoLimpio(g,bId){
   const esAgua=['mar','rio','pantano','helada','arrecife'].includes(bId);
   const rnd=rngSemilla(bId.length*104729 + bId.charCodeAt(0)*31337);
   // Base viva con degradado suave (sin cuadrícula, sin damero)
-  const grad=g.createLinearGradient(0,0,128,128);
-  grad.addColorStop(0,b.suelo2); grad.addColorStop(.55,b.suelo);
-  grad.addColorStop(1,b.suelo2);
-  g.fillStyle=grad; g.fillRect(0,0,128,128);
+  g.fillStyle=b.suelo; g.fillRect(0,0,128,128); // base sólida: sin costuras
   // Textura del piso de Pepeno encima, suave, para que no se vea plano
   if(!esAgua && PISO_IMG && PISO_IMG.complete && PISO_IMG.naturalWidth){
-    g.globalCompositeOperation='overlay'; g.globalAlpha=.14;
+    g.globalCompositeOperation='overlay'; g.globalAlpha=.07;
     g.drawImage(PISO_IMG,0,0,128,128);
     g.globalCompositeOperation='source-over'; g.globalAlpha=1;
   }
@@ -11854,7 +11839,7 @@ function chocaParedCasa(xAntes, yAntes, x, y, r){
   }
   // Muebles sólidos: cama, cofre y fogata no se atraviesan
   const tam = tamanoCasa(r);
-  const muebles = [[-119,-44,30],[119,-44,26],[0,14,24]];
+  const muebles = [[-119,-44,19],[119,-44,17],[0,14,16]];
   for (const [mx, my, mr] of muebles){
     const dx = x - mx, dy = y - my, d = Math.hypot(dx, dy);
     if (d > 0 && d < mr + radio){
@@ -13255,8 +13240,7 @@ function dibujarArbusto(a,camX,camY){
 function dibujarComidaNodo(n,camX,camY){
   if (n.cantidad<=0) return;
   const x=n.x-camX, y=n.y-camY, c=COMIDAS[n.tipo];
-  const _comIA = COMIDA_TODO_IA[n.tipo];
-  if (_comIA && dibujarTodoIA(_comIA,x,y+10,44)){
+  if (dibujarBayaPepeno(n.tipo, n.x+n.y, x, y-12, 34)){
     if (n.cantidad>1){ ctx.font='14px sans-serif'; ctx.textAlign='center';
       ctx.fillText(c?c.icono:'🍎', x+24, y-8); ctx.textAlign='left'; }
     return;
