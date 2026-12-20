@@ -31,17 +31,19 @@ for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
 document.getElementById('codigo').textContent='Abriendo tu juego…';
 scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.greenFlag();
 mostrarConectados();}).catch(e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
-const codigo='CHIIKAWA-TV-PEPE';
-const peer=new Peer(codigo);let jugadores=0;const conectados=[];
+let jugadores=0;const conectados=[];let peer=null;
+function crearPeer(n){peer=new Peer('CHIIKAWA-TV-PEPE'+(n||''));
+peer.on('open',mostrarConectados);
+peer.on('error',e=>{if(e.type==='unavailable-id'&&n<8)crearPeer(n+1);
+else document.getElementById('codigo').textContent='Error de conexión: '+e.type;});
+peer.on('connection',alConectar);}
+function alConectar(conn){const j=Math.min(3,jugadores++);
 function mostrarConectados(){
   document.getElementById('lista').textContent='Jugadores: '+
   (conectados.length?conectados.map(n=>'🎮 J'+n[0]+(n[1]?' '+n[1]:'')).join(' · '):'nadie todavía');
   document.getElementById('codigo').textContent='📺 TV lista, el control se conecta solo'+
   ' · Conectados: '+(conectados.length?conectados.map(n=>'J'+n[0]+(n[1]?' '+n[1]:'')).join(', '):'nadie todavía');
 }
-peer.on('open',mostrarConectados);
-peer.on('error',e=>{document.getElementById('codigo').textContent='Error de conexión: '+e.type;});
-peer.on('connection',conn=>{const j=Math.min(3,jugadores++);
 conn.on('open',()=>{conectados.push([j+1,'']);mostrarConectados();
 conn.send({jugador:j+1,anfitrion:j===0});});
 conn.on('close',()=>{const i=conectados.findIndex(n=>n[0]===j+1);if(i>=0)conectados.splice(i,1);mostrarConectados();});
@@ -49,7 +51,8 @@ conn.on('data',m=>{
 if(m.tipo==='start'&&j===0){scaffolding.greenFlag();return;}
 if(m.tipo==='nombre'){const e=conectados.find(n=>n[0]===j+1);if(e)e[1]=String(m.nombre||'').slice(0,14);mostrarConectados();return;}
 const tecla=CONTROLES[j][m.boton];if(!tecla)return;
-scaffolding.vm.postIOData('keyboard',{key:tecla,isDown:!!m.abajo});});});
+scaffolding.vm.postIOData('keyboard',{key:tecla,isDown:!!m.abajo});});}
+crearPeer(0);
 document.getElementById('empezar').onclick=()=>{scaffolding.greenFlag();};
 document.getElementById('transmitir').onclick=async()=>{
   try{
