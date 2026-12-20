@@ -2492,7 +2492,7 @@ function* generarCeldaGen(cx,cy){
   yield;
   for (const d of celda.decor){
     if (['arbolSelva','pino','arbol','cactus','pinoNieve','palmera','roca','acantilado','acacia','bambu','arbolManglar','arbolQuemado'].includes(d.tipo))
-      celda.solidos.push({x:d.x, y:d.y, r:16*d.s});
+      celda.solidos.push({x:d.x, y:d.y, r:9*d.s});
   }
   // Arbustos de bayas de la celda (densidad según bioma)
   yield;
@@ -5645,6 +5645,112 @@ function actualizarClimaDesastres(dt){
 }
 // Dibujo del clima/desastre sobre el mundo (partículas baratas, culling
 // por pantalla: el costo no depende del tamaño del mapa)
+
+/* Entorno bajo el agua: al meterte se ve que bajas — azul profundo,
+   rayos de luz, burbujas, fondo con algas y peces. No es terreno plano. */
+function dibujarBajoAgua(camX,camY,W,H,ahora){
+  if(enCueva || (!jugador.nadando && !jugador.buceando)) return;
+  const t=ahora*0.001;
+  // te vas hundiendo conforme avanzas: la profundidad sigue al agua real
+  const infoP=profundidadAguaEn(jugador.x,jugador.y);
+  const objetivo=Math.max(0.18,Math.min(1,(infoP.nivel+infoP.interior)/3.2))
+    +(jugador.buceando?0.35:0);
+  jugador.hundimiento=(jugador.hundimiento||0)+
+    (Math.min(1,objetivo)-(jugador.hundimiento||0))*0.03;
+  const prof=jugador.hundimiento;
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,`rgba(40,160,220,${0.28*prof})`);
+  grad.addColorStop(1,`rgba(4,50,110,${0.55*prof})`);
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  // fondo que va bajando: la arena sube en pantalla conforme desciendes
+  const sueloY=H*(1.08-prof*0.62);
+  ctx.fillStyle='#d9c28a';
+  ctx.beginPath(); ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=40)
+    ctx.lineTo(x,sueloY+Math.sin(x*0.012+camX*0.004)*16+(x/W)*prof*40);
+  ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(120,95,50,.35)';
+  for(let i=0;i<40;i++){
+    const x=(i*197)%W, y=sueloY+24+((i*89)%Math.max(30,H-sueloY-30));
+    if(y<H) ctx.fillRect(x,y,7,3);
+  }
+  // piedras y corales sobre ese fondo
+  for(let i=0;i<9;i++){
+    const x=((i*331-camX*0.6)%(W+160)+(W+160))%(W+160)-80;
+    const y=sueloY+30+((i*67)%70);
+    if(y>H-8) continue;
+    ctx.fillStyle='rgba(90,105,120,.95)';
+    ctx.beginPath(); ctx.ellipse(x,y,26,13,0,0,6.29); ctx.fill();
+    ctx.strokeStyle='rgba(255,120,160,.95)'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(x+44,y+8); ctx.lineTo(x+44,y-26);
+    ctx.moveTo(x+44,y-8); ctx.lineTo(x+30,y-24);
+    ctx.moveTo(x+44,y-12); ctx.lineTo(x+58,y-28); ctx.stroke();
+    ctx.strokeStyle='rgba(30,180,110,.9)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(x-44,y+10);
+    ctx.quadraticCurveTo(x-38+Math.sin(t*2+i)*6,y-16,x-50,y-38); ctx.stroke();
+  }
+  // rayos de luz bajando
+  ctx.fillStyle=`rgba(200,240,255,${0.14*(1-prof)+0.03})`;
+  for(let i=0;i<5;i++){
+    const x=((i*340+t*36)%(W+300))-150;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+70,0);
+    ctx.lineTo(x+170,H); ctx.lineTo(x+60,H); ctx.closePath(); ctx.fill();
+  }
+  // fondo: algas y corales fijos del mundo (se mueven con la cámara)
+  for(let gy=Math.floor(camY/180);gy*180<camY+H;gy++)
+    for(let gx=Math.floor(camX/180);gx*180<camX+W;gx++){
+      const h=((gx*374761393+gy*668265263)>>>0)/4294967295;
+      if(h>0.3+prof*0.55) continue;
+      const x=gx*180+(h*997)%140-camX, y=gy*180+(h*613)%140-camY;
+      ctx.strokeStyle='rgba(30,180,110,.65)'; ctx.lineWidth=3;
+      ctx.beginPath();
+      for(let k=0;k<3;k++){ const bx=x+k*9-9, bal=Math.sin(t*2+gx+k)*5;
+        ctx.moveTo(bx,y+22); ctx.quadraticCurveTo(bx+bal,y+4,bx-bal,y-16); }
+      ctx.stroke();
+      // piedras del fondo
+      ctx.fillStyle='rgba(90,105,120,.85)';
+      ctx.beginPath(); ctx.ellipse(x+44,y+20,20,10,0,0,6.29); ctx.fill();
+      ctx.fillStyle='rgba(120,135,150,.85)';
+      ctx.beginPath(); ctx.ellipse(x+38,y+15,12,7,0,0,6.29); ctx.fill();
+      // arrecife de coral con ramas
+      if(h<0.3){ ctx.strokeStyle='rgba(255,120,160,.9)'; ctx.lineWidth=4;
+        ctx.beginPath();
+        ctx.moveTo(x-30,y+22); ctx.lineTo(x-30,y-6);
+        ctx.moveTo(x-30,y+4); ctx.lineTo(x-42,y-10);
+        ctx.moveTo(x-30,y); ctx.lineTo(x-18,y-14); ctx.stroke(); }
+      if(h<0.22){ ctx.fillStyle='rgba(255,150,190,.8)';
+        ctx.beginPath(); ctx.arc(x+24,y+14,7,0,6.29); ctx.fill();
+        ctx.beginPath(); ctx.arc(x+33,y+18,5,0,6.29); ctx.fill(); }
+    }
+  // peces pasando
+  ctx.fillStyle='rgba(10,60,110,.55)';
+  for(let i=0;i<7;i++){
+    const fx=((i*430+t*(46+i*9))%(W+160))-80, fy=70+((i*137)%Math.max(120,H-160))+Math.sin(t*2+i)*8;
+    ctx.beginPath(); ctx.ellipse(fx,fy,15,5.5,0,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(fx-14,fy); ctx.lineTo(fx-23,fy-7); ctx.lineTo(fx-23,fy+7); ctx.closePath(); ctx.fill();
+  }
+  // burbujas subiendo
+  ctx.strokeStyle='rgba(230,250,255,.7)'; ctx.lineWidth=1.6;
+  for(let i=0;i<26;i++){
+    const bx=(i*173)%W, by=H-((t*70+i*89)%(H+40));
+    ctx.beginPath(); ctx.arc(bx+Math.sin(t*3+i)*6,by,2.5+(i%4),0,6.29); ctx.stroke();
+  }
+  // ondas alrededor de ti
+  const jx=jugador.x-camX, jy=jugador.y-camY+6;
+  ctx.strokeStyle='rgba(255,255,255,.65)'; ctx.lineWidth=2.2;
+  for(let i=0;i<3;i++){ const r=18+((t*26+i*14)%42);
+    ctx.globalAlpha=1-r/70; ctx.beginPath(); ctx.ellipse(jx,jy,r,r*0.36,0,0,6.29); ctx.stroke(); }
+  ctx.globalAlpha=1;
+  // tu cuerpo se hunde: el agua te tapa de abajo hacia arriba
+  const tapa=Math.round(10+prof*34);
+  ctx.fillStyle=`rgba(30,130,200,${0.35+prof*0.4})`;
+  ctx.beginPath(); ctx.ellipse(jx,jy+16-tapa/2,30,tapa/2+8,0,0,6.29); ctx.fill();
+  // medidor: qué tan hondo vas
+  ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  ctx.fillText('🌊 -'+Math.max(1,Math.round(infoP.metros*(0.4+prof)))+' m',jx,jy-52);
+  ctx.textAlign='left';
+}
 function dibujarClima(camX,camY,W,H,ahora){
   if (enCueva) return;
   const t = ahora*0.001, inten = climaIntensidad;
@@ -6269,6 +6375,24 @@ function actualizarBuceo(dt){
   const info = infoEspecie(especieJugador);
   const enAguaJ = enCueva ? esAguaSubterranea(jugador.x,jugador.y)
                           : esAguaProfunda(jugador.x,jugador.y);
+  // 🫧 Si no eres acuático y te hundes mucho, te ahogas: vigila el aire
+  if (enAguaJ && !jugador.volando && nivelNadoId(especieJugador)===0){
+    const hondo = jugador.hundimiento||0;
+    if (hondo>0.42){
+      jugador.aire -= dt*0.055*hondo;
+      if (jugador.aire<=30 && jugador.aire>0 && Math.random()<0.01)
+        narrar('🫧 ¡Te estás ahogando! Vuelve a la orilla, no eres acuático.');
+      if (jugador.aire<=0){
+        jugador.aire = 25; jugador.hp = Math.max(1, jugador.hp-8);
+        const orilla = puntoOrillaDesde(jugador.x, jugador.y);
+        if (orilla){ jugador.x = orilla.x; jugador.y = orilla.y; }
+        jugador.hundimiento = 0;
+        narrar('🫧 ¡Casi te ahogas! Chapoteas hasta la orilla tosiendo agua. (-8 PS)');
+        salpicaduraAgua(jugador.x, jugador.y, 18);
+      }
+    } else jugador.aire = Math.min(100, jugador.aire + dt*1.2);
+    return;
+  }
   if (!enAguaJ || jugador.volando || !nivelBuceoInfo(info)){
     if (jugador.buceando) emergerBuceo(null);
     jugador.aire = Math.min(100, jugador.aire + dt*1.4);
@@ -9440,7 +9564,7 @@ function dibujarArbolIA(d, s){
   if (!nombre || !ARBOLES_IA_IMG || !ARBOLES_IA_IMG.complete ||
       !ARBOLES_IA_IMG.naturalWidth) return false;
   const m = ARBOLES_IA_META[nombre];
-  const alto = ALTO_ARBOL_IA[nombre] * s;
+  const alto = ALTO_ARBOL_IA[nombre] * s * 0.78;
   const ancho = alto * m[2] / m[3];
   const bal = Math.sin(performance.now()*0.0016 + d.x*0.03 + d.y*0.02) * 1.6 * s;
   ctx.fillStyle = 'rgba(0,0,0,.22)';
@@ -9840,7 +9964,7 @@ function dibujarEntradaCueva(e,camX,camY){
 }
 function dibujarMadriguera(m,camX,camY){
   const x=m.x-camX, y=m.y-camY;
-  if (dibujarTodoIA('madriguera',x,y+16,128)){
+  if (dibujarTodoIA('madriguera',x,y+12,88)){
     if (m.propia){ ctx.font='15px sans-serif'; ctx.textAlign='center';
       ctx.fillText('🏠',x,y-64); ctx.textAlign='left'; }
     return;
@@ -10232,7 +10356,7 @@ function dibujarComidaNodo(n,camX,camY){
   if (n.cantidad<=0) return;
   const x=n.x-camX, y=n.y-camY, c=COMIDAS[n.tipo];
   const _comIA = COMIDA_TODO_IA[n.tipo];
-  if (_comIA && dibujarTodoIA(_comIA,x,y+14,62)){
+  if (_comIA && dibujarTodoIA(_comIA,x,y+10,44)){
     if (n.cantidad>1){ ctx.font='14px sans-serif'; ctx.textAlign='center';
       ctx.fillText(c?c.icono:'🍎', x+24, y-8); ctx.textAlign='left'; }
     return;
@@ -12012,7 +12136,7 @@ function paso(ahora){
       const factorMedio = (jugador.volando && jugador.alturaVuelo>16
         ? (nivelVueloId(especieJugador)>=2 ? 1.55 : 1.3) *
           (jugador.vueloAlto ? 1.22 : 1) * factorVueloClima(climaActual)
-        : jugador.nadando ? (nivelNadoJ>=2 ? 1.3 : 0.92) *
+        : jugador.nadando ? (nivelNadoJ>=2 ? 1.3 : nivelNadoJ===1 ? 0.92 : 0.62-(jugador.hundimiento||0)*0.22) *
             (jugador.buceando ? 0.94 : 1) * // 🤿 bajo el agua vas un poco más lento
             (climaActual==='tormenta' && biomaEn(jugador.x,jugador.y)==='mar'
               ? 0.72 : 1) // ⛈️ olas grandes: nadar cuesta
@@ -12041,7 +12165,7 @@ function paso(ahora){
       let nx = jugador.x + dx*vel*dt, ny = jugador.y + dy*vel*dt;
       if (enCueva){
         const libreCueva=(x,y)=>dentroCueva(x,y) &&
-          !(esAguaSubterranea(x,y) && nivelNadoJ===0) &&
+          
           !cuevaSolidos.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14);
         if (libreCueva(nx,ny)){ jugador.x=nx; jugador.y=ny; }
         else if (libreCueva(nx,jugador.y)) jugador.x=nx;
@@ -12065,13 +12189,6 @@ function paso(ahora){
             narrar('🌊🪽 El viento del mar abierto te devuelve a la costa. Mejor no alejarse tanto volando.'); } }
           else { jugador.x=nx; jugador.y=ny; }
         }
-        else if (aguaDestino && nivelNadoJ===0 && !jugador.nadando && !esAguaProfunda(jugador.x,jugador.y)){
-          if (avisoAgua<=0){ avisoAgua=420;
-            narrar(evitaAguaId(especieJugador)
-              ? 'Ni loco: el agua es tu peor enemiga. Mejor por el puente. 🌉'
-              : bDestino==='mar' ? 'El mar es demasiado profundo y no sabes nadar. Solo puedes mojarte las patitas en la orilla. 🌊'
-                                   : 'El río es profundo y no sabes nadar. Busca un puente de madera para cruzar. 🌉'); }
-        }
         else if (ny>32060 || nx>43020){ // límite del mar abierto (mapa 43200x32400)
           if (avisoAgua<=0){ avisoAgua=420;
             narrar('La corriente del mar abierto es demasiado fuerte. Mejor quédate cerca de la costa. 🌊'); }
@@ -12080,7 +12197,7 @@ function paso(ahora){
           const solidosJugador = solidosCerca(nx,ny);
           const libre=(x,y)=>{
             if (y>32060 || x>43020) return false;
-            if (esAguaProfunda(x,y)) return nivelNadoJ>0 || jugador.nadando; // evolucionaste en el agua: chapotea a la orilla
+            if (esAguaProfunda(x,y)) return true; // todos se pueden meter al agua // evolucionaste en el agua: chapotea a la orilla
             return puedeCruzarAltura(jugador.x,jugador.y,x,y,puedeEscalarId(especieJugador) && !jugador.nadando) &&
               !solidosJugador.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14); };
           if (libre(nx,ny)){ jugador.x=nx; jugador.y=ny; }
@@ -12593,6 +12710,7 @@ function paso(ahora){
   } else {
     // ✨ Iluminación: crepúsculo dorado, noche con halo y viñeta suave
     dibujarIluminacionAmbiental(W,H,ahora,camX,camY);
+    dibujarBajoAgua(camX,camY,W,H,ahora); // 🤿 entorno bajo el agua
     dibujarClima(camX,camY,W,H,ahora); // 🌦️ lluvia/niebla/desastre/partículas
   }
   dibujarVeloBuceo(W,H,ahora); // 🤿 azul de profundidad + rayos + lucecitas
