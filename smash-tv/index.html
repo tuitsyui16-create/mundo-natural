@@ -6,7 +6,7 @@
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
 canvas{width:100%!important;height:100%!important}
 #juego:fullscreen{width:100vw;height:100vh;background:#000}</style></head><body>
-<div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="juego"></div>
+<div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="lista" style="font-size:24px;padding:8px;color:#8be26a">Jugadores: nadie todavía</div><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="datos_0.js"></script><script src="datos_1.js"></script><script src="datos_2.js"></script>
@@ -17,7 +17,7 @@ const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
 ['j','l','i','k','o','p'],['left arrow','right arrow','up arrow','down arrow','m','n']];
 document.getElementById('codigo').textContent='Cargando motor… '+(window.__sb3?window.__sb3.length:0);
 const scaffolding=new Scaffolding.Scaffolding();
-scaffolding.width=480;scaffolding.height=360;scaffolding.setup();
+scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='stretch';scaffolding.setup();
 scaffolding.appendTo(document.getElementById('juego'));
 const bin=atob(window.__sb3),datos=new Uint8Array(bin.length);
 for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
@@ -27,6 +27,8 @@ mostrarConectados();}).catch(e=>{document.getElementById('codigo').textContent='
 const codigo='CHIIKAWA'+Math.floor(1000+Math.random()*9000);
 const peer=new Peer(codigo);let jugadores=0;const conectados=[];
 function mostrarConectados(){
+  document.getElementById('lista').textContent='Jugadores: '+
+  (conectados.length?conectados.map(n=>'🎮 J'+n[0]+(n[1]?' '+n[1]:'')).join(' · '):'nadie todavía');
   document.getElementById('codigo').textContent='📺 Código: '+codigo+
   ' · Conectados: '+(conectados.length?conectados.map(n=>'J'+n[0]+(n[1]?' '+n[1]:'')).join(', '):'nadie todavía');
 }

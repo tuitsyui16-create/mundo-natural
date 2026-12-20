@@ -17,12 +17,13 @@ button{font-size:22px;padding:14px 22px;border-radius:16px;border:0;background:#
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>let conn=null;
 document.getElementById('entrar').onclick=()=>{const peer=new Peer();
-conn=peer.connect(document.getElementById('codigo').value.trim().toUpperCase());
+document.getElementById('estado').textContent='Conectando…';
+peer.on('open',()=>{conn=peer.connect(document.getElementById('codigo').value.trim().toUpperCase(),{reliable:true});
 conn.on('data',m=>{document.getElementById('estado').textContent='🎮 Eres el Jugador '+m.jugador+(m.anfitrion?' · tú controlas la pantalla 👑':'');
 if(m.anfitrion)document.getElementById('anfitrion').style.display='block';});
 conn.on('open',()=>{document.getElementById('estado').textContent='Conectado a la TV ✅';
 conn.send({tipo:'nombre',nombre:document.getElementById('nombre').value.trim()});});
-peer.on('error',e=>document.getElementById('estado').textContent='No se conectó: revisa el código 📺');};
+peer.on('error',e=>document.getElementById('estado').textContent='No se conectó: revisa el código 📺');});};
 document.getElementById('start').onclick=()=>{if(conn&&conn.open)conn.send({tipo:'start'});};
 document.querySelectorAll('button[data-b]').forEach(b=>{
 const enviar=abajo=>e=>{e.preventDefault();if(conn&&conn.open)conn.send({boton:+b.dataset.b,abajo});};
