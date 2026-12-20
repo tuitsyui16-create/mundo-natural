@@ -4,7 +4,8 @@
 <style>body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center}
 #juego{width:100vw;height:calc(100vh - 70px);margin:auto;background:#000}
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
-canvas{width:100%!important;height:100%!important}</style></head><body>
+canvas{width:100%!important;height:100%!important}
+#juego:fullscreen{width:100vw;height:100vh;background:#000}</style></head><body>
 <div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -48,6 +49,11 @@ document.getElementById('transmitir').onclick=async()=>{
     document.getElementById('codigo').textContent='📺 Abre este mismo link en el navegador de tu TV y toca Pantalla completa';
   }
 };
-document.getElementById('pantalla').onclick=()=>document.documentElement.requestFullscreen();
+document.getElementById('pantalla').onclick=async()=>{
+  const j=document.getElementById('juego');
+  try{ await j.requestFullscreen(); }catch(e){}
+  setTimeout(()=>scaffolding.relayout&&scaffolding.relayout(),300);
+};
+addEventListener('resize',()=>scaffolding.relayout&&scaffolding.relayout());
 addEventListener('keydown',e=>{if(e.key==='Enter')scaffolding.greenFlag();});
 </script></body></html>
