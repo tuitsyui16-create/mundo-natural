@@ -10200,9 +10200,12 @@ async function empezarConCarga(entorno, especie, guardado){
     await new Promise(r=>setTimeout(r,320));
   } catch(e) {
     console.error(e);
+    alert('Error al entrar: ' + (e && e.message ? e.message : e));
     // Nunca regreses al menú al continuar: entra igual en el entorno
     try { guardadoPendiente = null; empezar(entorno, especie); }
-    catch(e2){ console.error(e2); if (!jugando) mostrarPantalla('menuPrincipal'); }
+    catch(e2){ console.error(e2);
+      alert('Error 2: ' + (e2 && e2.message ? e2.message : e2));
+      if (!jugando) mostrarPantalla('menuPrincipal'); }
   } finally {
     clearInterval(tipTimer); cargando = false;
     document.getElementById('carga').style.display = 'none';
