@@ -9603,7 +9603,7 @@ function empezar(entorno, especie){
   for (let i=0;i<14 && criaturas.length<20;i++) nacerCriaturaCerca();
   document.getElementById('btnPausa').style.display = 'flex';
   const continuandoGuardado = !!guardadoPendiente;
-  if (guardadoPendiente) aplicarGuardado(guardadoPendiente);
+  if (guardadoPendiente){ try { aplicarGuardado(guardadoPendiente); } catch(e){ console.error(e); } }
   else narrar(entorno.historia);
   if (info && !continuandoGuardado) narrar(`Eres ${info.n}. ${info.donde}. ${info.come} 🍽️`);
   if (info && !continuandoGuardado) narrar(textoLinea(especieJugador));
@@ -10200,7 +10200,9 @@ async function empezarConCarga(entorno, especie, guardado){
     await new Promise(r=>setTimeout(r,320));
   } catch(e) {
     console.error(e);
-    if (!jugando) mostrarPantalla('menuPrincipal');
+    // Nunca regreses al menú al continuar: entra igual en el entorno
+    try { guardadoPendiente = null; empezar(entorno, especie); }
+    catch(e2){ console.error(e2); if (!jugando) mostrarPantalla('menuPrincipal'); }
   } finally {
     clearInterval(tipTimer); cargando = false;
     document.getElementById('carga').style.display = 'none';
