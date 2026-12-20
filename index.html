@@ -6182,7 +6182,8 @@ joyBase.addEventListener('pointermove',e=>{if(joy.activo)moverJoy(e);});
 const soltarJoy=()=>{joy={x:0,y:0,activo:false};joyPunto.style.transform='translate(-50%,-50%)';};
 joyBase.addEventListener('pointerup',soltarJoy); joyBase.addEventListener('pointercancel',soltarJoy);
 function boton(id,fn){ const el=document.getElementById(id);
-  el.addEventListener('pointerdown',e=>{e.preventDefault();if(jugando)fn();}); }
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(jugando)fn();});
+  el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();},{passive:false}); }
 boton('btnF',interactuar);
 boton('btnA',atacar); boton('btnB',comer); boton('btnZ',dormir); boton('btnS',saltar); boton('btnE',excavar); boton('btnQ',ciclarAtaque); boton('btnR',accionRefugio); boton('btnI',alternarInventario); boton('btnV',alternarVuelo); boton('btnG',alternarBuceo);
 if ('ontouchstart' in window) document.body.classList.add('tactil');
@@ -6699,6 +6700,9 @@ function atacar(){
     return;
   }
   const [vx,vy] = DIRV[jugador.dir];
+  // 💨 Placaje y golpes físicos: te lanzas hacia adelante de verdad
+  if (['melee','dash','spin','shove'].includes(atk.kind) || atk.cat==='fisico')
+    jugador.embestida = {vx, vy, t:14, fuerza: atk.kind==='dash' ? 11 : 8};
   const tam = factorTamano(infoJ||{});
   const alrededor = ['nova','aura','orbit','spin','shove','vortex','stun','trail']
     .includes(atk.kind);
@@ -9137,13 +9141,16 @@ function pintarPisoLimpio(g,bId){
   // piso tal cual la imagen, a tamaño completo y bien visible
   g.drawImage(PISO_IMG,0,0,128,128);
   if(bId==='selva'||bId==='bosque'||bId==='manglar'||bId==='bambu'){
-    g.globalCompositeOperation='multiply'; g.globalAlpha=.5;
+    g.globalCompositeOperation='multiply'; g.globalAlpha=.85;
     g.fillStyle=b.suelo; g.fillRect(0,0,128,128);
+    g.globalCompositeOperation='source-over'; g.globalAlpha=.35;
+    g.fillStyle='#0d4d22'; g.fillRect(0,0,128,128);
   } else if(bId!=='pradera'){
-    // nieve blanca, arena, volcán, tundra…: tinte fuerte del bioma
-    g.globalAlpha=bId==='nieve'||bId==='glaciar'?.88:.72;
+    // nieve blanca, arena, volcán, tundra…: color del bioma bien marcado
+    g.globalAlpha=bId==='nieve'||bId==='glaciar'?.96:.88;
     g.fillStyle=b.suelo; g.fillRect(0,0,128,128);
-    g.globalAlpha=.35; g.drawImage(PISO_IMG,0,0,128,128);
+    g.globalAlpha=.22; g.drawImage(PISO_IMG,0,0,128,128);
+    g.globalAlpha=.55; g.fillStyle=b.suelo; g.fillRect(0,0,128,128);
   }
   g.globalCompositeOperation='source-over'; g.globalAlpha=1;
   return true;
@@ -12054,9 +12061,13 @@ function dibujarTerrenoChunks(camX,camY,W,H,ahora){
      Math.hypot(b.ch.cx*480+240-jugador.x,b.ch.cy*480+240-jugador.y)));
   colaChunks=pedidos.map(p=>p.ch);
   avanzarChunks(pedidos.some(p=>p.vis)?9:4); // visible primero, sin tirón largo
+  // ningún chunk visible a medias: se terminan antes de dibujar
+  for(let i=0;i<12 && pedidos.some(p=>p.vis&&p.ch.filas<15);i++) avanzarChunks(9);
   for(let cy=cy0;cy<=cy1;cy++) for(let cx=cx0;cx<=cx1;cx++){
     const ch=cacheChunks.get(cx+','+cy); if(!ch) continue;
-    ctx.drawImage(ch.canvas, cx*CHUNK_T-CHUNK_MX-camX, cy*CHUNK_T-CHUNK_MY-camY);
+    // solo el centro del chunk: los márgenes tapaban al vecino y se veía cortado
+    ctx.drawImage(ch.canvas, CHUNK_MX, CHUNK_MY, CHUNK_T, CHUNK_T,
+      cx*CHUNK_T-camX, cy*CHUNK_T-camY, CHUNK_T, CHUNK_T);
   }
   const t=ahora*0.001;
   for(let ty=Math.floor(camY/32);ty*32<camY+H;ty++)
@@ -12128,6 +12139,12 @@ function paso(ahora){
     if (teclas['s']||teclas['arrowdown']) dy+=1;
     if (joy.activo && Math.hypot(joy.x,joy.y)>0.18){ dx=joy.x; dy=joy.y; }
     actualizarAccionJugador(dt, !!(dx||dy)); // 🔓 la acción siempre se libera
+    if (jugador.embestida && jugador.embestida.t>0){
+      jugador.x += jugador.embestida.vx * jugador.embestida.fuerza * dt;
+      jugador.y += jugador.embestida.vy * jugador.embestida.fuerza * dt;
+      jugador.embestida.t -= dt;
+      if (Math.random()<0.5) efectosEco.push({x:jugador.x,y:jugador.y+8,t:36,icono:'💨'});
+    }
     const moviendo = (dx||dy) && jugador.accion===0 && !jugador.dormido && !inventarioAbierto && evolucionando===0 && !(jugador.efectos && jugador.efectos.dormir>0);
     if (moviendo){
       const d = Math.hypot(dx,dy); dx/=d; dy/=d;
