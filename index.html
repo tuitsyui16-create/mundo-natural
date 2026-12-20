@@ -1363,40 +1363,40 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
 /*==GEOGRAFIA-INICIO==*/
 // ---------- Entornos donde puedes nacer ----------
 const ENTORNOS = [
- {id:'selva', zona:'selva',  emoji:'🌿', nombre:'Selva Profunda', color:'#b7e39a', x:4950, y:5400,
+ {id:'selva', zona:'selva',  emoji:'🌿', nombre:'Selva Profunda', color:'#b7e39a', x:17200, y:10400,
   historia:'Naciste en la selva profunda. El sol apenas toca el suelo y todo huele a lluvia. Aquí la comida abunda, pero no eres el único con hambre…',
   desc:'Mucha comida, criaturas fuertes', comida:1.5, peligro:1.3},
- {id:'bosque', zona:'bosque', emoji:'🌲', nombre:'Bosque Verde', color:'#a8d8a8', x:16875, y:5850,
+ {id:'bosque', zona:'bosque', emoji:'🌲', nombre:'Bosque Verde', color:'#a8d8a8', x:17200, y:4800,
   historia:'Naciste entre pinos gigantes. El viento canta entre las ramas y las bayas caen solas de los arbustos.',
   desc:'Equilibrado y tranquilo', comida:1.1, peligro:1.0},
- {id:'pradera', zona:'pradera',emoji:'🌸', nombre:'Pradera Florida', color:'#f6e7a1', x:11475, y:14625,
+ {id:'pradera', zona:'pradera',emoji:'🌸', nombre:'Pradera Florida', color:'#f6e7a1', x:20800, y:12800,
   historia:'Naciste en una pradera llena de flores. Mariposas por todos lados y el pasto suave como una cama.',
   desc:'Fácil, ideal para empezar', comida:1.2, peligro:0.7},
- {id:'playa',  emoji:'🏖️', nombre:'Playa Tranquila', color:'#ffe3a3', x:11475, y:21240,
+ {id:'playa',  emoji:'🏖️', nombre:'Playa Tranquila', color:'#ffe3a3', x:22000, y:29200,
   historia:'Naciste junto al mar. La arena quema tus patitas al mediodía, pero la brisa te cuenta historias de lugares lejanos.',
   desc:'Comida escasa, poca pelea', comida:0.8, peligro:0.8},
- {id:'desierto', zona:'desierto',emoji:'🌵', nombre:'Desierto Dorado', color:'#f7cf8b', x:26775, y:17325,
+ {id:'desierto', zona:'desierto',emoji:'🌵', nombre:'Desierto Dorado', color:'#f7cf8b', x:21600, y:29600,
   historia:'Naciste en el desierto. Aquí cada baya es un tesoro y el sol no perdona a los débiles.',
   desc:'Poca comida, modo difícil', comida:0.55, peligro:1.2},
- {id:'nieve',  emoji:'❄️', nombre:'Montaña Nevada', color:'#e8f4ff', x:28575, y:2925,
+ {id:'nieve',  emoji:'❄️', nombre:'Montaña Nevada', color:'#e8f4ff', x:35600, y:10000,
   historia:'Naciste en la nieve. Tu bulbo tiembla de frío, pero los que sobreviven aquí se vuelven los más fuertes.',
   desc:'Frío y hambre, modo difícil', comida:0.6, peligro:1.2},
- {id:'volcan', zona:'volcan', emoji:'🌋', nombre:'Volcán Dormido', color:'#f2b49b', x:29025, y:8775,
+ {id:'volcan', zona:'volcan', emoji:'🌋', nombre:'Volcán Dormido', color:'#f2b49b', x:39200, y:11200,
   historia:'Naciste junto a un volcán dormido. La tierra está caliente bajo tus patas… y algo se mueve entre las rocas.',
   desc:'El más peligroso de todos', comida:0.7, peligro:1.6},
- {id:'sabana', zona:'sabana', emoji:'🦁', nombre:'Sabana Dorada', color:'#f2d492', x:39200, y:13800,
+ {id:'sabana', zona:'sabana', emoji:'🦁', nombre:'Sabana Dorada', color:'#f2d492', x:48800, y:18800,
   historia:'Naciste en la sabana dorada, bajo una acacia solitaria. Las manadas cruzan el horizonte y el viento huele a pasto seco.',
   desc:'Manadas y horizontes enormes', comida:0.9, peligro:1.1},
- {id:'bambu', zona:'bambu', emoji:'🎋', nombre:'Bosque de Bambú', color:'#b5e6b0', x:39200, y:8000,
+ {id:'bambu', zona:'bambu', emoji:'🎋', nombre:'Bosque de Bambú', color:'#b5e6b0', x:53600, y:12400,
   historia:'Naciste en el bosque de bambú. Los tallos crujen como flautas y la luz cae en rayas verdes.',
   desc:'Verde, tranquilo y con comida', comida:1.2, peligro:0.9},
- {id:'manglar', zona:'manglar', emoji:'🦀', nombre:'Manglar del Sur', color:'#a8dcc0', x:6000, y:29200,
+ {id:'manglar', zona:'manglar', emoji:'🦀', nombre:'Manglar del Sur', color:'#a8dcc0', x:3600, y:22400,
   historia:'Naciste en el manglar del sur, entre raíces que caminan sobre el agua. Los cangrejos te miran de reojo.',
   desc:'Agua baja y mucha vida', comida:1.1, peligro:1.0},
- {id:'glaciar', zona:'glaciar', emoji:'🧊', nombre:'Glaciar Eterno', color:'#dff2ff', x:39200, y:3600,
+ {id:'glaciar', zona:'glaciar', emoji:'🧊', nombre:'Glaciar Eterno', color:'#dff2ff', x:52000, y:9600,
   historia:'Naciste junto al glaciar eterno. El hielo cruje como un gigante dormido y el aire quema de frío.',
   desc:'Frío extremo, modo difícil', comida:0.55, peligro:1.3},
- {id:'isla-volcanica', zona:'isla_volcanica', emoji:'🏝️', nombre:'Isla Volcánica', color:'#f7c9a0', x:38800, y:30000,
+ {id:'isla-volcanica', zona:'isla_volcanica', emoji:'🏝️', nombre:'Isla Volcánica', color:'#f7c9a0', x:54000, y:27600,
   historia:'Naciste en la isla volcánica del sureste: arena negra, palmeras y un cono que humea despacito.',
   desc:'Isla lejana y peligrosa', comida:0.75, peligro:1.4},
 ];
@@ -1406,10 +1406,10 @@ const ENTORNOS = [
 // El límite no es el archivo: con generación por celdas y culling, el costo
 // por frame depende de la vista (1280x720), no del tamaño del mapa. Las
 // velocidades y tamaños de sprite NO se escalaron: solo la geografía.
-const MUNDO = { ancho:43200, alto:32400 }; // MAPA-GRANDE: +continente este y sur
+const MUNDO = { ancho:64800, alto:32400 }; // mapa más ancho // MAPA-GRANDE: +continente este y sur
 // Río principal que cruza el mundo de norte a sur y desemboca en el mar.
 // (Geografía vieja escalada 1.5x: centro 9240->13860, curvas x1.5.)
-function rioX(y){ return 13860 + Math.sin(y*0.0003533)*855 + Math.sin(y*0.0001)*405; }
+function rioX(y){ return 20790 + Math.sin(y*0.0003533)*1500 + Math.sin(y*0.0011)*520 + Math.sin(y*0.0001)*700; }
 const ANCHO_RIO = 120; // semiancho del río principal (antes 85)
 function distSegmento(px,py,a,b){
   const vx=b[0]-a[0], vy=b[1]-a[1], wx=px-a[0], wy=py-a[1];
@@ -1593,24 +1593,41 @@ const CASCADAS = [
  {x:38800, y:3200, nombre:'Cascada del Glaciar'},
 ];
 // Tipo de agua en un punto: 'mar'|'dulce'|'pantano'|'helada'|'oasis'|null
+// 🌿 Generación natural: ruido suave que deforma los bordes de
+// biomas, costas, lagos y montañas. Nada de círculos ni cuadros:
+// los límites quedan irregulares como en Minecraft.
+function _ruidoNatural(x, y){
+  const hash = (i,j)=>{ const s = Math.sin(i*127.1 + j*311.7)*43758.5453;
+    return s - Math.floor(s); };
+  const suave = t => t*t*(3-2*t);
+  const capa = (esc)=>{
+    const gx=x/esc, gy=y/esc, ix=Math.floor(gx), iy=Math.floor(gy);
+    const fx=suave(gx-ix), fy=suave(gy-iy);
+    return (hash(ix,iy)*(1-fx)+hash(ix+1,iy)*fx)*(1-fy) +
+           (hash(ix,iy+1)*(1-fx)+hash(ix+1,iy+1)*fx)*fy;
+  };
+  return capa(2600)*0.65 + capa(950)*0.35; // 0..1
+}
+function deformarNatural(x, y){
+  const a = (_ruidoNatural(x, y) - 0.5) * 1500;
+  const b = (_ruidoNatural(x+9173, y+5113) - 0.5) * 1500;
+  return [x+a, y+b];
+}
+// 🗺️ Continente como el mapa de Pepeno: una sola tierra irregular
+// rodeada de mar por todos lados, con bahías y penínsulas.
+function enContinente(x,y){
+  const dx=(x-32400)/32400, dy=(y-16200)/16200;
+  const dist=Math.sqrt(dx*dx+dy*dy);
+  const n=_ruidoNatural(x*0.35+4000,y*0.35)*0.8+_ruidoNatural(x*0.9,y*0.9+8000)*0.2;
+  if (n > 0.20 + dist*0.38) return true;
+  const idx=(x-57750)/4200, idy=(y-27500)/3200; // isla volcánica SE
+  return idx*idx+idy*idy < 1;
+}
 function tipoAguaEn(x,y){
-  for (const z of ZONAS_AGUA){
-    const dx=(x-z.x)/z.rx; if (dx>1||dx<-1) continue;
-    const dy=(y-z.y)/z.ry; if (dy>1||dy<-1) continue;
-    if (dx*dx + dy*dy < 1) return z.tipo;
-  }
-  if (y < 24300 && x>11800 && x<16000 &&
-      Math.abs(x-rioX(y)) < ANCHO_RIO) return 'dulce'; // río principal
-  for (const sg of RIOS_SEG){
-    if (x<sg.x0||x>sg.x1||y<sg.y0||y>sg.y1) continue;
-    if (distSegmento(x,y,sg.a,sg.b) < sg.ancho) return sg.tipo;
-  }
-  // ⚡ Las costas (senos/exponenciales) solo se calculan cerca del mar:
-  // tierra adentro tipoAguaEn ya no paga ese costo en cada llamada.
-  if (y>19800 || x>28800){
-    if (tierraNuevaEn(x,y)) return null; // MAPA-GRANDE: tierra donde antes había mar
-    if ((y>19800 && y > costaSur(x)) || (x>28800 && x > costaEste(y))) return 'mar';
-  }
+  [x,y] = deformarNatural(x,y);
+  if (!enContinente(x,y)) return 'mar';
+  // Un solo río natural, sin lagos ni zonas regadas
+  if (Math.abs(x-rioX(y)) < ANCHO_RIO*(0.75+0.5*Math.abs(Math.sin(y*0.0006)))) return 'dulce';
   return null;
 }
 function esAgua(x,y){ return tipoAguaEn(x,y) !== null; }
@@ -1654,8 +1671,8 @@ function cercaOasis(x,y){
 const CAMINOS = [
   [[4950,5400],[9000,6525],[13140,5850],[14850,5850],[16875,5850]],       // selva-bosque (puente)
   [[16875,5850],[15525,9000],[14490,12150],[13050,12150],[11475,14625]],  // bosque-pradera (puente)
-  [[11475,14625],[11475,18000],[11475,21240]],                            // pradera-playa
-  [[11475,14625],[16200,16200],[21150,17325],[26775,17325]],              // pradera-desierto
+  [[11475,14625],[14000,20000],[18000,25300]],                            // pradera-playa
+  [[11475,14625],[10000,18000],[8500,21000]],                             // pradera-desierto
   [[16875,5850],[22500,4950],[28575,2925]],                               // bosque-nieve
   [[28575,2925],[29025,5850],[29025,8775],[27900,13050],[26775,17325]],   // nieve-volcán-desierto
   [[4950,5400],[7200,8200],[6750,10800],[9450,14625],[11475,14625]],      // selva-pradera (puente río selva)
@@ -1670,9 +1687,9 @@ const CAMINOS = [
   [[29025,8775],[29500,9600],[29200,10300]],                                                      // cono del volcán
   // MAPA-GRANDE: puentes de tierra y rutas de las tierras nuevas
   [[28575,2925],[31000,2600],[34000,2500],[36800,2600],[39200,2600],[40000,2600]], // puente noreste al glaciar
-  [[39200,3600],[39200,8000],[39200,13800],[39200,19800],[39200,25000],[38800,30000]], // continente este de norte a sur
-  [[2700,21240],[2200,24000],[2200,26800],[6000,29200]],                           // puente suroeste al manglar
-  [[6000,29200],[12000,29000],[19800,29200],[26000,29000],[33000,29200],[38800,30000]], // continente sur (puente sabana)
+  [[40800,3800],[39200,8000],[39200,13800],[39200,19800],[38000,25000],[36500,28000]], // continente este de norte a sur
+  [[4500,21500],[5000,24500],[7000,26500],[8500,27500]],                           // puente suroeste al manglar
+  [[8500,27500],[14000,27200],[21000,27500],[28000,27800],[36500,28000]], // continente sur (puente sabana)
 ];
 // Puente colgante entre picos de la Sierra Colosal (transitable, con balanceo)
 const PUENTES_COLGANTES = [
@@ -1695,19 +1712,25 @@ function esCamino(x,y){
   }
   return false;
 }
+// Cada bioma en su región separada, bordes irregulares naturales
+const REGIONES_BIOMA = [
+ ['selva',9000,7000],['bosque',24000,6000],['nieve',42000,5000],
+ ['tundra',49500,5000],['glaciar',54500,8500],['volcan',47000,12500],
+ ['bambu',58000,11000],['pradera',26000,15500],['pantano',10500,15500],
+ ['montana',38000,17000],['playa',15500,23000],['manglar',6500,19500],
+ ['desierto',29000,27500],['sabana',45000,24000],['canon',57000,20000]];
 function biomaTierraEn(x,y){
-  const nueva = tierraNuevaEn(x,y);
-  if (nueva) return nueva; // MAPA-GRANDE
-  // Bordes ondulados para que los biomas se mezclen como en GBA
-  const ox = x + Math.sin(y*0.000887)*495, oy = y + Math.sin(x*0.00078)*405;
-  if (oy > 20610) return 'playa';
-  if (x > costaEste(y)-800 && oy > 10000) return 'playa'; // costa este
-  if (ox > 25110 && oy < 5040) return 'nieve';
-  if (ox > 25740 && oy < 13590) return 'volcan';
-  if (ox > 21690 && oy >= 13590) return 'desierto';
-  if (ox < 10890 && oy < 11790) return 'selva';
-  if (oy < 11340) return 'bosque';
-  return 'pradera';
+  if (x>53250 && y>23500) return 'isla_volcanica';
+  const [ox, oy] = deformarNatural(x, y);
+  // La playa es la orilla: franja de arena pegada al mar
+  for (const [dx,dy] of [[900,0],[-900,0],[0,900],[0,-900]])
+    if (!enContinente(x+dx,y+dy)) return 'playa';
+  let mejor='pradera', bd=1e18;
+  for (const [b,cx,cy] of REGIONES_BIOMA){
+    const d=(ox-cx)*(ox-cx)+(oy-cy)*(oy-cy)*1.6;
+    if (d<bd){ bd=d; mejor=b; }
+  }
+  return mejor;
 }
 function biomaEn(x,y){
   const tipo = tipoAguaEn(x,y);
@@ -1892,8 +1915,13 @@ const PICOS = [
  {x:41200,y:2200,nivel:5,nombre:'Punta del Glaciar'},
  {x:40300,y:27800,nivel:3,nombre:'Cráter de la Isla Volcánica'},
 ];
+for (const m of MESAS){ m.rx*=1.45; m.ry*=1.45; } // montañas más grandes
 function alturaEn(x,y){
-  let h=0;
+  [x,y] = deformarNatural(x,y);
+  const _bAlt = biomaTierraEn(x,y);
+  if (_bAlt!=='montana' && _bAlt!=='nieve' && _bAlt!=='volcan' && _bAlt!=='glaciar') return 0;
+  const cresta = 1 - Math.abs(_ruidoNatural(x*0.55+90000,y*0.55)*2-1);
+  let h = cresta>0.93 ? 4 : cresta>0.88 ? 3 : cresta>0.82 ? 2 : cresta>0.74 ? 1 : 0;
   for (const m of MESAS){
     const dx=(x-m.x)/m.rx; if (dx>1||dx<-1) continue;
     const dy=(y-m.y)/m.ry; if (dy>1||dy<-1) continue;
@@ -3121,11 +3149,11 @@ function* generarCeldaGen(cx,cy){
     hieloFlotante:['helada'], brilloAgua:['mar','rio','pantano','helada','arrecife'],
     burbujaLodo:['pantano'], grietaHielo:['helada'],
     palmera:['playa','manglar','isla_volcanica','desierto'],
-    arbolSelva:['selva'], pino:['bosque'], arbol:['bosque','pradera'],
-    cactus:['desierto','canon'], pinoNieve:['nieve','tundra'],
+    arbolSelva:['selva'], pino:['bosque','montana'], arbol:['bosque','pradera','pantano'],
+    cactus:['desierto','canon'], pinoNieve:['nieve','tundra','glaciar','montana'],
     arbolQuemado:['volcan','isla_volcanica'], roca:['volcan','isla_volcanica'],
     lava:['volcan','isla_volcanica'], acacia:['sabana'], bambu:['bambu'],
-    arbolManglar:['manglar'], acantilado:['canon','nieve','volcan','desierto'],
+    arbolManglar:['manglar','pantano'], acantilado:['canon','nieve','volcan','desierto'],
     cristalHielo:['glaciar','nieve','tundra'],
     piedra:['pradera','bosque','selva','sabana','bambu','manglar','playa',
             'desierto','canon','nieve','tundra','glaciar','volcan',
@@ -3477,7 +3505,8 @@ function maxhpDe(id, nivel){
 }
 // Nivel de un salvaje: etapa/rareza/contexto mandan (profundo y cima, más)
 function nivelSalvaje(info, id, contexto){
-  let nv = 3 + Math.random()*5;
+  // Isla inicial: salvajes de nivel 1 a 20
+  let nv = 1 + Math.random()*9;
   nv += ((typeof etapaDe==='function' && id) ? etapaDe(id) : 0) * 5;
   if (info){
     if (info.rareza==='raro') nv += 3;
@@ -3486,7 +3515,7 @@ function nivelSalvaje(info, id, contexto){
   }
   if (['montana','cima','cueva'].includes(contexto)) nv += 3;
   if (contexto==='cima') nv += 2;
-  return Math.max(2, Math.round(nv));
+  return Math.max(1, Math.min(20, Math.round(nv)));
 }
 // MOVIMIENTOS-NIVEL + MOVIMIENTOS-REPARTIDOS: se desbloquean poco a
 // poco y repartidos para que se sienta el avance en TODOS los niveles.
@@ -4753,7 +4782,7 @@ function elegirEspecie(contexto, x, y){
     const etapa = etapaDe(ids[i]);
     const profunda = contexto==='montana' || contexto==='cima' || contexto==='cueva';
     if ((contexto==='montana'||contexto==='cima') && (info.tipos||[]).some(tp=>['roca','hielo','volador','tierra'].includes(tp))) w *= contexto==='cima'?2.6:1.7; // vida de altura
-    w *= etapa===0 ? 1 : etapa===1 ? (profunda?0.55:0.36) : (profunda?0.3:0.12);
+    w *= etapa===0 ? 1 : etapa===1 ? 0.12 : 0; // isla inicial: 1ª línea y pocos de 2ª
     if (info.comp==='nocturno') w *= esNoche() ? 2.4 : 0.12;
     if (info.comp==='errante') w *= 0.5;
     pesos.push(w); total += w;
@@ -14712,6 +14741,13 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
         nbM = gridBioma[idxG+1];
         if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG+1])
           dibujarTransicionTerreno(nbM, tx, ty, px, py, 1, 0);
+        // Segundo anillo: fundido largo para que ninguna zona se vea cortada
+        const nb2 = (j,dx,dy)=>{ const m=gridBioma[j];
+          if (m && m!==bId && !esAguaBioma(m) && !gridCamino[j]){
+            ctx.save(); ctx.globalAlpha=0.55;
+            dibujarTransicionTerreno(m, tx, ty, px, py, dx, dy); ctx.restore(); } };
+        nb2(idxG-colsG*2,0,-1); nb2(idxG+colsG*2,0,1);
+        nb2(idxG-2,-1,0); nb2(idxG+2,1,0);
       }
       if (!esAguaTile && !gridCamino[idxG]){
         // Orilla degradada: arena junto al agua, lodo en el pantano,

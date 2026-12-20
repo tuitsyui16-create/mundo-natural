@@ -1,3 +1,10 @@
+## 🗺️🏝️ Mapa nuevo: isla inicial (2026-12-20)
+
+- Mundo 50% más ancho, continente natural rodeado de mar, cada bioma en su región separada con bordes difuminados y nombres.
+- Playa en la orilla, desierto al sur, manglar en la costa oeste; sin lagos regados, un río serpenteante, montañas solo en su región.
+- Isla inicial tipo Albion: salvajes nivel 1-20, primera línea evolutiva y pocos de segunda. 12 nacimientos verificados en su bioma.
+- Árboles por bioma actualizados (pantano, montaña y glaciar ya tienen).
+
 ## 🏠🫐🌫️ Casas de todos los biomas + bayas + neblina/mapa (2026-12-20, SIN SUBIR)
 
 ## 🧱✨ Colisiones y sprites nítidos (2026-12-20)
