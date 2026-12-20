@@ -4614,8 +4614,21 @@ function decidirEco(c, lista){
 function moverHacia(c, tx, ty, velocidad, dt){
   const dx=tx-c.x, dy=ty-c.y, d=Math.hypot(dx,dy);
   if (d<4) return {vx:0,vy:0,d};
+  let ux=dx/d, uy=dy/d;
+  // 🧠 esquiva: si hay un árbol/roca justo enfrente, rodea por un lado
+  if (!enCueva && !(c.volando && c.alturaVuelo>20)){
+    for (const so of solidosCerca(c.x+ux*46, c.y+uy*46)){
+      const sx=so.x-c.x, sy=so.y-c.y, sd=Math.hypot(sx,sy);
+      if (sd<so.r+44 && (sx*ux+sy*uy)>0){
+        const lado = (sx*uy-sy*ux)>0 ? 1 : -1;
+        ux += -uy*lado*0.9; uy += ux*lado*0.9;
+        const m=Math.hypot(ux,uy)||1; ux/=m; uy/=m;
+        break;
+      }
+    }
+  }
   const v = Math.min(velocidad, d/Math.max(dt,0.01));
-  return {vx:dx/d*v, vy:dy/d*v, d};
+  return {vx:ux*v, vy:uy*v, d};
 }
 // Un salvaje que sobrevive y come puede evolucionar ante tus ojos.
 function intentarEvolucionSalvaje(c, distJ){
@@ -5235,8 +5248,8 @@ function actualizarEcologia(dt, lista){
     for (const o of lista){
       if (o===c) continue;
       const dx=c.x-o.x, dy=c.y-o.y, d2=dx*dx+dy*dy;
-      if (d2>0.01 && d2<1156){ const d=Math.sqrt(d2);
-        vx+=dx/d*0.55; vy+=dy/d*0.55; }
+      if (d2>0.01 && d2<1764){ const d=Math.sqrt(d2);
+        vx+=dx/d*0.85; vy+=dy/d*0.85; }
     }
     // Salto salvaje: ciclo Hop jugando/huyendo; sombra en el suelo al dibujar
     if (c.volando && c.alturaVuelo>10) c.salto = 0;
@@ -5313,6 +5326,16 @@ function actualizarEcologia(dt, lista){
         c.x=oxC; c.y=oyC;
         if (c.objetivo) c.objetivo=puntoCerca(c,180); }
       c.enAgua = esAguaProfunda(c.x,c.y);
+      // 🧱 colisión con árboles/rocas: empuja fuera, no atraviesa
+      if (!c.volando) for (const so of solidosCerca(c.x,c.y)){
+        const dxs=c.x-so.x, dys=c.y-so.y, ds=Math.hypot(dxs,dys), min=so.r+13;
+        if (ds>0.01 && ds<min){ c.x=so.x+dxs/ds*min; c.y=so.y+dys/ds*min; }
+      }
+      // colisión con el jugador: no se enciman
+      if (!jugador.volando){
+        const dxj=c.x-jugador.x, dyj=c.y-jugador.y, dj=Math.hypot(dxj,dyj);
+        if (dj>0.01 && dj<34){ c.x=jugador.x+dxj/dj*34; c.y=jugador.y+dyj/dj*34; }
+      }
     }
     // Ataque al jugador (solo si lo está cazando o defendiendo territorio):
     // usa uno de sus ataques, con tipo/STAB/stats; a distancia si es disparo
