@@ -5,8 +5,9 @@
 #juego{width:100vw;height:calc(100vh - 70px);margin:auto;background:#000}
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
 canvas{width:100%!important;height:100%!important}
-#juego:fullscreen{width:100vw;height:100vh;background:#000}</style></head><body>
-<div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="lista" style="font-size:24px;padding:8px;color:#8be26a">Jugadores: nadie todavía</div><div id="juego"></div>
+#juego:fullscreen{width:100vw;height:100vh;background:#000}
+#juego:fullscreen canvas{width:100vw!important;height:100vh!important}</style></head><body>
+<div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="empezar" style="font-size:24px;padding:10px 26px;border-radius:14px;border:0;background:#ff8fb2;font-weight:bold">🚩 EMPEZAR</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="lista" style="font-size:24px;padding:8px;color:#8be26a">Jugadores: nadie todavía</div><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="datos_0.js"></script><script src="datos_1.js"></script><script src="datos_2.js"></script>
@@ -14,7 +15,7 @@ canvas{width:100%!important;height:100%!important}
 <script>
 addEventListener('error',e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
 const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
-['j','l','i','k','o','p'],['left arrow','right arrow','up arrow','down arrow','m','n']];
+['j','l','i','k','o','p'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','m','n']];
 document.getElementById('codigo').textContent='Cargando motor… '+(window.__sb3?window.__sb3.length:0);
 const scaffolding=new Scaffolding.Scaffolding();
 scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='stretch';scaffolding.setup();
@@ -43,6 +44,7 @@ if(m.tipo==='start'&&j===0){scaffolding.greenFlag();return;}
 if(m.tipo==='nombre'){const e=conectados.find(n=>n[0]===j+1);if(e)e[1]=String(m.nombre||'').slice(0,14);mostrarConectados();return;}
 const tecla=CONTROLES[j][m.boton];if(!tecla)return;
 scaffolding.vm.postIOData('keyboard',{key:tecla,isDown:!!m.abajo});});});
+document.getElementById('empezar').onclick=()=>{scaffolding.greenFlag();};
 document.getElementById('transmitir').onclick=async()=>{
   try{
     const req=new PresentationRequest([location.href]);
