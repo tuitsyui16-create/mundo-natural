@@ -22,6 +22,13 @@ body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:ce
 addEventListener('error',e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
 const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
 ['j','l','i','k','o','p'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','m','n']];
+let jugadores=0;const conectados=[];let peer=null;
+function mostrarConectados(){
+  document.getElementById('lista').textContent='Jugadores: '+
+  (conectados.length?conectados.map(n=>'🎮 J'+n[0]+(n[1]?' '+n[1]:'')).join(' · '):'nadie todavía');
+  document.getElementById('codigo').textContent='📺 TV lista, el control se conecta solo'+
+  ' · Conectados: '+(conectados.length?conectados.map(n=>'J'+n[0]+(n[1]?' '+n[1]:'')).join(', '):'nadie todavía');
+}
 document.getElementById('codigo').textContent='Cargando motor… '+(window.__sb3?window.__sb3.length:0);
 const scaffolding=new Scaffolding.Scaffolding();
 scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='stretch';scaffolding.setup();
@@ -31,18 +38,11 @@ for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
 document.getElementById('codigo').textContent='Abriendo tu juego…';
 scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.greenFlag();
 mostrarConectados();}).catch(e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
-let jugadores=0;const conectados=[];let peer=null;
 function crearPeer(n){peer=new Peer('CHIIKAWA-TV-PEPE'+(n||''));
 peer.on('open',mostrarConectados);
 peer.on('error',e=>{if(e.type==='unavailable-id'&&n<8)crearPeer(n+1);
 else document.getElementById('codigo').textContent='Error de conexión: '+e.type;});
 peer.on('connection',alConectar);}
-function mostrarConectados(){
-  document.getElementById('lista').textContent='Jugadores: '+
-  (conectados.length?conectados.map(n=>'🎮 J'+n[0]+(n[1]?' '+n[1]:'')).join(' · '):'nadie todavía');
-  document.getElementById('codigo').textContent='📺 TV lista, el control se conecta solo'+
-  ' · Conectados: '+(conectados.length?conectados.map(n=>'J'+n[0]+(n[1]?' '+n[1]:'')).join(', '):'nadie todavía');
-}
 function alConectar(conn){if(conn.__jugador!==undefined)return;const usados=new Set(conectados.map(n=>n[0]));let j=0;while(usados.has(j+1)&&j<3)j++;conn.__jugador=j;
 conn.on('open',()=>{conectados.push([j+1,'']);mostrarConectados();
 conn.send({jugador:j+1,anfitrion:j===0});});
