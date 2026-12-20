@@ -14,12 +14,12 @@ canvas{width:100%!important;height:100%!important}</style></head><body>
 const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
 ['j','l','i','k','o','p'],['left arrow','right arrow','up arrow','down arrow','m','n']];
 const scaffolding=new Scaffolding.Scaffolding();
-scaffolding.width=960;scaffolding.height=720;scaffolding.setup();
+scaffolding.width=480;scaffolding.height=360;scaffolding.setup();
 document.getElementById('juego').appendChild(scaffolding.domElement||scaffolding.canvas);
 const bin=atob(window.__sb3),datos=new Uint8Array(bin.length);
 for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
-scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.start();
-document.getElementById('codigo').textContent='📺 Código: '+codigo+' · entra desde tu teléfono a /control.html';});
+scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.start();scaffolding.greenFlag();
+document.getElementById('codigo').textContent='📺 Código: '+codigo+' · entra desde tu teléfono a /control.html';}).catch(e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
 const codigo='CHIIKAWA'+Math.floor(1000+Math.random()*9000);
 const peer=new Peer(codigo);let jugadores=0;
 peer.on('connection',conn=>{const j=Math.min(3,jugadores++);conn.on('open',()=>conn.send({jugador:j+1}));
