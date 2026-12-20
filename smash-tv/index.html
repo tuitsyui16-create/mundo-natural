@@ -1,11 +1,17 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smash Chiikawa TV</title>
-<style>body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center}
-#juego{width:min(100vw,calc((100vh - 150px)*4/3));aspect-ratio:4/3;margin:auto;background:#000;position:relative;overflow:hidden;touch-action:none}
+<style>*{box-sizing:border-box}
+html,body{width:100%;max-width:100vw;overflow-x:hidden}
+body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center}
+#juego{width:min(100vw,calc((100vh - 150px)*4/3));max-width:100vw;aspect-ratio:4/3;margin:0 auto;background:#000;position:relative;overflow:hidden;touch-action:none}
+#juego>div{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
+#juego canvas{position:absolute!important;left:0!important;top:0!important;display:block;width:100%!important;height:100%!important;max-width:100%;margin:0!important;transform:none!important}
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
-#juego:fullscreen{width:min(100vw,133.33vh);height:min(100vh,75vw);background:#000}
+#juego:fullscreen{width:min(100vw,133.33vh);height:min(100vh,75vw);margin:auto;background:#000}
+#juego:fullscreen::backdrop{background:#000}
 .etiqueta{position:absolute;transform:translate(-50%,-100%);background:rgba(0,0,0,.55);color:#fff;font-weight:bold;padding:2px 10px;border-radius:10px;pointer-events:none;font-size:18px;z-index:5}
+@media(max-height:500px){#codigo{font-size:18px;padding:4px}#lista{font-size:16px!important;padding:4px!important}button{font-size:16px!important;padding:6px 12px!important}#juego{width:min(100vw,calc((100vh - 92px)*4/3))}}
 </style></head><body>
 <div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="empezar" style="font-size:24px;padding:10px 26px;border-radius:14px;border:0;background:#ff8fb2;font-weight:bold">🚩 EMPEZAR</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="lista" style="font-size:24px;padding:8px;color:#8be26a">Jugadores: nadie todavía</div><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
@@ -18,7 +24,7 @@ const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
 ['j','l','i','k','o','p'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','m','n']];
 document.getElementById('codigo').textContent='Cargando motor… '+(window.__sb3?window.__sb3.length:0);
 const scaffolding=new Scaffolding.Scaffolding();
-scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='stretch';scaffolding.setup();
+scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='preserve-ratio';scaffolding.setup();
 scaffolding.appendTo(document.getElementById('juego'));
 const bin=atob(window.__sb3),datos=new Uint8Array(bin.length);
 for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
@@ -58,7 +64,11 @@ document.getElementById('pantalla').onclick=async()=>{
   try{ await j.requestFullscreen(); }catch(e){}
   setTimeout(()=>scaffolding.relayout&&scaffolding.relayout(),300);
 };
-addEventListener('resize',()=>scaffolding.relayout&&scaffolding.relayout());
+const reacomodar=()=>{if(scaffolding.relayout)scaffolding.relayout();};
+addEventListener('resize',reacomodar);
+addEventListener('orientationchange',()=>setTimeout(reacomodar,200));
+document.addEventListener('fullscreenchange',()=>setTimeout(reacomodar,200));
+setTimeout(reacomodar,500);setTimeout(reacomodar,1500);
 const etiquetas=[0,1,2,3].map(()=>{const d=document.createElement('div');
 d.className='etiqueta';d.style.display='none';
 document.getElementById('juego').appendChild(d);return d;});
