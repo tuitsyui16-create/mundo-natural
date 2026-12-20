@@ -22,11 +22,22 @@ const bin=atob(window.__sb3),datos=new Uint8Array(bin.length);
 for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
 document.getElementById('codigo').textContent='Abriendo tu juego…';
 scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.greenFlag();
-document.getElementById('codigo').textContent='📺 Código: '+codigo+' · entra desde tu teléfono a /control.html';}).catch(e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
+mostrarConectados();}).catch(e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
 const codigo='CHIIKAWA'+Math.floor(1000+Math.random()*9000);
-const peer=new Peer(codigo);let jugadores=0;
-peer.on('connection',conn=>{const j=Math.min(3,jugadores++);conn.on('open',()=>conn.send({jugador:j+1}));
-conn.on('data',m=>{const tecla=CONTROLES[j][m.boton];if(!tecla)return;
+const peer=new Peer(codigo);let jugadores=0;const conectados=[];
+function mostrarConectados(){
+  document.getElementById('codigo').textContent='📺 Código: '+codigo+
+  ' · Conectados: '+(conectados.length?conectados.map(n=>'J'+n).join(', '):'nadie todavía');
+}
+peer.on('open',mostrarConectados);
+peer.on('error',e=>{document.getElementById('codigo').textContent='Error de conexión: '+e.type;});
+peer.on('connection',conn=>{const j=Math.min(3,jugadores++);
+conn.on('open',()=>{conectados.push(j+1);mostrarConectados();
+conn.send({jugador:j+1,anfitrion:j===0});});
+conn.on('close',()=>{const i=conectados.indexOf(j+1);if(i>=0)conectados.splice(i,1);mostrarConectados();});
+conn.on('data',m=>{
+if(m.tipo==='start'&&j===0){scaffolding.greenFlag();return;}
+const tecla=CONTROLES[j][m.boton];if(!tecla)return;
 scaffolding.vm.postIOData('keyboard',{key:tecla,isDown:!!m.abajo});});});
 document.getElementById('transmitir').onclick=async()=>{
   try{

@@ -11,13 +11,18 @@ button{font-size:22px;padding:14px 22px;border-radius:16px;border:0;background:#
 <input id="codigo" placeholder="CHIIKAWA1234"><button id="entrar">Entrar 🎮</button>
 <div class="pad"><span></span><button data-b="2">⬆️</button><span></span>
 <button data-b="0">⬅️</button><button data-b="3">⬇️</button><button data-b="1">➡️</button></div>
-<div class="acciones"><button data-b="4">👊 PUÑO</button><button data-b="5">⭐ ESPECIAL</button></div>
+<div id="anfitrion" style="display:none"><button id="start">🚩 Empezar partida</button></div>
+<div>Especiales = dirección + puño/disparo a la vez ⭐</div>
+<div class="acciones"><button data-b="4">👊 PUÑO</button><button data-b="5">🔫 DISPARO</button></div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>let conn=null;
 document.getElementById('entrar').onclick=()=>{const peer=new Peer();
 conn=peer.connect(document.getElementById('codigo').value.trim().toUpperCase());
-conn.on('data',m=>document.getElementById('estado').textContent='🎮 Eres el Jugador '+m.jugador);
-conn.on('open',()=>document.getElementById('estado').textContent='Conectado…');};
+conn.on('data',m=>{document.getElementById('estado').textContent='🎮 Eres el Jugador '+m.jugador+(m.anfitrion?' · tú controlas la pantalla 👑':'');
+if(m.anfitrion)document.getElementById('anfitrion').style.display='block';});
+conn.on('open',()=>document.getElementById('estado').textContent='Conectado a la TV ✅');
+peer.on('error',e=>document.getElementById('estado').textContent='No se conectó: revisa el código 📺');};
+document.getElementById('start').onclick=()=>{if(conn&&conn.open)conn.send({tipo:'start'});};
 document.querySelectorAll('button[data-b]').forEach(b=>{
 const enviar=abajo=>e=>{e.preventDefault();if(conn&&conn.open)conn.send({boton:+b.dataset.b,abajo});};
 b.addEventListener('pointerdown',enviar(true));b.addEventListener('pointerup',enviar(false));
