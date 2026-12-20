@@ -8,7 +8,7 @@ button{font-size:22px;padding:14px 22px;border-radius:16px;border:0;background:#
 .pad button{height:80px;background:#3a2a6a;color:#fff}.acciones button{margin:8px;height:90px;width:130px}
 #estado{font-size:24px;padding:12px;color:#ffd93d}</style></head><body>
 <div id="estado">Escribe el código de la TV</div>
-<input id="codigo" placeholder="CHIIKAWA1234"><button id="entrar">Entrar 🎮</button>
+<input id="nombre" placeholder="Tu nombre" maxlength="14"><br><br><input id="codigo" placeholder="CHIIKAWA1234"><button id="entrar">Entrar 🎮</button>
 <div class="pad"><span></span><button data-b="2">⬆️</button><span></span>
 <button data-b="0">⬅️</button><button data-b="3">⬇️</button><button data-b="1">➡️</button></div>
 <div id="anfitrion" style="display:none"><button id="start">🚩 Empezar partida</button></div>
@@ -20,7 +20,8 @@ document.getElementById('entrar').onclick=()=>{const peer=new Peer();
 conn=peer.connect(document.getElementById('codigo').value.trim().toUpperCase());
 conn.on('data',m=>{document.getElementById('estado').textContent='🎮 Eres el Jugador '+m.jugador+(m.anfitrion?' · tú controlas la pantalla 👑':'');
 if(m.anfitrion)document.getElementById('anfitrion').style.display='block';});
-conn.on('open',()=>document.getElementById('estado').textContent='Conectado a la TV ✅');
+conn.on('open',()=>{document.getElementById('estado').textContent='Conectado a la TV ✅';
+conn.send({tipo:'nombre',nombre:document.getElementById('nombre').value.trim()});});
 peer.on('error',e=>document.getElementById('estado').textContent='No se conectó: revisa el código 📺');};
 document.getElementById('start').onclick=()=>{if(conn&&conn.open)conn.send({tipo:'start'});};
 document.querySelectorAll('button[data-b]').forEach(b=>{
