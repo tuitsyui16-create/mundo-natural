@@ -7453,8 +7453,7 @@ function actualizarBuceo(dt){
   const _profPre = profundidadAguaEn(jugador.x, jugador.y);
   if (enAguaJ && !jugador.volando && !jugador.buceando &&
       nivelNadoId(especieJugador)===0 &&
-      !((_profPre.tipo==='mar' || _profPre.tipo==='arrecife') &&
-        _profPre.nivel>=1 && !jugador.buceoManual)){
+      !(_profPre.nivel>=1)){
     const hondo = jugador.hundimiento||0;
     if (hondo>0.42){
       jugador.aire -= dt*0.055*hondo;
@@ -7473,8 +7472,7 @@ function actualizarBuceo(dt){
   }
   if (!enAguaJ || jugador.volando ||
       (!nivelBuceoInfo(info) && !jugador.buceando &&
-       !((_profPre.tipo==='mar' || _profPre.tipo==='arrecife') &&
-         _profPre.nivel>=1 && !jugador.buceoManual))){
+       !(_profPre.nivel>=1))){
     if (jugador.buceando) emergerBuceo(null);
     jugador.aire = Math.min(100, jugador.aire + dt*1.4);
     return;
@@ -7485,11 +7483,9 @@ function actualizarBuceo(dt){
   // con G/🤿 te quedas en superficie hasta volver a lo bajito.
   const profAuto = profundidadAguaEn(jugador.x, jugador.y);
   if (profAuto.nivel<=0) jugador.buceoManual = false;
-  if (!jugador.buceando && enAguaJ && !jugador.buceoManual &&
-      (profAuto.tipo==='mar' || profAuto.tipo==='arrecife') && profAuto.nivel>=1){
+  if (!jugador.buceando && enAguaJ && profAuto.nivel>=1){ // siempre bajas, sin presionar nada
     jugador.buceando = true;
-    jugador.buceoObjetivo = Math.min(profAuto.nivel,
-      nivelBuceoInfo(info) || 1);
+    jugador.buceoObjetivo = profAuto.nivel; // hasta el fondo, de verdad
     jugador.anim = 'swim';
     if (!buceoPrimeraVez){ buceoPrimeraVez = true; ganarXP(8);
       narrar('🤿 Te vas hundiendo conforme el mar se hace hondo: abajo están el fondo, los corales y los Pokémon de agua. Vigila tu aire 🫧 y emerge con G o 🤿. (+8 XP)');
@@ -7497,13 +7493,11 @@ function actualizarBuceo(dt){
       narrar('🌊 Bajas hacia el fondo… ' + NOMBRES_PROFUNDIDAD[jugador.buceoObjetivo] +
         ' (' + profAuto.metros + ' m). G o 🤿 para emerger.'); }
   }
-  if (jugador.buceando && !jugador.buceoManual &&
-      (profAuto.tipo==='mar' || profAuto.tipo==='arrecife')){
+  if (jugador.buceando){
     // El fondo manda: si el agua se hace más honda bajas más, si se
     // hace bajita subes con él y en la orilla emerges solo.
     if (profAuto.nivel<=0){ jugador.buceoObjetivo = 0; }
-    else jugador.buceoObjetivo = Math.min(profAuto.nivel,
-      nivelBuceoInfo(info) || 1);
+    else jugador.buceoObjetivo = Math.max(jugador.buceoObjetivo, profAuto.nivel); // no subes solo
   }
   if (!jugador.buceando){
     jugador.nivelBuceo = 0;
@@ -10200,11 +10194,9 @@ async function empezarConCarga(entorno, especie, guardado){
     await new Promise(r=>setTimeout(r,320));
   } catch(e) {
     console.error(e);
-    alert('Error al entrar: ' + (e && e.message ? e.message : e));
     // Nunca regreses al menú al continuar: entra igual en el entorno
     try { guardadoPendiente = null; empezar(entorno, especie); }
     catch(e2){ console.error(e2);
-      alert('Error 2: ' + (e2 && e2.message ? e2.message : e2));
       if (!jugando) mostrarPantalla('menuPrincipal'); }
   } finally {
     clearInterval(tipTimer); cargando = false;
@@ -10927,11 +10919,7 @@ function pintarPisoLimpio(g,bId){
   // Base viva con degradado suave (sin cuadrícula, sin damero)
   g.fillStyle=b.suelo; g.fillRect(0,0,128,128); // base sólida: sin costuras
   // Textura del piso de Pepeno encima, suave, para que no se vea plano
-  if(!esAgua && PISO_IMG && PISO_IMG.complete && PISO_IMG.naturalWidth){
-    g.globalCompositeOperation='overlay'; g.globalAlpha=.07;
-    g.drawImage(PISO_IMG,0,0,128,128);
-    g.globalCompositeOperation='source-over'; g.globalAlpha=1;
-  }
+  // sin capa de textura encima: terreno limpio
   // Manchas de luz y sombra envueltas (wrap) para que el patrón no
   // tenga costuras al repetirse entre chunks
   const mancha=(x,y,r,color)=>{
@@ -10967,45 +10955,7 @@ function pintarPisoLimpio(g,bId){
   const punto=(x,y,r,c)=>{ g.fillStyle=c; g.beginPath();
     g.arc(x,y,r,0,7); g.fill(); };
   if(esAgua){
-    // Agua turquesa brillante: olitas, brillos y coral de colores
-    g.strokeStyle='rgba(255,255,255,.65)'; g.lineWidth=2.4;
-    for(let y=12;y<128;y+=22) for(let x=((y/22)%2)*20-10;x<128;x+=42){
-      g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+10,y-7,x+20,y); g.stroke(); }
-    g.strokeStyle='rgba(190,250,255,.45)';
-    for(let y=24;y<128;y+=22) for(let x=((y/22)%2)*20;x<128;x+=42){
-      g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+8,y-5,x+16,y); g.stroke(); }
-    for(let i=0;i<16;i++) punto(rnd()*128,rnd()*128,1.4+rnd()*1.6,
-      'rgba(255,255,255,.8)');
-    if(bId==='arrecife'||bId==='pantano')
-      for(let i=0;i<14;i++) punto(rnd()*128,rnd()*128,2.4+rnd()*3.2,
-        acentos[i%acentos.length]);
     return true;
-  }
-  // Matitas de pasto de dos tonos (no en arena/nieve/volcán pelón)
-  const conPasto=['pradera','bosque','selva','bambu','sabana','tundra',
-                  'manglar'].includes(bId);
-  if(conPasto){
-    g.lineWidth=2; g.lineCap='round';
-    for(let i=0;i<16;i++){
-      const x=rnd()*128, y=rnd()*128;
-      g.strokeStyle=i%2?b.mata:b.mata2;
-      g.beginPath();
-      g.moveTo(x,y); g.lineTo(x-3,y-6-rnd()*4);
-      g.moveTo(x,y); g.lineTo(x,y-8-rnd()*4);
-      g.moveTo(x,y); g.lineTo(x+3,y-6-rnd()*4);
-      g.stroke();
-    }
-  }
-  // Flores de colores en los biomas con vida
-  if(['pradera','bosque','selva','bambu','sabana','tundra','manglar']
-      .includes(bId)){
-    const n=bId==='pradera'?4:2;
-    for(let i=0;i<n;i++){
-      const x=4+rnd()*120, y=4+rnd()*120, c=acentos[i%acentos.length];
-      for(let p=0;p<5;p++){ const a=p/5*Math.PI*2;
-        punto(x+Math.cos(a)*3,y+Math.sin(a)*3,2.4,c); }
-      punto(x,y,1.8,'#fff6b0');
-    }
   }
   // Arena dorada / desierto / cañón: ondulaciones y brillos cálidos
   if(['playa','desierto','canon','sabana','isla_volcanica'].includes(bId)){
@@ -11100,14 +11050,8 @@ function crearPatronPasto(bId){
   const rocaPx=(x,y,esc,claro,oscuro)=>{ // faceta escalonada con brillo
     px(x-8*esc,y,16*esc,4*esc,oscuro); px(x-6*esc,y-4*esc,12*esc,4*esc,oscuro);
     px(x-4*esc,y-7*esc,7*esc,3*esc,claro); px(x+2*esc,y-3*esc,4*esc,3*esc,claro,.55); };
-  if (bId==='mar' || bId==='rio' || bId==='arrecife'){ // agua: olas, espuma y profundidad
-    for (let i=0;i<9;i++) px(rnd()*128,rnd()*128,22+rnd()*26,8+rnd()*8,b.mata,.20);
-    let filaO=0;
-    for (let y=8;y<128;y+=16,filaO++)
-      for (let x=(filaO%2?16:0);x<128;x+=32){
-        ola(x+4+(rnd()-0.5)*6,y+(rnd()-0.5)*4,b.mata2,.85);
-        if (rnd()<0.5) ola(x+18,y+8,b.punto,.6); }
-    for (let i=0;i<40;i++) px(rnd()*128,rnd()*128,2,2,'#ffffff',.5);
+  if (bId==='mar' || bId==='rio' || bId==='arrecife'){ // agua limpia, sin efecto
+    for (let i=0;i<5;i++) px(rnd()*128,rnd()*128,30+rnd()*30,10+rnd()*8,b.mata,.10);
   } else if (bId==='pantano'){ // lodo, nenúfares y burbujas
     for (let i=0;i<10;i++) px(rnd()*128,rnd()*128,18+rnd()*22,7+rnd()*6,'#5c4a2a',.35);
     for (let i=0;i<6;i++){ const x=rnd()*128,y=rnd()*128;
@@ -14827,8 +14771,8 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
       }
       if (esAguaTile){
         const profN = gridDatos[idxG].prof;
-        if (profN>=1){ ctx.fillStyle = profN===1 ? 'rgba(16,84,150,.20)'
-          : profN===2 ? 'rgba(6,48,105,.40)' : 'rgba(2,16,48,.62)';
+        if (profN>=1){ ctx.fillStyle = profN===1 ? 'rgba(10,70,140,.34)'
+          : profN===2 ? 'rgba(4,38,95,.56)' : 'rgba(1,10,40,.76)';
           ctx.fillRect(px,py,TILE+1,TILE+1); }
         // Borde del escalón hacia abajo, como la montaña invertida
         const profVec = j=>gridDatos[j] ? gridDatos[j].prof : profN;
@@ -14838,12 +14782,7 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
         if (profVec(idxG+1)<profN) ctx.fillRect(px+TILE-3.4,py,3.4,TILE+1);
         ctx.fillStyle='rgba(2,30,70,.5)';
         if (profVec(idxG+colsG)<profN) ctx.fillRect(px,py+TILE-6,TILE+1,6);
-        // espuma donde el agua toca tierra
-        ctx.fillStyle='rgba(255,255,255,.85)';
-        if (!esAguaBioma(gridBioma[idxG-colsG])) ctx.fillRect(px,py,TILE+1,5);
-        if (!esAguaBioma(gridBioma[idxG+colsG])) ctx.fillRect(px,py+TILE-5,TILE+1,5);
-        if (!esAguaBioma(gridBioma[idxG-1])) ctx.fillRect(px,py,5,TILE+1);
-        if (!esAguaBioma(gridBioma[idxG+1])) ctx.fillRect(px+TILE-5,py,5,TILE+1);
+        // sin espuma: el relieve marca la bajada al fondo
         continue;
       }
       // Camino de tierra con borde

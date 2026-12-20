@@ -1,3 +1,10 @@
+## 🌊🤿 Agua limpia y fondo de verdad (2026-12-20)
+
+- Fuera el efecto del agua: sin olas, sin espuma, sin olitas brillantes.
+- Relieve hacia el fondo: escalones cada vez más oscuros al alejarse de la orilla.
+- Siempre bajas solo, sin presionar nada, hasta el fondo y sin subir solo; sales volviendo a lo bajito.
+- Terrenos sin capa de flores ni pasto encima: suelo limpio.
+
 ## 🦀🌊 Manglar de verdad (2026-12-20)
 
 - Fauna propia del manglar: cangrejos y de lodo (Krabby, Corphish, Clauncher, Crabrawler, Lotad, Surskit, Tympole, Wooper, Mudkip y más), también al nacer ahí.
