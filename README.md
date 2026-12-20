@@ -1,5 +1,11 @@
 ## 🏠🫐🌫️ Casas de todos los biomas + bayas + neblina/mapa (2026-12-20, SIN SUBIR)
 
+## 🧱✨ Colisiones y sprites nítidos (2026-12-20)
+
+- Colisiones con tamaño real: árbol, pino, palmera, cactus, bambú, roca, acantilado y arbusto; piedras y rocas con musgo ya chocan; arbustos sin colisión duplicada; árbol caído sin colisión invisible.
+- Sprites: cada atlas con su clave de caché (antes podía salir el sprite de otro atlas), dibujo a tamaño exacto sin estirar, caché más grande.
+
+
 ## 🌿⛰️🌊 Terreno suave, montañas y mar en pisos (2026-12-20)
 
 - Terreno simple y bonito tipo foto: colores suaves por bioma, sin caminos de cuadros ni cuadrícula, camino de tierra que se funde con el pasto, casi sin flores.

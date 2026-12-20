@@ -3190,8 +3190,11 @@ function* generarCeldaGen(cx,cy){
     });
   yield;
   for (const d of celda.decor){
-    if (['arbolSelva','pino','arbol','cactus','pinoNieve','palmera','roca','acantilado','acacia','bambu','arbolManglar','arbolQuemado','arbusto'].includes(d.tipo))
-      celda.solidos.push({x:d.x, y:d.y, r:9*d.s, d});
+    const RADIO_SOLIDO = {arbolSelva:17,pino:15,arbol:16,cactus:14,pinoNieve:15,
+      palmera:12,roca:24,acantilado:32,acacia:16,bambu:13,arbolManglar:15,
+      arbolQuemado:14,arbusto:13,piedra:15,rocaMusgo:16};
+    if (RADIO_SOLIDO[d.tipo])
+      celda.solidos.push({x:d.x, y:d.y, r:RADIO_SOLIDO[d.tipo]*d.s, d});
   }
   // Arbustos de bayas de la celda (densidad según bioma)
   yield;
@@ -3206,8 +3209,7 @@ function* generarCeldaGen(cx,cy){
     let arb = estadosArbustos.get(claveArb);
     if (!arb) arb = {x,y,bayas:3,max:3,espera:0,clave:claveArb};
     arb.x=x; arb.y=y; arb.b=b;
-    celda.solidos.push({x, y, r:10}); // colisión suave arb.b=b;
-    celda.solidos.push({x, y, r:10}); // colisión suave
+    celda.solidos.push({x, y, r:12}); // colisión suave del arbusto
     // Color de baya: azul normal, roja cura más, dorada rara da XP/velocidad
     const rc = rnd();
     arb.tipoComida = rc<0.06 ? 'baya_dorada' : rc<0.40 ? 'baya_roja' : 'baya_azul';
@@ -14995,15 +14997,20 @@ function dibujarTerrenoChunks(camX,camY,W,H,ahora){
     }
 }
 const CACHE_SPRITE_IA=new Map();
+const _idSpriteIA = new WeakMap(); let _nSpriteIA = 0;
 function spriteIA(img,sx,sy,sw,sh,ancho,alto){
-  const w=Math.max(8,Math.round(ancho/8)*8), h=Math.max(8,Math.round(alto/8)*8);
-  const clave=(img===TODO_IA_IMG?'t':img===ARBOLES_IA_IMG?'a':'c')+sx+','+sy+','+w+'x'+h;
+  // Tamaño exacto (sin redondear a 8: eso estiraba y se veía borroso)
+  // y clave única por atlas (antes varios atlas compartían clave y
+  // podía salir el sprite de otro atlas).
+  const w=Math.max(8,Math.round(ancho)), h=Math.max(8,Math.round(alto));
+  if (!_idSpriteIA.has(img)) _idSpriteIA.set(img, ++_nSpriteIA);
+  const clave=_idSpriteIA.get(img)+':'+sx+','+sy+','+w+'x'+h;
   let sp=CACHE_SPRITE_IA.get(clave);
   if(!sp){
     sp=document.createElement('canvas'); sp.width=w; sp.height=h;
     const g=sp.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; // atlas pintados: nítido, no borroso
     g.drawImage(img,sx,sy,sw,sh,0,0,w,h);
-    if(CACHE_SPRITE_IA.size>220) CACHE_SPRITE_IA.clear();
+    if(CACHE_SPRITE_IA.size>900) CACHE_SPRITE_IA.clear();
     CACHE_SPRITE_IA.set(clave,sp);
   }
   return sp;
@@ -15131,7 +15138,8 @@ function paso(ahora){
             if (y>32060 || x>43020) return false;
             if (esAguaProfunda(x,y)) return true; // todos se pueden meter al agua // evolucionaste en el agua: chapotea a la orilla
             return puedeCruzarAltura(jugador.x,jugador.y,x,y,puedeEscalarId(especieJugador) && !jugador.nadando) &&
-              !solidosJugador.some(s=>Math.hypot(s.x-x,s.y-y)<s.r+14); };
+              !solidosJugador.some(s=>!(s.d && typeof arbolCaido==='function' && arbolCaido(s.d)) &&
+              Math.hypot(s.x-x,s.y-y)<s.r+14); };
           if (libre(nx,ny)){ jugador.x=nx; jugador.y=ny; }
           else { // deslizarse por el borde
             if (libre(nx,jugador.y)) jugador.x=nx;
