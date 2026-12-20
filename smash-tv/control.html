@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Control Smash Chiikawa</title>
+<style>body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center;touch-action:none}
+input{font-size:24px;padding:10px;border-radius:12px;text-align:center;text-transform:uppercase}
+button{font-size:22px;padding:14px 22px;border-radius:16px;border:0;background:#ff8fb2;font-weight:bold}
+.pad{display:grid;grid-template-columns:repeat(3,90px);gap:8px;justify-content:center;margin:16px}
+.pad button{height:80px;background:#3a2a6a;color:#fff}.acciones button{margin:8px;height:90px;width:130px}
+#estado{font-size:24px;padding:12px;color:#ffd93d}</style></head><body>
+<div id="estado">Escribe el código de la TV</div>
+<input id="codigo" placeholder="CHIIKAWA1234"><button id="entrar">Entrar 🎮</button>
+<div class="pad"><span></span><button data-b="2">⬆️</button><span></span>
+<button data-b="0">⬅️</button><button data-b="3">⬇️</button><button data-b="1">➡️</button></div>
+<div class="acciones"><button data-b="4">👊 PUÑO</button><button data-b="5">⭐ ESPECIAL</button></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>let conn=null;
+document.getElementById('entrar').onclick=()=>{const peer=new Peer();
+conn=peer.connect(document.getElementById('codigo').value.trim().toUpperCase());
+conn.on('data',m=>document.getElementById('estado').textContent='🎮 Eres el Jugador '+m.jugador);
+conn.on('open',()=>document.getElementById('estado').textContent='Conectado…');};
+document.querySelectorAll('button[data-b]').forEach(b=>{
+const enviar=abajo=>e=>{e.preventDefault();if(conn&&conn.open)conn.send({boton:+b.dataset.b,abajo});};
+b.addEventListener('pointerdown',enviar(true));b.addEventListener('pointerup',enviar(false));
+b.addEventListener('pointercancel',enviar(false));b.addEventListener('pointerleave',enviar(false));});
+</script></body></html>
