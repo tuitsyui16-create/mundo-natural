@@ -37,7 +37,7 @@ peer.on('open',mostrarConectados);
 peer.on('error',e=>{if(e.type==='unavailable-id'&&n<8)crearPeer(n+1);
 else document.getElementById('codigo').textContent='Error de conexión: '+e.type;});
 peer.on('connection',alConectar);}
-function alConectar(conn){const j=Math.min(3,jugadores++);
+function alConectar(conn){if(conn.__jugador!==undefined)return;const usados=new Set(conectados.map(n=>n[0]));let j=0;while(usados.has(j+1)&&j<3)j++;conn.__jugador=j;
 function mostrarConectados(){
   document.getElementById('lista').textContent='Jugadores: '+
   (conectados.length?conectados.map(n=>'🎮 J'+n[0]+(n[1]?' '+n[1]:'')).join(' · '):'nadie todavía');
