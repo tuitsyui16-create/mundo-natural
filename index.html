@@ -481,6 +481,7 @@
     <p id="pausaInfo" style="text-align:center"></p>
     <button class="btnMenu principal" id="btnPausaSeguir">▶️ Seguir jugando</button>
     <button class="btnMenu" id="btnPausaGuardar">💾 Guardar ahora</button>
+    <button class="btnMenu" id="btnPausaManglar">🦀 Aparecer en el manglar</button>
     <button class="btnMenu" id="btnPausaAlbum">🎬 Álbum de eventos</button>
     <button class="btnMenu" id="btnPausaMarcadores">📍 Mis lugares marcados</button>
     <button class="btnMenu" id="btnPausaComo">📖 Cómo jugar</button>
@@ -667,6 +668,15 @@ function cargarDatosPokemon(){
   DATOS = d;
   for (const [id,info] of Object.entries(d.pokemon))
     (POOLS[info.b] = POOLS[info.b]||[]).push(+id);
+  // Fauna propia del manglar: cangrejos, lodo y raíces
+  const FAUNA_MANGLAR = ['Krabby','Kingler','Corphish','Crawdaunt','Clauncher','Clawitzer',
+    'Crabrawler','Lotad','Lombre','Surskit','Masquerain','Tympole','Palpitoad','Wooper',
+    'Mudkip','Marshtomp','Barboach','Whiscash','Shellos','Gastrodon','Croagunk','Toxicroak',
+    'Mareanie','Wimpod','Pyukumuku','Stunfisk','Sandygast','Palossand','Dewpider','Araquanid',
+    'Chewtle','Drednaw','Cramorant','Arrokuda','Barraskewda','Wiglett','Wugtrio','Tatsugiri'];
+  POOLS.manglar = [];
+  for (const [id,info] of Object.entries(d.pokemon))
+    if (FAUNA_MANGLAR.includes(info.n)) POOLS.manglar.push(+id);
   imgMiniaturas = new Image();
   if (MINIATURAS_EMBEBIDAS)
     imgMiniaturas.src = 'data:image/webp;base64,' + MINIATURAS_EMBEBIDAS;
@@ -1780,7 +1790,7 @@ const BIOMAS = {
   // MAPA-GRANDE: terrenos nuevos
   sabana:{nombre:'🦁 Sabana Dorada', suelo:'#c9b264', suelo2:'#d2bb72', detalle:'#b89a42',
          mata:'#a88a34', mata2:'#c9ae52', punto:'#f2e2a0', mataCada:2},
-  manglar:{nombre:'🦀 Manglar del Sur', suelo:'#5d8f62', suelo2:'#68966b', detalle:'#2e5c3a',
+  manglar:{nombre:'🦀 Manglar del Sur', suelo:'#6b5138', suelo2:'#7a5f42', detalle:'#4a3826',
          mata:'#1f5c34', mata2:'#43a854', punto:'#a8dcb0', mataCada:1},
   arrecife:{nombre:'🪸 Arrecife de Coral', suelo:'#5fb8b4', suelo2:'#6cc0bb', detalle:'#a8f0f2',
          mata:'#ff9eb8', mata2:'#ffb87a', punto:'#ffffff', mataCada:1},
@@ -4691,7 +4701,7 @@ const POOL_CONTEXTO = {
   helada:['mar','nieve','playa','rio_lago','montana'],
   oasis:['rio_lago','playa'],
   oasis_tierra:['desierto','playa'],
-  sabana:['pradera','desierto'], manglar:['selva','playa'],
+  sabana:['pradera','desierto'], manglar:['manglar'],
   canon:['desierto','montana'], glaciar:['nieve','montana'],
   bambu:['bosque','selva'], isla_volcanica:['volcan','playa'],
   tundra:['nieve','pradera'], arrecife:['mar','playa'],
@@ -9459,7 +9469,7 @@ for (const e of ENTORNOS){
 const POOL_ELEGIR = { selva:['selva'], bosque:['bosque'], pradera:['pradera'],
   playa:['playa','rio_lago','mar'], desierto:['desierto'], nieve:['nieve','montana'],
   volcan:['volcan'], sabana:['pradera','desierto'], bambu:['bosque','selva'],
-  manglar:['selva','playa','rio_lago'], glaciar:['nieve','montana'],
+  manglar:['manglar'], glaciar:['nieve','montana'],
   'isla-volcanica':['volcan','playa'] };
 let entornoElegido = null, especieElegida = 1;
 function miniaturaCSS(id, escala){
@@ -10789,6 +10799,12 @@ function iniciarMenuGuardado(){
   });
   document.getElementById('btnPausaSeguir').onclick = cerrarPausa;
   document.getElementById('btnPausaGuardar').onclick = ()=>guardarPartida('manual');
+  document.getElementById('btnPausaManglar').onclick = ()=>{
+    const e = ENTORNOS.find(x=>x.id==='manglar');
+    jugador.x = e.x; jugador.y = e.y; jugador.dentroCasa = false;
+    criaturas.length = 0; cerrarPausa();
+    narrar('🦀 Apareciste en el manglar, entre raíces y lodo húmedo.');
+  };
   document.getElementById('btnPausaAlbum').onclick = ()=>abrirPanel('🎬 Álbum de eventos', htmlAlbum());
   document.getElementById('btnPausaComo').onclick = ()=>abrirPanel('📖 Cómo jugar', htmlComoJugar());
   document.getElementById('btnPausaMarcadores').onclick = ()=>{
@@ -10917,6 +10933,22 @@ function pintarPisoLimpio(g,bId){
     : 'rgba(0,60,30,.18)';
   for(let i=0;i<4;i++) mancha(rnd()*128,rnd()*128,34+rnd()*30,luzCol);
   for(let i=0;i<3;i++) mancha(rnd()*128,rnd()*128,30+rnd()*26,sombraCol);
+  if(bId==='manglar'){ // lodo húmedo con charcos irregulares, sin círculos
+    const charco=(cx,cy,r,col)=>{
+      for(const dx of [-128,0,128]) for(const dy of [-128,0,128]){
+        g.fillStyle=col; g.beginPath();
+        const n=9;
+        for(let k=0;k<=n;k++){
+          const a=k/n*6.283, rr=r*(0.55+rnd()*0.75);
+          const px=cx+dx+Math.cos(a)*rr, py=cy+dy+Math.sin(a)*rr*0.55;
+          if(k===0) g.moveTo(px,py); else g.lineTo(px,py);
+        }
+        g.closePath(); g.fill();
+      }};
+    for(let i=0;i<6;i++) charco(rnd()*128,rnd()*128,34+rnd()*38,'rgba(58,92,104,.55)');
+    for(let i=0;i<5;i++) charco(rnd()*128,rnd()*128,24+rnd()*30,'rgba(46,74,86,.45)');
+    for(let i=0;i<6;i++) charco(rnd()*128,rnd()*128,12+rnd()*16,'rgba(90,130,70,.35)');
+  }
   const acentos=ACENTOS_TERRENO[bId]||['#ffffff'];
   const punto=(x,y,r,c)=>{ g.fillStyle=c; g.beginPath();
     g.arc(x,y,r,0,7); g.fill(); };
@@ -11393,7 +11425,7 @@ const CACTUS_PIXEL = [
 const ARBOLES_IA_ATLAS = window.__ARBOLES_IA_ATLAS || "";;
 const ARBOLES_IA_IMG = (typeof Image !== 'undefined')
   ? Object.assign(new Image(), {src: ARBOLES_IA_ATLAS}) : null;
-const ARBOLES_IA_META = {acacia:[0,0,84,120],anciano:[1,0,93,120],bambu:[2,0,90,120],cactus:[3,0,95,120],frondoso:[4,0,90,120],frondosoBosque:[5,0,89,120],frondosoClaro:[6,0,101,120],fruta:[7,0,95,120],lamArbusto0:[0,1,95,120],lamArbusto1:[1,1,120,119],lamDorado0:[2,1,84,120],lamDorado1:[3,1,87,120],lamFrondoso0:[4,1,90,120],lamFrondoso1:[5,1,101,120],lamFrondoso2:[6,1,92,120],lamFrondoso3:[7,1,87,120],lamFrondoso4:[0,2,97,120],lamFrondoso5:[1,2,109,120],lamFrondoso6:[2,2,104,120],lamFrondoso7:[3,2,93,120],lamFruta0:[4,2,95,120],lamFruta1:[5,2,120,119],lamNevado0:[6,2,93,120],lamNevado1:[7,2,97,120],lamNevado2:[0,3,85,120],lamPalmera0:[1,3,85,120],lamPino0:[2,3,90,120],lamPino1:[3,3,89,120],lamPino2:[4,3,89,120],lamPino3:[5,3,89,120],lamSelva0:[6,3,89,120],lamSelva1:[7,3,98,120],lamSelva2:[0,4,108,120],manglar:[1,4,98,120],palmera:[2,4,85,120],pino:[3,4,90,120],pinoNieve:[4,4,93,120],quemado:[5,4,90,120],selva:[6,4,89,120]};
+const ARBOLES_IA_META = {acacia:[0,0,84,120],anciano:[1,0,93,120],bambu:[2,0,90,120],cactus:[3,0,95,120],frondoso:[4,0,90,120],frondosoBosque:[5,0,89,120],frondosoClaro:[6,0,101,120],fruta:[7,0,95,120],lamArbusto0:[0,1,95,120],lamArbusto1:[1,1,120,119],lamDorado0:[2,1,84,120],lamDorado1:[3,1,87,120],lamFrondoso0:[4,1,90,120],lamFrondoso1:[5,1,101,120],lamFrondoso2:[6,1,92,120],lamFrondoso3:[7,1,87,120],lamFrondoso4:[0,2,97,120],lamFrondoso5:[1,2,109,120],lamFrondoso6:[2,2,104,120],lamFrondoso7:[3,2,93,120],lamFruta0:[4,2,95,120],lamFruta1:[5,2,120,119],lamNevado0:[6,2,93,120],lamNevado1:[7,2,97,120],lamNevado2:[0,3,85,120],lamPalmera0:[1,3,85,120],lamPino0:[2,3,90,120],lamPino1:[3,3,89,120],lamPino2:[4,3,89,120],lamPino3:[5,3,89,120],lamSelva0:[6,3,89,120],lamSelva1:[7,3,98,120],lamSelva2:[0,4,108,120],manglar:[1,4,80,120],manglar1:[0,5,102,120],manglar2:[1,5,110,120],palmera:[2,4,85,120],pino:[3,4,90,120],pinoNieve:[4,4,93,120],quemado:[5,4,90,120],selva:[6,4,89,120]};
 // Qué sprite IA usa cada decor según bioma/posición (variantes por hash)
 function spriteArbolIA(d){
   // 🌳 Solo árboles de la plantilla limpia de Pepeno; fuera los viejos.
@@ -11405,9 +11437,9 @@ function spriteArbolIA(d){
       : d.b === 'bosque' && h < 0.55 ? 'frondosoBosque'
       : h < 0.82 ? elige(['lamFrondoso0','lamFrondoso1','lamFrondoso2','lamFrondoso3','lamFrondoso4','lamFrondoso5','lamFrondoso6','lamFrondoso7'])
       : h < 0.90 ? 'frondosoClaro' : 'frondoso';
-    case 'arbolSelva': return d.b === 'manglar' ? 'manglar'
+    case 'arbolSelva': return d.b === 'manglar' ? elige(['manglar','manglar1','manglar2'])
       : elige(['lamSelva0','lamSelva1','lamSelva2','selva']);
-    case 'arbolManglar': return 'manglar';
+    case 'arbolManglar': return elige(['manglar','manglar1','manglar2']);
     case 'arbolQuemado': return 'quemado';
     case 'pino': return elige(['lamPino0','lamPino1','lamPino2','lamPino3','pino']);
     case 'pinoNieve': return elige(['lamNevado0','lamNevado1','lamNevado2','pinoNieve']);
@@ -11419,7 +11451,7 @@ function spriteArbolIA(d){
     default: return null;
   }
 }
-const ALTO_ARBOL_IA = {acacia:104,anciano:128,bambu:104,cactus:62,frondoso:118,frondosoBosque:118,frondosoClaro:118,fruta:118,lamArbusto0:56,lamArbusto1:56,lamDorado0:118,lamDorado1:118,lamFrondoso0:118,lamFrondoso1:118,lamFrondoso2:118,lamFrondoso3:118,lamFrondoso4:118,lamFrondoso5:118,lamFrondoso6:118,lamFrondoso7:118,lamFruta0:118,lamFruta1:118,lamNevado0:118,lamNevado1:118,lamNevado2:118,lamPalmera0:122,lamPino0:118,lamPino1:118,lamPino2:118,lamPino3:118,lamSelva0:122,lamSelva1:122,lamSelva2:122,manglar:122,palmera:122,pino:118,pinoNieve:118,quemado:118,selva:122};
+const ALTO_ARBOL_IA = {acacia:104,anciano:128,bambu:104,cactus:62,frondoso:118,frondosoBosque:118,frondosoClaro:118,fruta:118,lamArbusto0:56,lamArbusto1:56,lamDorado0:118,lamDorado1:118,lamFrondoso0:118,lamFrondoso1:118,lamFrondoso2:118,lamFrondoso3:118,lamFrondoso4:118,lamFrondoso5:118,lamFrondoso6:118,lamFrondoso7:118,lamFruta0:118,lamFruta1:118,lamNevado0:118,lamNevado1:118,lamNevado2:118,lamPalmera0:122,lamPino0:118,lamPino1:118,lamPino2:118,lamPino3:118,lamSelva0:122,lamSelva1:122,lamSelva2:122,manglar:112,manglar1:124,manglar2:138,palmera:122,pino:118,pinoNieve:118,quemado:118,selva:122};
 // Dibuja el árbol IA con sombra de contacto; devuelve false si el atlas
 // aún no cargó (se usa el dibujo por código de respaldo).
 function dibujarArbolIA(d, s){
@@ -11436,8 +11468,10 @@ function dibujarArbolIA(d, s){
     ? Math.sin(golpeHace*0.045) * 5 * s * (1-golpeHace/650) : 0;
   const bal = Math.sin(performance.now()*0.0016 + d.x*0.03 + d.y*0.02) * 1.6 * s
     + sacudidaArbol;
-  ctx.fillStyle = 'rgba(0,0,0,.22)';
-  ctx.beginPath(); ctx.ellipse(5*s, 4*s, ancho*0.40, 12*s, 0, 0, 6.29); ctx.fill();
+  if (!nombre.startsWith('manglar')){
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(5*s, 4*s, ancho*0.40, 12*s, 0, 0, 6.29); ctx.fill();
+  }
   const prev = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = false;
   const volteado = (Math.abs(Math.sin(d.x*3.7 + d.y*9.1)) % 1) < 0.5;
@@ -11447,9 +11481,11 @@ function dibujarArbolIA(d, s){
   ctx.save();
   if (volteado) ctx.scale(-1,1);
   if (danoA > 0) ctx.rotate(danoA * 0.14); // se inclina al golpearlo
+  const hundido = nombre.startsWith('manglar') ? alto*0.17 : 0;
   ctx.drawImage(spriteIA(ARBOLES_IA_IMG, m[0]*128 + (128-m[2])/2, m[1]*128 + (128-m[3]),
-                m[2], m[3], ancho, alto), -ancho/2 + bal, -alto, ancho, alto);
+                m[2], m[3], ancho, alto), -ancho/2 + bal, -alto + hundido, ancho, alto);
   ctx.restore();
+  // manglar: hundido sin círculo debajo
   ctx.imageSmoothingEnabled = prev;
   // Su fruta colgando, lista para sacudir (cada árbol la suya)
   if (typeof frutaDeArbol==='function' && frutaListaArbol(d)){

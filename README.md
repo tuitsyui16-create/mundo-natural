@@ -1,3 +1,10 @@
+## 🦀🌊 Manglar de verdad (2026-12-20)
+
+- Fauna propia del manglar: cangrejos y de lodo (Krabby, Corphish, Clauncher, Crabrawler, Lotad, Surskit, Tympole, Wooper, Mudkip y más), también al nacer ahí.
+- Terreno húmedo como la foto: lodo café con manchas de agua grandes e irregulares, sin círculos.
+- Árboles nuevos de raíces grandes (3 tamaños de la plantilla), hundidos en el lodo y sin círculo debajo.
+- En el menú de pausa: botón 🦀 Aparecer en el manglar.
+
 ## 🗺️🏝️ Mapa nuevo: isla inicial (2026-12-20)
 
 - Mundo 50% más ancho, continente natural rodeado de mar, cada bioma en su región separada con bordes difuminados y nombres.
