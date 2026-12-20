@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smash Chiikawa TV</title>
+<style>body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center}
+#juego{width:min(100vw,133vh);aspect-ratio:4/3;margin:auto;background:#000}
+#codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
+canvas{width:100%!important;height:100%!important}</style></head><body>
+<div id="codigo">Cargando Smash Chiikawa…</div><div id="juego"></div>
+<script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="datos_0.js"></script><script src="datos_1.js"></script><script src="datos_2.js"></script>
+<script src="datos_3.js"></script><script src="datos_4.js"></script>
+<script>
+const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
+['j','l','i','k','o','p'],['left arrow','right arrow','up arrow','down arrow','m','n']];
+const scaffolding=new Scaffolding.Scaffolding();
+scaffolding.width=960;scaffolding.height=720;scaffolding.setup();
+document.getElementById('juego').appendChild(scaffolding.domElement||scaffolding.canvas);
+const bin=atob(window.__sb3),datos=new Uint8Array(bin.length);
+for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
+scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.start();
+document.getElementById('codigo').textContent='📺 Código: '+codigo+' · entra desde tu teléfono a /control.html';});
+const codigo='CHIIKAWA'+Math.floor(1000+Math.random()*9000);
+const peer=new Peer(codigo);let jugadores=0;
+peer.on('connection',conn=>{const j=Math.min(3,jugadores++);conn.on('open',()=>conn.send({jugador:j+1}));
+conn.on('data',m=>{const tecla=CONTROLES[j][m.boton];if(!tecla)return;
+scaffolding.vm.postIOData('keyboard',{key:tecla,isDown:!!m.abajo});});});
+addEventListener('keydown',e=>{if(e.key==='Enter')scaffolding.greenFlag();});
+</script></body></html>
