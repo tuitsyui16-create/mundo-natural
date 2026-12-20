@@ -1,3 +1,52 @@
+## 🏠🫐🌫️ Casas de todos los biomas + bayas + neblina/mapa (2026-12-20, SIN SUBIR)
+
+## 🏠💢🎒 Casas de todos los biomas + HUD inventario/cofre + refugios ajenos (2026-12-20)
+
+- Casas de volcán, pantano, montaña, bambú, arrecife, manglar y sabana (4 tipos x 3 niveles + interior, solo en su bioma); isla volcánica usa las del volcán y archipiélago las de playa. Ya todos los biomas tienen refugio.
+- Interiores con más piso, colisión en paredes/cama/cofre/fogata, tamaño distinto por nivel y crafteo con madera o los materiales que se ven. Fuera los panales de miel raros.
+- Arreglo decor/biomas + piedras sólidas + bajar al fondo del mar, 64 bayas en árboles/arbustos, 24 arbustos nuevos, neblina suave y minimapa chico centrado.
+- Ítems stackeables en espacios de 99 (54 ítems), no se pueden tirar: el HUD de Pepeno muestra la foto del ítem y cuántos tienes, uno para el inventario y otro para el cofre, casillas centradas.
+- Cofre general de montículo con tapa de pasto, cerrado y abierto.
+- Puedes entrar a los refugios de los demás: el dueño (o toda su manada) está adentro y te ataca; si sales, te persigue afuera.
+
+  (nivel 1/2/3 + interior, solo en su bioma): volcán, pantano,
+  montaña, bambú, arrecife, manglar y sabana. Isla volcánica usa
+  las del volcán y archipiélago las de playa. Con esto TODOS los
+  biomas tienen refugio. Atlas en datos_extra4/5/6.js.
+- Interiores con más piso, colisión en paredes/cama/cofre/fogata,
+  tamaño bien distinto por nivel (104/140/178 afuera) y crafteo con
+  madera o los materiales que se ven. Fuera los panales de miel
+  raros (miel/néctar con 🍯).
+- 64 bayas recortadas con borde duro colgando de árboles con fruta
+  y en arbustos; 24 arbustos nuevos de su plantilla (fuera viejos);
+  árboles/algas/corales limpios de pedacitos del vecino.
+- Neblina suave (centro limpio, bordes empañados) y minimapa más
+  chico centrado en ti, solo tu terreno.
+- Pruebas: prueba_casas_vpm.js, prueba_interiores.js,
+  prueba_arreglo_decor.js y prueba_mar.js, todo OK.
+  SIN SUBIR hasta que Pepeno diga "súbelo".
+
+## 🪨🌊 Arreglo decor/biomas + piedras sólidas + bajar al fondo del mar (2026-12-20, SIN SUBIR)
+- Pepeno: objetos en otros biomas, árboles en el agua, piedras
+  transparentes (el gris de la piedra es el mismo gris del fondo) y
+  el mar no bajaba al fondo. Causas: el parche de hierba cruzaba de
+  bioma, en puentes biomaEn devuelve tierra, sin margen de orilla, el
+  retoño rebrotab a sin revisar bioma/agua, piedras y mar leían el
+  atlas con celda de 160px siendo de 128px, y el fondo submarino se
+  dibujaba encima de ti y de los Pokémon.
+- Ahora cada objeto solo sale en su bioma y en tierra firme con margen
+  según tamaño (nada en agua/puentes), el rebrote cae en el mismo
+  bioma o en el tocón, y las piedras se re-recortaron de las plantillas
+  de Pepeno quitando solo el fondo conectado a los bordes: sólidas,
+  sin hoyos transparentes. En mar/arrecife te vas hundiendo solo
+  conforme el agua se hace honda hasta el fondo con corales/algas/
+  Pokémon de agua; G/🤿 emerge y te quedas en superficie hasta lo
+  bajito. Foto arreglo_decor_mar.jpg (composición con assets reales).
+- Pruebas: prueba_arreglo_decor.js (690 celdas, 4285 objetos, 0 malos),
+  prueba_mar.js (descenso automático orilla/hondo/emerger/arrecife OK),
+  node --check OK. Integrador integrar_arreglo_decor_piedras.py.
+  Cambian index.html y datos_extra.js. SIN SUBIR hasta que Pepeno diga.
+
 ## ❄️✂️ Recorte nítido + selva/playa/desierto/nieve (2026-12-20, SUBIDO)
 - Pepeno: "Recorta bien pq se ve borroso" + "Ya después subelo".
   Causa: WebP con pérdida, interiores a 160px cuantizados a 48 colores,
