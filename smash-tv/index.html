@@ -12,7 +12,7 @@ body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:ce
 #juego:fullscreen::backdrop{background:#000}
 .etiqueta{position:absolute;transform:translate(-50%,-100%);background:rgba(0,0,0,.55);color:#fff;font-weight:bold;padding:2px 10px;border-radius:10px;pointer-events:none;font-size:18px;z-index:5}
 @media(max-height:500px){#codigo{font-size:18px;padding:4px}#lista{font-size:16px!important;padding:4px!important}button{font-size:16px!important;padding:6px 12px!important}#juego{width:min(100vw,calc((100vh - 92px)*4/3))}}
-</style></head><body>
+*{-webkit-tap-highlight-color:transparent!important}button:disabled{opacity:1!important;filter:none!important;color:inherit}canvas{filter:none!important;opacity:1!important}</style></head><body>
 <div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="empezar" style="font-size:24px;padding:10px 26px;border-radius:14px;border:0;background:#ff8fb2;font-weight:bold">🚩 EMPEZAR</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="lista" style="font-size:24px;padding:8px;color:#8be26a">Jugadores: nadie todavía</div><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
