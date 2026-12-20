@@ -1,5 +1,14 @@
 ## 🏠🫐🌫️ Casas de todos los biomas + bayas + neblina/mapa (2026-12-20, SIN SUBIR)
 
+## 🌿⛰️🌊 Terreno suave, montañas y mar en pisos (2026-12-20)
+
+- Terreno simple y bonito tipo foto: colores suaves por bioma, sin caminos de cuadros ni cuadrícula, camino de tierra que se funde con el pasto, casi sin flores.
+- Montañas en pisos/escalones con rampas; mar invertido en pisos hacia abajo, piedras solo en el fondo.
+- Vegetación corregida: nada en rampas ni verde arriba en la montaña.
+- Casas de un solo cuarto, más grande por nivel. Hitbox afuera de refugios para entrar caminando.
+- Golpe normal sin impulso; dormido inmune (te despiertan a golpes); sin hoyo feo, sin tronco caído, sin cristales morados, menos frutas, bayas dentro de la copa, puente sin escalera, solo recursos con sprite.
+
+
 ## 🌍🚪⛶ Terrenos, pantalla limpia y botón ENTRAR (2026-12-20)
 
 - Fuera refugios antiguos que parecen casas (cabaña, tipi, iglú
