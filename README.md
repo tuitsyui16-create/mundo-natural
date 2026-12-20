@@ -8,6 +8,7 @@ peleas con criaturas salvajes y subes de nivel, con narración estilo TikTok.
 (se puede jugar así de todos modos con el botón del aviso).
 
 ## Cómo jugar
+- 🔋 **Modo ahorro** (menú o pausa): para dispositivos caca; baja resolución/efectos y se activa solo si el FPS cae. Se guarda tu elección.
 - Al abrir, elige dónde naces: 🌿 Selva, 🌲 Bosque, 🌸 Pradera, 🏖️ Playa,
   🌵 Desierto, ❄️ Nieve o 🌋 Volcán. Cada entorno tiene su historia, comida y peligro.
 - **Teclado:** WASD/flechas mover · **X** atacar · **Q** o **1-4** cambiar ataque ⚔️ · **Espacio** saltar · **C** comer · **Z** dormir/despertar · **Enter** chat.
