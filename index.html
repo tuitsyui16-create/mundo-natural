@@ -326,6 +326,8 @@
 <!-- Sprites en archivos hermanos por el límite de subida de GitHub (el juego es el mismo) -->
 <script>window.__spritesFaltantes=[];function __spriteFalto(n){window.__spritesFaltantes.push(n);}</script>
 <script src="datos_extra.js"></script>
+<script src="datos_extra2.js"></script>
+<script src="datos_extra3.js"></script>
 <script src="datos_sprites_1.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
 <script src="datos_sprites_2.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
 <script src="datos_sprites_3.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
@@ -1712,7 +1714,7 @@ const BIOMAS = {
          mata:'#1e7a3c', mata2:'#57c96a', punto:'#8fe08a', mataCada:1},
   pradera:{nombre:'🌸 Pradera Florida', suelo:'#4fe05a', suelo2:'#63e86a', detalle:'#2fae62',
          mata:'#25a35c', mata2:'#3ec46e', punto:'#a8f0a0', mataCada:1},
-  playa:{nombre:'🏖️ Playa Tranquila', suelo:'#ffd970', suelo2:'#ffe38a', detalle:'#dec27e',
+  playa:{nombre:'🏖️ Playa Tranquila', suelo:'#eccf97', suelo2:'#f4ddab', detalle:'#d9b878',
          mata:'#a8b84e', mata2:'#c9cf6a', punto:'#fff3c4', mataCada:3},
   mar:{nombre:'🌊 El Mar', suelo:'#00a8e8', suelo2:'#12b8f2', detalle:'#7cc4f2',
        mata:'#1f6fb8', mata2:'#a8dcf7', punto:'#d8f2ff', mataCada:1},
@@ -1722,7 +1724,7 @@ const BIOMAS = {
          mata:'#1f5c4a', mata2:'#57c96a', punto:'#b8e6a0', mataCada:1},
   helada:{nombre:'🧊 Lago Helado', suelo:'#9fe8ff', suelo2:'#b8f0ff', detalle:'#ffffff',
          mata:'#c9e8f7', mata2:'#ffffff', punto:'#ffffff', mataCada:3},
-  desierto:{nombre:'🌵 Desierto Dorado', suelo:'#ffc94d', suelo2:'#ffd76a', detalle:'#d9ae5e',
+  desierto:{nombre:'🌵 Desierto Dorado', suelo:'#f6cf7e', suelo2:'#ffdf9e', detalle:'#d9ae5e',
          mata:'#b89a4a', mata2:'#d9bc6a', punto:'#fff0bc', mataCada:4},
   nieve:{nombre:'❄️ Montaña Nevada', suelo:'#f4fbff', suelo2:'#e6f4ff', detalle:'#c9def2',
          mata:'#9fc6b8', mata2:'#c4e2d4', punto:'#ffffff', mataCada:3},
@@ -1743,7 +1745,7 @@ const BIOMAS = {
          mata:'#1f7a3c', mata2:'#8fe08a', punto:'#d8f7c9', mataCada:1},
   isla_volcanica:{nombre:'🏝️ Isla Volcánica', suelo:'#9a6a4a', suelo2:'#a87a56', detalle:'#5e5244',
          mata:'#6e8a42', mata2:'#a8b84e', punto:'#f2e2bc', mataCada:3},
-  tundra:{nombre:'🦌 Tundra del Este', suelo:'#8fd45e', suelo2:'#a0e070', detalle:'#8aa87e',
+  tundra:{nombre:'🦌 Tundra del Este', suelo:'#d8eed8', suelo2:'#e8f6e4', detalle:'#8aa87e',
          mata:'#6e8a5e', mata2:'#a8c49a', punto:'#ffffff', mataCada:3},
 };
 // Subzonas dentro de los biomas grandes: descubrirlas da XP y narración
@@ -2323,8 +2325,8 @@ const MATERIALES_POR_BIOMA = {
  montana:['piedra','rama','tronco','hueso'],
  cueva:['piedra','seda','hueso','lodo'],
  sabana:['rama','hueso','piedra','hoja'], manglar:['lodo','hoja','rama','concha'],
- arrecife:['coral','concha','piedra'], canon:['piedra','hueso','lodo'],
- glaciar:['hielo_mat','piedra'], bambu:['rama','hoja','tronco','seda'],
+ arrecife:['coral','concha','piedra'], canon:['piedra','hueso','lodo','rama'],
+ glaciar:['hielo_mat','piedra','rama'], bambu:['rama','hoja','tronco','seda'],
  isla_volcanica:['piedra','concha','tronco','hueso'],
  tundra:['hielo_mat','rama','piedra','hueso'],
 };
@@ -2346,9 +2348,66 @@ const REFUGIOS = {
  bosqueMadera:{n:'casa de madera del bosque', icono:'🪵', costo:{tronco:3,rama:3,hoja:1}},
  bosqueTocon: {n:'casa tocón del bosque',     icono:'🍄', costo:{tronco:2,rama:2,hoja:3}},
  bosqueNido:  {n:'nido del bosque',           icono:'🪺', costo:{rama:5,hoja:3,seda:1}},
+ selvaRaices: {n:'casa de raíces de la selva', icono:'🌱', costo:{rama:3,hoja:3,lodo:1}},
+ selvaTronco: {n:'tronco con lianas de la selva', icono:'🪵', costo:{tronco:3,rama:2,seda:1}},
+ selvaHojas:  {n:'casa de hojas grandes',      icono:'🍃', costo:{hoja:5,rama:3,seda:1}},
+ selvaTermitero:{n:'termitero de la selva',    icono:'🐜', costo:{lodo:5,rama:1,hoja:1}},
+ playaRamas:  {n:'casa de ramas y algas',      icono:'🌿', costo:{rama:5,hoja:2,seda:1}},
+ playaConchas:{n:'casa de conchas y coral',    icono:'🐚', costo:{concha:5,coral:2,piedra:1}},
+ playaCocos:  {n:'casa de cocos y palmas',     icono:'🥥', costo:{hoja:5,rama:3,tronco:1}},
+ playaArena:  {n:'castillo de arena',          icono:'🏖️', costo:{lodo:4,concha:2,piedra:1}},
+ desiertoRamas: {n:'casa de ramas y cactus',   icono:'🌵', costo:{rama:6,lodo:1}},
+ desiertoRocas: {n:'casa de rocas del desierto',icono:'🪨', costo:{piedra:6,lodo:2}},
+ desiertoNido:  {n:'nido seco del desierto',   icono:'🪺', costo:{rama:6,hueso:1}},
+ desiertoHuesos:{n:'casa de huesos',           icono:'🦴', costo:{hueso:5,piedra:2,rama:1}},
+ nieveIglu:  {n:'iglú de nieve',            icono:'🧊', costo:{hielo_mat:6,piedra:1}},
+ nieveMuneco:{n:'casa muñeco de nieve',     icono:'⛄', costo:{hielo_mat:5,rama:2}},
+ nieveHoyo:  {n:'hoyo en la nieve',         icono:'🕳️', costo:{hielo_mat:4,piedra:2,rama:1}},
+ nieveRamas: {n:'casa de ramas y pino nevado',icono:'🌲', costo:{rama:6,tronco:1,hielo_mat:1}},
 };
 function tipoRefugioPara(info, bioma, enAgua){
   const tipos = (info && info.tipos) || [];
+  if (bioma==='playa' && !enAgua){
+    if (tipos.includes('agua')) return 'playaConchas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'playaArena';
+    if (tipos.includes('planta') || tipos.includes('volador') ||
+        tipos.includes('bicho') || tipos.includes('hada'))
+      return 'playaCocos';
+    return 'playaRamas';
+  }
+  if (bioma==='desierto' || bioma==='canon'){
+    if (tipos.includes('planta')) return 'desiertoRamas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'desiertoRocas';
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'desiertoNido';
+    return 'desiertoHuesos';
+  }
+  if (bioma==='nieve' || bioma==='glaciar' || bioma==='tundra'){
+    if (tipos.includes('planta')) return 'nieveRamas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'nieveHoyo';
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'nieveMuneco';
+    return 'nieveIglu';
+  }
+  if (bioma==='desierto' || bioma==='canon'){
+    if (tipos.includes('planta')) return 'desiertoRamas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'desiertoRocas';
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'desiertoNido';
+    return 'desiertoHuesos';
+  }
+  if (bioma==='nieve' || bioma==='glaciar' || bioma==='tundra'){
+    if (tipos.includes('planta')) return 'nieveRamas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'nieveHoyo';
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'nieveMuneco';
+    return 'nieveIglu';
+  }
   if (enAgua || (info && (info.nada||0)>=2 &&
       ['rio','mar','pantano','helada','playa'].includes(bioma))) return 'coral';
   if (bioma==='pradera'){
@@ -2367,18 +2426,39 @@ function tipoRefugioPara(info, bioma, enAgua){
       return 'bosqueMadera';
     return 'bosqueTocon';
   }
+  if (bioma==='selva'){
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'selvaHojas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'selvaTermitero';
+    if (tipos.includes('planta')) return 'selvaRaices';
+    return 'selvaTronco';
+  }
+  if (bioma==='bosque'){
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'bosqueNido';
+    if (tipos.includes('tierra') || tipos.includes('roca') ||
+        tipos.includes('planta')) return 'bosqueRaices';
+    if (tipos.includes('fuego') || tipos.includes('lucha'))
+      return 'bosqueMadera';
+    return 'bosqueTocon';
+  }
+  if (bioma==='selva'){
+    if (tipos.includes('volador') || tipos.includes('bicho') ||
+        tipos.includes('hada')) return 'selvaHojas';
+    if (tipos.includes('tierra') || tipos.includes('roca'))
+      return 'selvaTermitero';
+    if (tipos.includes('planta')) return 'selvaRaices';
+    return 'selvaTronco';
+  }
   if (tipos.includes('bicho')) return 'telarana';
   if (tipos.includes('volador')) return 'arbol';
   if (tipos.includes('tierra') || tipos.includes('roca')) return 'madriguera';
-  if (bioma==='nieve' || tipos.includes('hielo')) return 'iglu';
-  if (bioma==='selva') return 'cabana';
-  if (bioma==='desierto') return 'huesos';
+  if (tipos.includes('hielo')) return 'nieveIglu';
   if (bioma==='montana' || bioma==='volcan') return 'piedras';
-  if (bioma==='playa') return 'cabana';
   if (bioma==='sabana') return 'tipi';
   if (bioma==='manglar' || bioma==='bambu') return 'cabana';
-  if (bioma==='canon' || bioma==='isla_volcanica') return 'piedras';
-  if (bioma==='glaciar' || bioma==='tundra') return 'iglu';
+  if (bioma==='isla_volcanica') return 'piedras';
   if (bioma==='arrecife') return 'coral';
   return 'nido';
 }
@@ -2479,6 +2559,22 @@ const INTERIORES_CASA = {
   bosqueMadera:{pared:'#a97a4b',pared2:'#7a5636',suelo:'#b58a58',cama:'🍂 cama de hojas sobre madera',luz:'🔥 fogata chiquita',decor:'🪵'},
   bosqueTocon: {pared:'#8a6a42',pared2:'#654c2e',suelo:'#c9a86a',cama:'🍄 cama suave en el tocón',luz:'☀️ luz por el hueco del tocón',decor:'🍄'},
   bosqueNido:  {pared:'#9a7a4a',pared2:'#75592f',suelo:'#c8a86a',cama:'🪺 nido con plumas suaves',luz:'☀️ sol entre los helechos',decor:'🌿'},
+  selvaRaices: {pared:'#5d6e36',pared2:'#3e4c22',suelo:'#8a6a48',cama:'🍃 cama de hojas entre raíces',luz:'☀️ luz entre las raíces de la selva',decor:'🌱'},
+  selvaTronco: {pared:'#7a5a36',pared2:'#543e22',suelo:'#a97a4b',cama:'🍂 cama de hojas en el tronco',luz:'☀️ luz por el hueco del tronco',decor:'🌿'},
+  selvaHojas:  {pared:'#4e8f2f',pared2:'#35631f',suelo:'#7ab84a',cama:'🍃 cama de hojas grandes suaves',luz:'☀️ sol entre las hojas',decor:'🍃'},
+  selvaTermitero:{pared:'#a97a4b',pared2:'#7a5636',suelo:'#c9a86a',cama:'🟤 cama de tierra suave',luz:'☀️ luz por los hoyitos del termitero',decor:'🐜'},
+  playaRamas:  {pared:'#8a6a48',pared2:'#5d4630',suelo:'#eccf97',cama:'🌿 cama de algas suaves',luz:'☀️ sol entre las ramas',decor:'🐚'},
+  playaConchas:{pared:'#e8c8c0',pared2:'#c49a92',suelo:'#f4ddab',cama:'🐚 cama de arena con conchas',luz:'☀️ luz rosada de concha',decor:'🪸'},
+  playaCocos:  {pared:'#7a5a36',pared2:'#543e22',suelo:'#eccf97',cama:'🥥 cama de hojas de palma',luz:'☀️ sol entre las palmas',decor:'🌴'},
+  playaArena:  {pared:'#d9b878',pared2:'#b8945a',suelo:'#f4ddab',cama:'🏖️ cama de arena suavecita',luz:'☀️ luz por los hoyitos de arena',decor:'🐚'},
+  desiertoRamas: {pared:'#8a6a42',pared2:'#5d4630',suelo:'#e8c890',cama:'🌵 cama de arena bajo las ramas',luz:'☀️ sol entre ramas y cactus',decor:'🌵'},
+  desiertoRocas: {pared:'#c47a4a',pared2:'#96603a',suelo:'#eecf9a',cama:'🪨 cama de arena entre rocas',luz:'☀️ luz por las rendijas de roca',decor:'🪨'},
+  desiertoNido:  {pared:'#a8845c',pared2:'#7a5f3c',suelo:'#e8c890',cama:'🪺 nido seco suavecito',luz:'☀️ sol entre el nido seco',decor:'🌾'},
+  desiertoHuesos:{pared:'#e8e0cc',pared2:'#cbbfa2',suelo:'#eecf9a',cama:'🦴 cama de arena entre huesos',luz:'☀️ sol entre los huesos',decor:'🦴'},
+  nieveIglu:  {pared:'#cfeafb',pared2:'#a8d4f0',suelo:'#eaf7ff',cama:'🧊 cama de nieve suave',luz:'💙 luz azul del hielo raspado',decor:'❄️'},
+  nieveMuneco:{pared:'#e2f2fc',pared2:'#b8d8ee',suelo:'#f2faff',cama:'⛄ cama de nieve esponjosa',luz:'💙 luz suave entre la nieve',decor:'⛄'},
+  nieveHoyo:  {pared:'#bcd8ea',pared2:'#8fb4cc',suelo:'#e6f4ff',cama:'🕳️ cama de nieve en el hoyo',luz:'💙 luz por la boca del hoyo',decor:'❄️'},
+  nieveRamas: {pared:'#5d7a52',pared2:'#3e5638',suelo:'#eaf7ff',cama:'🌲 cama de nieve bajo el pino',luz:'💙 luz entre ramas nevadas',decor:'🌲'},
 };
 function interiorCasa(tipo){ return INTERIORES_CASA[tipo] || INTERIORES_CASA.nido; }
 // 🏠🏠🏠 3 tipos de casa (Pepeno): sencilla pequeña con interior
@@ -2512,7 +2608,10 @@ function costoEscalado(costo, f){
 function opcionesCasa(info, bioma, enAgua){
   const base = tipoRefugioPara(info, bioma, enAgua);
   const mediana = bioma==='pradera' ? 'ramas' : base;
-  const grande = (bioma==='pradera' || bioma==='bosque') ? base
+  const grande = (bioma==='pradera' || bioma==='bosque' ||
+      bioma==='selva' || bioma==='playa' || bioma==='desierto' ||
+      bioma==='canon' || bioma==='nieve' || bioma==='glaciar' ||
+      bioma==='tundra') ? base
     : (['coral','iglu','telarana'].includes(base) ? base : 'piedras');
   return [
     {tamano:1, tipo:base,    costo:costoRefugio(base,1)},
@@ -7838,7 +7937,9 @@ function entrarCasa(){
   jugador.nadando = r.tipo==='coral'; jugador.volando = false;
   jugador.alturaVuelo = 0; jugador.buceando = false;
   const it = interiorCasa(r.tipo);
-  narrar(tamanoCasa(r)>=2
+  narrar(tamanoCasa(r)>=3
+    ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un cuarto más grande con fogata 🔥 y 2 cuartos medianos, cada uno con 2 cuartitos (dormir 💤, comida 🍎, cofre 🧰 y tesoros ✨), unidos por pasillos. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, R o 🏠 para salir.`
+    : tamanoCasa(r)>=2
     ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un cuarto grande con fogata 🔥 y 2 cuartitos, el de dormir 💤 y el del cofre y la comida 🧰🍎, unidos por pasillos. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, R o 🏠 para salir.`
     : `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: ${it.cama}, rincón de comida, tu cofre y ${it.luz}. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/entrada, R o 🏠 para salir.`);
   guardarPartida('auto');
@@ -7863,11 +7964,25 @@ function moverEnCasa(dx, dy, dt){
   [jugador.casaIx, jugador.casaIy] = chocaParedCasa(
     casaXAntes, casaYAntes, jugador.casaIx, jugador.casaIy,
     jugador.refugio);
-  // Paredes según tamaño: la sencilla es chiquita, la grande amplia
-  const escCasa = CASAS_3_TIPOS[tamanoCasa(jugador.refugio)].esc;
-  const ex = jugador.casaIx/(168*escCasa), ey = (jugador.casaIy-6)/(104*escCasa);
-  const q = ex*ex + ey*ey;
-  if (q > 1){ jugador.casaIx /= Math.sqrt(q); jugador.casaIy = 6 + (jugador.casaIy-6)/Math.sqrt(q); }
+  // Paredes según tamaño: la sencilla es chiquita; con cuartos se
+  // camina por todo el piso (nivel 3 más ancho y largo)
+  const tamCasa = tamanoCasa(jugador.refugio);
+  if (tamCasa >= 2){
+    const limX = tamCasa >= 3 ? 166 : 144;
+    const limY0 = tamCasa >= 3 ? -86 : -76;
+    const limY1 = tamCasa >= 3 ? 104 : 92;
+    jugador.casaIx = Math.max(-limX, Math.min(limX, jugador.casaIx));
+    jugador.casaIy = Math.max(limY0, Math.min(limY1, jugador.casaIy));
+    const fondoLado = tamCasa >= 3 ? 64 : 24;
+    if (Math.abs(jugador.casaIx) > (tamCasa >= 3 ? 62 : 70) &&
+        jugador.casaIy > fondoLado)
+      jugador.casaIy = fondoLado;  // bajo los cuartos no hay piso
+  } else {
+    const escCasa = CASAS_3_TIPOS[tamCasa].esc;
+    const ex = jugador.casaIx/(168*escCasa), ey = (jugador.casaIy-6)/(104*escCasa);
+    const q = ex*ex + ey*ey;
+    if (q > 1){ jugador.casaIx /= Math.sqrt(q); jugador.casaIy = 6 + (jugador.casaIy-6)/Math.sqrt(q); }
+  }
   if (jugador.saltoT<=0 && jugador.anim!=='walk'){ jugador.anim='walk'; jugador.cuadro=0; jugador.tick=0; }
   acumuladoXP += dt;
   if (acumuladoXP>900){ acumuladoXP=0; ganarXP(2); }
@@ -7878,7 +7993,12 @@ function muebleCasaCerca(){
   const casa3 = CASAS_3_TIPOS[tamanoCasa(jugador.refugio)];
   const e3 = casa3.esc;
   const fC = factorCuartos(jugador.refugio);
-  const puntos = (tamanoCasa(jugador.refugio)>=2 ? [
+  const puntos = (tamanoCasa(jugador.refugio)>=3 ? [
+    {id:'cama', x:-119, y:-52, icono:'💤', texto:'Dormir en tu cama'},
+    {id:'cofre', x:119, y:-52, icono:'🧰', texto:'Abrir tu cofre'},
+    {id:'fogata', x:0, y:14, icono:'🔥', texto:'Calentarte junto a la fogata'},
+    {id:'entrada', x:0, y:100, icono:'🚪', texto:'Salir de casa'},
+  ] : tamanoCasa(jugador.refugio)>=2 ? [
     {id:'cama', x:-111*fC, y:-40*fC, icono:'💤', texto:'Dormir en tu cama'},
     {id:'cofre', x:111*fC, y:-40*fC, icono:'🧰', texto:'Abrir tu cofre'},
     {id:'fogata', x:0, y:2*fC, icono:'🔥', texto:'Calentarte junto a la fogata'},
@@ -7934,16 +8054,36 @@ function dibujarInteriorCasa(W,H,ahora){
   // bosque, raíces / madera / tocón / nido según tu casa
   const tipoBosqueInt = (typeof tipoBosqueCasa==='function')
     ? tipoBosqueCasa(r) : null;
-  const imgPisoCasa = tipoBosqueInt ? BOSQUE_INTERIORES_IMG
+  const tipoSelvaInt = (typeof tipoSelvaCasa==='function')
+    ? tipoSelvaCasa(r) : null;
+  const tipoPlayaInt = (typeof tipoPlayaCasa==='function')
+    ? tipoPlayaCasa(r) : null;
+  const tipoDesiertoInt = (typeof tipoDesiertoCasa==='function')
+    ? tipoDesiertoCasa(r) : null;
+  const tipoNieveInt = (typeof tipoNieveCasa==='function')
+    ? tipoNieveCasa(r) : null;
+  const imgPisoCasa = tipoNieveInt ? NIEVE_INTERIORES_IMG
+    : tipoDesiertoInt ? DESIERTO_INTERIORES_IMG
+    : tipoPlayaInt ? PLAYA_INTERIORES_IMG
+    : tipoSelvaInt ? SELVA_INTERIORES_IMG
+    : tipoBosqueInt ? BOSQUE_INTERIORES_IMG
     : INTERIORES_PEPENO_IMG;
-  const pisoCasa = tipoBosqueInt
+  const pisoCasa = tipoNieveInt
+    ? NIEVE_INTERIORES_POS[tipoNieveInt]
+    : tipoDesiertoInt
+    ? DESIERTO_INTERIORES_POS[tipoDesiertoInt]
+    : tipoPlayaInt
+    ? PLAYA_INTERIORES_POS[tipoPlayaInt]
+    : tipoSelvaInt
+    ? SELVA_INTERIORES_POS[tipoSelvaInt]
+    : tipoBosqueInt
     ? BOSQUE_INTERIORES_POS[tipoBosqueInt]
     : INTERIORES_PEPENO_POS[CASAS_3_TIPOS[tamanoCasa(r)].interior];
   if (pisoCasa && imgPisoCasa && imgPisoCasa.complete &&
       imgPisoCasa.naturalWidth){
     ctx.save(); ctx.beginPath(); ctx.ellipse(0,26,168,92,0,0,6.29); ctx.clip();
     const prevPiso = ctx.imageSmoothingEnabled;
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(imgPisoCasa, pisoCasa[0]*320, pisoCasa[1]*240,
                   320, 240, -168, -66, 336, 184);
     ctx.imageSmoothingEnabled = prevPiso;
@@ -7958,39 +8098,37 @@ function dibujarInteriorCasa(W,H,ahora){
   const conCuartos = tamanoCasa(r) >= 2;
   if (conCuartos){
     // Piso de cada cuarto con tu imagen + paredes con pasillos
-    for (const c of Object.values(CUARTOS_CASA)){
-      const pc = tipoBosqueInt ? BOSQUE_INTERIORES_POS[tipoBosqueInt]
+    for (const c of Object.values(cuartosCasa(r))){
+      const pc = tipoNieveInt ? NIEVE_INTERIORES_POS[tipoNieveInt]
+        : tipoDesiertoInt ? DESIERTO_INTERIORES_POS[tipoDesiertoInt]
+        : tipoPlayaInt ? PLAYA_INTERIORES_POS[tipoPlayaInt]
+        : tipoSelvaInt ? SELVA_INTERIORES_POS[tipoSelvaInt]
+        : tipoBosqueInt ? BOSQUE_INTERIORES_POS[tipoBosqueInt]
         : INTERIORES_PEPENO_POS[c.piso];
       if (pc && imgPisoCasa && imgPisoCasa.complete &&
           imgPisoCasa.naturalWidth){
         const prevP = ctx.imageSmoothingEnabled;
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(imgPisoCasa, pc[0]*320, pc[1]*240, 320, 240,
           c.x0*fC, c.y0*fC, (c.x1-c.x0)*fC, (c.y1-c.y0)*fC);
         ctx.imageSmoothingEnabled = prevP;
       }
     }
     ctx.strokeStyle = it.pared2; ctx.lineWidth = 9; ctx.lineCap='round';
-    for (const paredX of [-70*fC, 70*fC]){
-      ctx.beginPath(); ctx.moveTo(paredX, -84*fC);
-      ctx.lineTo(paredX, PASILLO_CASA.y0*fC); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(paredX, PASILLO_CASA.y1*fC);
-      ctx.lineTo(paredX, 98*fC); ctx.stroke();
-    }
-    for (const [hx0, hx1] of [[-152,-70],[70,152]]){
-      ctx.beginPath(); ctx.moveTo(hx0*fC, 24*fC);
-      ctx.lineTo(hx1*fC, 24*fC); ctx.stroke();
+    for (const [px1, py1, px2, py2] of paredesCasa(r)){
+      ctx.beginPath(); ctx.moveTo(px1, py1);
+      ctx.lineTo(px2, py2); ctx.stroke();
     }
     ctx.lineCap='butt';
     ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='rgba(255,255,255,.9)';
-    ctx.fillText('💤 dormir', -111*fC, -70*fC);
-    ctx.fillText('🧰 cofre y comida', 111*fC, -70*fC);
-    ctx.fillText('cuarto grande', 0, 62*fC);
+    for (const c of Object.values(cuartosCasa(r)))
+      ctx.fillText(c.etiqueta, (c.x0+c.x1)/2,
+                   c.nombre==='cuarto grande' ? 76 : c.y0+16);
   }
   // Luz natural por huecos entre ramas (o fogata chiquita)
   const pulso = 0.75 + Math.sin(ahora*0.004)*0.25;
-  const fogY = conCuartos ? 2*fC : -52;
+  const fogY = tamanoCasa(r)>=3 ? 14 : conCuartos ? 2*fC : -52;
   const g = ctx.createRadialGradient(0,fogY,4,0,fogY,120);
   g.addColorStop(0,`rgba(255,214,120,${0.5*pulso})`);
   g.addColorStop(1,'rgba(255,214,120,0)');
@@ -7998,23 +8136,26 @@ function dibujarInteriorCasa(W,H,ahora){
   ctx.font='30px sans-serif'; ctx.textAlign='center';
   ctx.fillText(r.tipo==='coral'?'🫧':r.tipo==='iglu'?'💙':'🔥', 0, fogY+8);
   // Cama de hojas, cofre y comida, cada uno en su cuarto
-  const camaX = conCuartos ? -111*fC : -104;
-  const camaY = conCuartos ? -32*fC : -30;
-  const cofreX = conCuartos ? 111*fC : 112;
-  const cofreY = conCuartos ? -32*fC : -34;
+  const esN3 = tamanoCasa(r) >= 3;
+  const camaX = esN3 ? -119 : conCuartos ? -111*fC : -104;
+  const camaY = esN3 ? -44 : conCuartos ? -32*fC : -30;
+  const cofreX = esN3 ? 119 : conCuartos ? 111*fC : 112;
+  const cofreY = esN3 ? -44 : conCuartos ? -32*fC : -34;
   ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath();
   ctx.ellipse(camaX,camaY+4,52,16,0,0,6.29); ctx.fill();
   ctx.font='42px sans-serif'; ctx.fillText('🍂', camaX, camaY);
   ctx.font='24px sans-serif'; ctx.fillText('💤', camaX, camaY-32);
   if (CASAS_3_TIPOS[tamanoCasa(r)].muebles.includes('cofre'))
     ctx.fillText('🧰', cofreX, cofreY);
-  ctx.fillText(it.decor, conCuartos ? 132*fC : 128,
-               conCuartos ? -2*fC : 34);
-  ctx.fillText('🍎', conCuartos ? 92*fC : 96, conCuartos ? -2*fC : 44);
+  ctx.fillText(it.decor, esN3 ? 140 : conCuartos ? 132*fC : 128,
+               esN3 ? 34 : conCuartos ? -2*fC : 34);
+  ctx.fillText('🍎', esN3 ? -119 : conCuartos ? 92*fC : 96,
+               esN3 ? 34 : conCuartos ? -2*fC : 44);
+  if (esN3) ctx.fillText('✨', 100, 34);
   ctx.fillStyle='rgba(20,12,6,.85)'; ctx.beginPath();
-  ctx.ellipse(0, conCuartos ? 96*fC : 104, 34, 20, 0, Math.PI, 0); ctx.fill();
+  ctx.ellipse(0, esN3 ? 108 : conCuartos ? 96*fC : 104, 34, 20, 0, Math.PI, 0); ctx.fill();
   ctx.font='bold 13px sans-serif'; ctx.fillStyle='#fff';
-  ctx.fillText('salida', 0, conCuartos ? 114*fC : 122);
+  ctx.fillText('salida', 0, esN3 ? 126 : conCuartos ? 114*fC : 122);
   // Tu Pokémon caminando dentro
   const arriba = dibujarEspecie(especieJugador, jugador.anim, jugador.dir,
     jugador.cuadro||0, jugador.casaIx, jugador.casaIy, false, 1, jugador.casaIy,
@@ -10377,7 +10518,7 @@ function crearPatronPasto(bId){
       px(x-10,y,20,4,'#1e8b3a'); px(x-7,y-3,14,3,'#2fae4e'); px(x,y-5,2,12,'#145c26'); }
     for (let i=0;i<6;i++) florPx(rnd()*128,rnd()*128,i%2?'#ff7eb6':'#ffb03a');
   } else if (bId==='playa'){ // ondas de arena, conchas y guijarros
-    for (let y=10;y<128;y+=18) for (let x=0;x<128;x+=32) ola(x+6,y,'#dec27e',.8);
+    for (let y=10;y<128;y+=18) for (let x=0;x<128;x+=32) ola(x+6,y,'#d9b878',.8);
     for (let i=0;i<10;i++){ const x=rnd()*128,y=rnd()*128;
       px(x-4,y,8,4,i%2?'#ffb8c9':'#ffffff'); px(x-1,y-2,3,2,'#e8a0b4'); }
     for (let i=0;i<18;i++) px(rnd()*128,rnd()*128,4,3,'#c9b48a',.8);
@@ -10988,7 +11129,7 @@ function dibujarPiedraPepeno(d, x, y, ancho){
 // 🏠 Refugios de pradera de Pepeno: tronco hueco, madriguera de
 // tierra, ramas entrelazadas, piedras apiladas y paja, recortados
 // limpio sin fondo gris ni piso. Fuera los viejos de pradera.
-const PRADERA_PEPENO_ATLAS = "data:image/webp;base64,UklGRrRPAABXRUJQVlA4WAoAAAAQAAAAfwIAnwAAQUxQSKwFAAABDzD/ERHCkrbtjS4nry5ddJHrYpYpNpAZJi2BLXgHpFFWkWd5AV4COYe/iGd4YJxa5Axq2nbL/nX0DiR9+kr2nIj+TwD+38UPVz+aJS8zFAuAs3AKLm9HpJlj5zbF+lFk2jkOugl2koazBPpJfjxNnIakec7BnKkq5iQ0/DQOgfasVG0TJS5nhcpOkumQ6c+519nNJBsKaU7ZWss8geRyxu4Qq3W3UxRuieR2UqlcWIYMdVwm6c4JrH1wQyQXjaY/4/CpQfoZDk5RTvBQ4zlUiiR55UjomTPYdxp8DjnW0niBlp1iG/gva7cOxLmcDLFBteWEIPCyH7D9gYHUWxvHSUS0gqRUelvL9PalFUyUmCx52Hm/bGfftWzv2FrRimyRsHs1oiDwjbD2gmulJUmWsnT2WDoPZVHAxrH1YievIkcB+1dZHnO9pEMVyorEVLs/bLUveTuJSjsVQmstZxXBVZTGwGiBxyrbcVklUPhQVES2UdJykHZfaVqJg1bh15KdGk8vgVz3z6mZ1uMCR0nUyNclk9xviXYcQZvCyy8llK/VmnhDkp+gPycEwRoFj2lskc3P0Cn5ThahHzRcapHuPa0wwBYofOt7BEWDpbdRyTSS5GXBdA6qCD9Do2MbWXIv2k48zepsY8iuk1WKgJ1jhAbAzm5y0aTOwdOMkpW9/KPh+a6YRtbJIsyQy4+/xD80dupEydrahxYZCunSWoXzllOuHfvMHf/LRlIK011J8o1VUToUDiXXYsNXnCbqPLy01iv9QzoA+wSulYZsg+1PJvIRbw1wKNgqKOQhU1H6x5OiQhnxGCIbQcFUSYGjrnHL+486t+R9A0StIvGNfWir8FmX/kz6aiu8NUDS4iz53r2/kGshM8n7BsgKdoiNTysllBvSRLYNUBQWnZ3DruXf8QvyAduPngdQcQWwT+BTFdztDf1B/rq6WycxAA6WEeYqkjesr9V/Tzg0FA1wkLzx1R9JXvwJQWZP+irrhyS/TKUFOB7KbhZg17BAuryb7SvJR1oWSBzc9DJf33lI8ncn5BF3gn/dncD97k7JKNAAGgYgL2xfSZepdnDYAkWn0HdIuqSFWTxwcAoPhLHlBLH7Ax32efKYAyLJPwpIJQfEsXWSCx0OhRVIY9skJE2YxJ3x94bvRQULZJWk1valeqgDoIz589oPVBwAquQp7H81Fh3O8pn/2DBmgUPDaHiNy+065gEEjUUpD9G9dGwBEDVWDapwHTN6RYXPpp2Kdh94NS9XheXZ9M7iHmrg2eM/Wi5/HPN49UzLAF253GhkO1MkeV/g04VjKwpfonRoOdGDy2UMB7kpBY01ktvvBPzEhUMeabpV5Di2IpOLzhLVyjMCkvfXQ7agVEHDqN1w0I9YsNpnIu9ktANoIY95nPBoZBdt2ElaIIxtav6OowMWR+sYW5TeQ89hyAwiSQPsY1bpuG7XMUgckEmPmUjyoczLViC1oBE07MHr0AYUGTI3rV0DeyH54AQAiFy1kMc2oPq9CBD5KnDRMUAcW1t/HMoDO43aMbYASOSvTuqq7GMGwHfIPwq+PvIu/3xBGQKAMbTE/6tSxwf6uXwVZe9+VMXOFkjTyyN+kr8+VYXOGshFbVNx1XEnYqqOjj3ItRdGjGjdGw8bKLJHFTrYya13jEDigVT9XuVO5AHS9fYBJ7JAqI5t6LKVVzdKY6t8DwNbo1wrADtJj74AaWvkhq0oKCKP5ocPkhsAZNKNPf62NS+N2AB2kqaHJHEt7HyaaxXJTVBa25dNthIPoMiAMgYmLgq5A9yhGaoVQKaHxi23XrkjOk5wNFwk19ZRLQASnSy3FghzdhpAIrlJUAFAVIL0PakVyFUUSC6RXDqpE0aA6p7oTWnrhEW0k4Sc3CrEbaSQHvK4tjwGyW0gcWmMZ4WlcbgxM3A4aFuMHraxryOFEAJWUDgg4kkAABDnAJ0BKoACoAA+KRKHQiGhCpUm7gwBQllbuFx4OIt58Uvnr+ds/4X+C/GX3aOSe4r37+E+3/3m9O/Y3l1dSean/o+r39O+wf+wPUJ84vmr+p3+pb9/vSOAZ/xf8Qf4B/Kfl736/ffxv/cv+5eyP4z83/fv7f+3n989q/++8C/Tn/Q9Gf5J94P2H94/d3/H/Mv+T/3P+O8T/zH9r/2f+I/wfuC/jX86/zX95/db/K/D09a5v/V/9z1BfYb6v/y/8J+9f+g9OL/b9B/1H/Lf9P3Af51/aP+p6ff8Lwb/v/+1/cL4BP55/iv/V/mvdS/vv/H/pf9x+23uY/R/9h/4v9d+T/2IfzX+7f9T/Mfk/4U/3J///usfuT//0E2I8uGgf/JXLhoH/yVy4aB/8lcuGgf/JXLhoH/yVy4aB/8lcuGgf/JXLhoH/yVy4aB/8kS3rWTdwDWbgztzmrELGJK5cNA/+SNuyrZAUALM9XytntXqg+a3JsBcf+Ttq4aB/8lcuGgf7DsIp+PAUmrkJrn+clf6EBl4eHLoXX4H/VSSEg0pYulm0lhYkHtrNhtjJrp4hy/exEKqtx5h1RdlXm66wDHkXxi0S6V5/0r+tw4anQwYbI3lfwOC5e536JNnCIoUGgVFH+o3l+z/i8iMujGrIz5v2v6/h+txNMyg7VvYZDQZg9I8pgXDWqTyGOKzo2XdOKINt+Ja31jptCJhBEG9msWQDzBOFKwfrl7Z/q8xbNc0kcsHvjcFdxVY3A/u1q6Gebjmdn3j7iboW1ZwHji2SGRVaHsM7x8KCznDK0SnIkr7ZO83xKzEtPl6mJyZVoEXQlcfa7/mDjW40n/v6JoBCCNlr+ev2Y4hSJ0qjikJVq7QbQbmxx4PZLIAqThWOAPCGFc2+qxbxyJAOfNs1HsSCrukk9xqoU67fkTN3uDtvoStnrhh3ytu/YGYCRn8G/HX15PDe+lyDLPEAlgRGmyPKz5CNM3Z50jum7TgFzqPgExThswAO0CnhEA+Q7e8NAl2ZGUd1incRunNu6FHXTtkQvaM3+BBj7roQUAh7yoR0hKV+Nm9aWP3dmNbGU2DyjsoM6MPjphlNUD/O/pBsT6+v+vVsJcLuDe9g0GY5q8//rkdk6rdvScaE/7pOVpc3kR0/LQoWRWASvQ6/aR/CSWRmRZo8n4As9Ax5HfZieugJsJtZs2XDVZ64yeuTYBPoEH1ElTk2QElCuxLgbKZtttVWX2Pd6hLODznNY/tvnUaR4mWikvURWXYrACgGMqeE0y+ESGk6JLl/F5xxW7KPTaKgjtMKkRCn5OKD1JOk6u4iY32VQ2ZTRQPAOSdkbrFsBYR5nV/YHoNzpzsw+aqWN/huNhA4+gQ/dQmyz3yZjwzRnTBlBlMM+uzBDW1PmUcMf5kScwnCSPwb1ggSTLVmjVgLYugPALz3cWkdSwdfcNmx4ilK6BwGQ7dFmM0y3idAjUAjuOIp0OkbKOscgU1493MAc017M674n2c44MyIQw3gCAkp7S3VUilMLHz65eof8brGHgHn6f4LuSaXODSs7cg033aJzUByQ6CvJnkBcd3XVN8qhvczwKQkMz24tzlJoboEUojc2ZHaYdW8m3z1cSKI63/X9q5yNRrcR67Bulp5FhBd9BR3jqOcJt6LyoSmR6uNJ51Ts1OJOcPf6+7fwMxoTC7HWWszre+cM246w0oAYCLS5jkHxo1LG78dhxjCEETTqePhBIvQUwn8dbg+WBEMActWSTfmuxcm6ORgvTEDeRWbC8JN6rqlRKU3OGtt03hiHNaOqRi8D6ud1blgFpCKfCdKcShGC9eA6ijH+CdR1PfLulcJMDJ1B3y/n/l3n79JiS6A7LEaq6aEHj9uZHvrZZyOX8YaGqbgSJOaajSUoijEyWrfgjazywrsSR/YsHtgjBii9+HnBEoRm1tOsvoz0aZgQs5jUhwMt4159u69II8jE+8KMULsXj1B+b46MiW+Vu8ghU3+qE3o8WYCiZxd2kagtXicj3ZLuce4hTxErikGMvCdy0ZCf4Nu1egoAzGIgl0EeuDmdQChr/2V0k+Impck9LaL0asDuWyHl8Jw04TvUBrmE9Gd5APEDrSP97HTHt+uN7lMGhnKwZ4zr9vcJeP6/GDuC8tPqqqMcxPtlHcenkdy3S5blxqsvkO8IFQUm+XkngpTW6wOdwV+lE7+ulhaDKaKO7/sXOr/KsuGn7elHgsc0PE8Q6W3KT8cqvSUlhrNJgSXeMNZLE3JrKPZ9QKGfYwsUOQP41MR8NaQUH3xqQ+47irFo91CeKuARANI9bTilXu5Ifk9Izyub9LT4qD0aCed3m3v6ZOqlwaPU6uJVsRS8zmtyOoSSMcTpmlIOG7aljf9MP5+frs7FA2ttTkfsl1IA2MLv0hAub/PvzagpRy97OtBot1fhG3pKGfEEBmaeqPW+ug/8b18lTwRM52Ijp9LC/LzGZY7PLOVmm0AAD+/+AngAAAAAAAAAAAKDFoODetAUV7C6vrcrurEQQRI504yWWr+nDeOqQ+EyV7bChnDeYfxdLJ+OuKDFoc2clRMmmTY34Ovy03l4W6PUA2u/0fPllXAD6MgWhjcorbQlOG3yE0qr3aqypnpDU7qjPiaAZolj6y3FgaSzwYEuERl7GADOYkn6HHiwPe/z1vfoHlbd3oWnMxcczIVTKY3woN2pFxhGf8e99h9kZbkdPrXmZwqD9HDiJs2k8wSzV8Y28ojzBcIzL7/oXhA9NnzkNh5r9P0nVLGS+Jfan4+95nkqn8dh9RLWuiejMM/SLmy8jSgdMaKuDCcquVuS9DahARzplew85eOBYk1pCzOinfs7zqQjOcCaIUrfV4p9cgwlIfjihxvyiEqrGYvorl4J7cfg+e/84PyI6XeXnrVP/oAZ5h57OTeG9Kw+QWvNIlFrwFU4/+hmgkisyq9vTo3F6HmAH65jcbGCTZF5UAWs9xOIQ+2Eyld94gY9lCyiEYQQPEso4BFRNarCxWqwgND+E5KH/KfQAAAlam65wk7FQqJkAzSnyBbjMoy4jNypm89ach2x+TZGJSXyNCvFV2XkNXCGV1E7DceNr234o2thkRKy0nfUBlv2L7CSd5fXXUQchlGMTmlseZ+yQP8I3YsoPYKmRqqn3ZtJvByUy8W1SNbM8SPooozUbnp5umr4ZfkNoBCu0OwCJ++Lo/2Eui9sm1L7LETjT1GvQY4ohaFNZdwn6JrxrXxAdWE31/UTT392skb4m3+jG+V4LUJ2mDq8uCxcW3lAdgRm1qeDNWuVwrPj+WRoef6ftt4YD3wQp/kNBgqmYB/zeLbKGRCgNgbXQAN3PuqpyMJPW7e9kxf0TxUCAGmCSHrADvMVNRhyTi3/QNsDDfo/CjgmDhaS5JxHiIGt5tIAnFOVKjpDP7pmJeSKy2KkHqDke4P3vAOchr1hVZIaKpvyoguFDh0Z7/g8KNDKgk1LRxuM9hc6259K/IsLvLP1jrYKXOYKIEhT3h3N3ED2uiKOod9LN31n1hD26KMRL7ilbBC/WKsZFMAGTKkiitHMdz9xALzhP2bqu1SkToeR8TmA2frHtCL3DLJACT28Zq2NUt9ZBUSXx/UdTwrD6cLM6LBpUdDTGi5nChYGMAHFdOkbfA6z1ZhSBzDCEuzc+zI+aYnYpSiTHdhM0TyJB7vmUZ/iIGmM86QYFqxaTT4Bux6urMWSqlOeeCCqQN/Zn+sQSnWAkvHwsLCNsV0anquyMfZhiwdWYKRQTBHFwwCsDwJ2wf3Oq+eJoYsOd7kzeAQV/1/b/HNtmeO1Fir23r0Km4NRFsnpbSfmlRz6Hvo5BLE3I8079pPxZbeSzf5Wt7xB4orU/fjpTJ1CsY0fw3XzEIV/havnevkFYPIWQwCwUSRYn5gvzOV2NnumR+0mxX7G5oYlB25QbCmG8FcvrNaA/e39a2X6dxxl3Ba6qDx1cCg4N+Lr8jjjwx2/uJ+1nYNGnB+mScp3NUBeCKhKnG8lGWYRSvwO/vaf7qleS8EQzIYyGg5NUfeURQmDWBKaQqUYb5V0PBsZcg8Nxq2/jHlPROxUK190yRcNat7R6YIH75P+yCDCrxZf1Tg/47V05jhAeRYqKfbCh7BvTnaa4EAmurU+a2VDFkTM1E+huyTggN/lAVNM9SwHiK8fX/PvXrsXcTPfLBIsqvAJZ2ERhxS21FN7RxdmFQE08MmJkKyqjiqYxam4fhmiUK0OECnxLmKlwcI4X6YmVYp2E/WbBvTJ7xkp3UL0uhpiso07vEfcCWl+ffTgcnkvx8TZjY17w5v517iUFZeTpDZPZWHh34Ytx+MIfWIDBuwlhg2sCwwbVrxyUaRKzlgREPyd08U3FxRHVBWCfhhC5nmJHU3uT5GcP3MzW5K2aLEYhm6sD969BqddDJpg8lvNv+D901ujeM44v6PSdyKwiUo4NBfB67wITxCkkQ6Dj4AUKcC+k0TqGOmy/p/3k16Td0xx8UwFgyw3DAq7SZzyzVVfP9vUBnm8erCawDXPrMDNIf6JGt+R6c2HTdCwCiSrqayseAYfISoIveGdpVW3KaoFv0Nhtjws8Tbt25HZAt8WOcK/VhNdSnctTP2KpLGX6DRo3GwaQ/kjdAb2M+T+mYkbUOg+mFvmrlbKEQAwAlblA5Qipri+bWMd5+FuTbInqHiRQcCMjATkIyuWgzyD+YnVh41+c5T9qohlCCvWCvhwV4sa0UmIaHOnp5Uwy1ffW403bn2EtsOEEjqpvLtx0DNUo+G4KB9o6/3a1jLP3yagT/nfg1U7BDbLudRNiNq7/uLinULGmu9EYVIdG+WCekzD1n2y1EcFcDV88cv59cvWuY8+RSWKqGluNmQ+u3As3wqYTQezRZQQLY+1I1mc+AU/flcZ9R8/qgOw+on0FfcnRdcBy724dOOZZZouJ5mydXtcR6gegEFc27ee1jx0qosPmHYwi9s/AOIvJRWC9D4rWRuiut596IzKTXlHC9dUNbr3L5h7Lpj1ZTmMnwDko99Uwi3Fkekqb54Tq9EPEDO7ehY0U4R4Dzk7cz+kl0BJeAoYA1gr7dT/hTFvFdwbPDJhjJS+e7Mt1bdUZIlbNMJEJD6WYVdIzPlKLrBzHZwQaAiKXSBCSiJkp6Z7zCeZwhkgNgUilK4jr9Mtlz1ooDyLJM96pYgB8Y2UN5h6FDDfIC3C3o9Q35kQnitrT59PMM+CSDPFryocqzRbpHa29mOe8B2vtuXpy+VghESkudanGgZOKoy9iUVmBAd39wt6l7/+nqUiNw9TgC2yCGQju/o4Gzw745DYsXW+tvE4tuel9K7oXzVl+3x7LyXSxNpu4MVIPRkBW/qfQtAtQNeppzz3HU0Xjkr2w8YQ+USxpXZqxL1pC+so2HU9uCpTjf9g5CzwguIYzYAIeHWwPzvO71tyK25hXJSCbjYYNvKyCA77mLubucV9UHS8ym7wWVl43+70+OywGpYbkUbu8tsToX4wPVX5eOX7v1zPsVtOvkJHFwsvrhL2JWJ5lxNGUPngKWpe/yOtXcJvMujilp8IIzl7joRRLZ6FtaEVK/SwcOsg7GI4Amgvooif8JkAnc0PorN26FybzaVQpNh/1JJPV8zeo+OtC/wDJbnKUM3LAWV1O+sFaJ2oVDi9li26DI0FrX9FJx+pvIiZwkR/cZG/18i0SOFRldXs14rTSWqNxZ+0nldrvjvieSW5Zu4noPsWv/4gwaSLMSkXmaT6MjfdG334kwitnuhg/KyfP6AM+CGm/GAsLGdzI49M7eWsVy46IVZE6XzfRIg49t0j8bW0DkY3xA8f3D34DBbp4RauKKcARjSui5fE/OPwz77XcHt12/679WYey32bOu2gRWNARzWEPPu5lcZWYkMfKupYtmnbKWOxktqQiF/16hqODFLpo8OzPx+81KtmoXTnDJj6u72r0xBnqI1QZgonYfxj96hCkPmwRffeuJc7qf+lNwbWTI9TxNDEiLvnNzPkgurbs/MDMGF37PkmRXqLIwEBg0AsLnIiOS+8JIDnhMEQumq7ZsRA5LxonI4MomObNw8GTISYxnGfm19fbvcavbBCe988lPMR4lrMwuSjGY++g463ouaDi2CbyocEfiW1hCRDM3Hp/O+woOwi+4I/W5zROYN1mFIUUAIFMvQTxEtka66rH9gZEYRHOfIS6vYQNPfgJtllCgU2czr+mrYMBfx8/Ky4U2nnYh1NiFfB3eoDuJL1JyLIlUrdOmGMhXfu5iz6rlbaJONS21+5XF2XSdUjOOxXO/XlO1Z/LVOWxYlMNXfzvg/YBUxKlxljXhS3nr+B+tgip3MHNRQNQahhEbEsk8vTQ5xCRoKCz8EOiTj3f7036d90fta3vPOEO9Q+3zmBkYFNbfDPKc99+oD1OYTDW1HAgVyNm9C/vHq0ikJ847S99RIxHPS+Z4+lR47+cEW2ZYYM0Srkmvi+UYn8aa9ioqwBfCeo1ZE/3lEUwxbVznNNV0KoWAFUaTUjT0PtxaBZc8SNo25co2eNfNkdn50DOHkw6uCZpzoB8pRnJV6ag03G6yw+ZpruhCsS6c9lDEFSvXr18H7CsbDBo8Pogo5TYafWz9dIbileCUmuIOvmrbl/ZeBtVai+iP6XmisvDTV3vav25nld5dXiSF4qk/wNDOd2HAGOTJqMxDFbRjrlfTuzlWCAvmwxK+uev6X4z8TIJPZprFzqnZkaYIAluduStgifhpFLaoBACzhWxJrYBQ/jRODwJxdaQaBkoyra/wyj5crn8gls4HQQaU8Wr3mJof4xljkaLroQK0QUvvU6RCVYerWVDpkZq7wehPp5viyi513jbuxGIVJR3dWsKaD+cSTH5shPwrbXtco2KfLzdRhOwruY2Wk5EDCpGW0nLhLUc64knDEdEtx52FxkSAt3laMr9Kw+rgTKiKEXM5H+GWcE4qg/0acXHWQGhcqKI4ACto/u6A6yWKidQwFQtUDbyD8RGUbF9Ujs0ZNRuXt2iVppONErqYNJfZIOu+jBIDgdjd+4A3U8vwWYguxjClmFV2o52zHR2fXIfIagRclhZoeeqa00Klgaq91zznskLzq9+E+LUvohTNjJURaUWegufYM9hSbkgFetvrnxZd1yMDohhdMJS6SDuUbww35U6X74kJfcECZyBL6OQ+zJlJgQpctGjsmrRCNRmmGxOPu/He+Ap2n0hu87HLP3Xp5CcpO5qAgR3+rG4xyYLOcYmQI4XguRvptIxsfupsKO+SN9RIBw8xJ7m2g+jagC6njfpTLGh9sn5zF8zNWJ2yNXUzlnQ3cF71TJ3VwY7foiCfSmyb690LprAh4qbr3/4HfcheEY73KCvXQ4UKYSnofmLKVwCYMRslteFnR9G8hQ2ePlQyVhmxBsgH3lxBR9BB9ruj8sIZKo/FLzey7oAALWHSqQVR4DNk2wlGxONmlIKOn5f3Du++/hHvY7x+NiX8xTFm7tzqZ/4qbMWcOZlyDMMNtmZApoWAP44Ztj+/IrAzXjeAn7e71edqIkM1FVokqzLAZIPQq5hN3/FldNqjQ7wt4QXtrJymaVdRfm8qC8wLF2s4FBPzZvogFYBvNECgD6TfsB14ePpWn27/TyALwtCV/oaKJeW6yXdOLj3DGpkz9koT/Jw5fmXFMdNOGzxFv3S1EM87Qu7/LADnSE6aXpS5ZWGyEnuAGjrZFrg1HDJIwEQlgpDLA82XBZaG5WtDVnxANE6rW57EFQk971EBY9yMOREQMESCarQMUIFVWzf///kYUtVBmXH48IbXbBmL8j+qvF+4Sdzstl6avtVYXDElmhtlVM0dBFwJBITxnCvRh8P1sRhv8J5tDvaynktn3HE9Kf3NjJelK7WuDmtOySVXWQXZDncXs5ETujbxMQSM2N37z7nO0JLeOEW5jURMMQKv6+7fNMIriHz0PhKT5ht2d3+3d1vVlWFalUMMslp2hsAGWybhV82tT0bLXWZAsE5gPTPrQ27/BzIwHM/ed3MZM5C8gzrqutCSlW7jkoOmmcRxkRv1aZPWV+wx7taIE9Rl1hMN71fk06GVAHsnumkkq6WzXDsM5qXSd6qkpzAcH5bmhXrH6nJhEPEEH4NJfNHKJD3lmKjcFsH3RWDyNiasiPkby9QRiPencRmFsqBBBMF4FrIe4wTO79Cr8vjk09pMd0Ey6K/olFnjhHhKqhjY/+BWT2GEEkv6cI2x0OdHNSVt2jgh9C1k6F0LHsKkj/kLyuXp4ECRBx1Ld1ce9HSGXUQnApgUsrNsk9yrKzszfH3Sjtrk+l5FcDlwo2O4TpJA0cs2LFKBzlucRNWuDHqlgQgliTkklH3x6g0mpu8pdMICkWNr+w8oySW1xQK+ntGewBNqYS9n21gVc8ajBg7EVXuL5pJoHVeu+ZNumt9b5MeoQN4FAAWriI9BrBOdCsokwNAEnlDddH6DMqVrWMxbZFDNEYoGAQH9KGgq4eaM4rybtdnWMGx5GVPesi2RcKPlE0CBoDx8Ybiha4v5jPzqq+R5pM16CW6q947+RoVi+3CGIwm06lBq1tzdXaHon2ILqGjNKpwxQinkPH4xaxLXsF/tCDAz91ptQ2K3hxqUVe2B+6gn9IqcM3iiBEQY/9zJFUZPJNDh9ug5OeYizE7GfW946qz8P/G6+2vQ/Gs6ckKx2KaGUBQ36PSkN04WPe/cDMlTVUEiv0y3mDMkG+6Hv1UzM3an6XectLR4VTD2BTSho+NX+4C3VsH/bJlNSN4clMOYp5HwRFmjTM8ePPKBde2Xwe8ReBeSTZoB93YdWspPT8iKxTzI4fLAAdaWzDAoiRIjJAdbA22MhRzpR/ZKMRSk8fAf2n0EMdJyBLO4V94tYvJ95MmKyYRXWtxaDfGsOqyTbP9Z4340wYF5MdcVff9Teq39fFNjeQKmNCVDm0BcEDMGY7GVqDnWqZFfMtvqgHG+Ym6RqTR0u1zXDi5+Eh8vsJ3U3zwKPnpM8EIup6Vn4fBQ6Wnwj9Bww81ljIA0rPxGfGnadngymnFN478BohJdGmcDrXobrcHI6Gzk46dhw9DJXZnMCJWlXfnI+PF47KFccQVmXsw9bKwO5LxTpCq+pyAH5tmyYQ+iofrZIuT8rVPl3YHyKKLuaThuKlJ1Q0rYSMiuxUHoU8z03LD+HBVHbVnuCh3SjSdipoQq1WLRNiI/IjgPbD1gWfShPHFY+KaRDa+EEwI9MqomI/qJAH1+60bP3A6d2PHVP/0d2D6F7YH6jxFwSX85bEnlmHDErdqP4QZSZWbZNZ/k5ndPu0bFSNlkF9/+HwvEf4fmGCAn9jP0ABDBmmeWmhg6J2BfZ2+A27WuSYT39mHMAo08qPbMTL6+rK6qjlY+zFVfYR9VXtHaKFax6RBOBm3AIX4gmtkziu6bPKbpmcWk0LlYqcT/hJqsc9ZHz4TjYaRyUsx/wd3pYpH+TWpibrdRbPYY/a+9p2k7BSls/k60gvUbVmNK0Onk7XeG8kPnjOVmFWwlzHTJVc68OoEXmomNscDbEaehJa/1rlHYECJVmcYB14/MvAKz3/W2R1IAofNOjNKYyLE5Pqf58UJ585Zyk4Lwv7HmYpn6G0uSX20JzXXH8v3zghujlyxH8kyrk6jtd3CPoCPqqeKRnp1sbCBuRyobjya82IAtlZeT/N4RMvslexWRclCTmF9PH57c+hog/8ei5P5j2ioCbKkbxDPjPlebD0HM3v6BV0/LHg+cic79eQl2umVrbqtitUJcA+NOO+LiX2enpjP+/tM9s/hi12wuiLRy6OHQ6Y1Tj/Sq6j7h1cT8N80B6CwXMwLs8adQUvdxt9pGw3K5iOhcu/XPDTV9HTEaDcZNuqLJXyUk1rBiA+CLhf3JxRUvJYb5f312eOClPa7jZcvmy8l5D0nMowtpgc/SC17gGgk6+F5clkzeAPnm2NRdxHojt3PVu4/NctPDZzdlwUBk037Ik+rUhbzfTj6jdqH6O0NizII1YcRGh/wI+CtGr1lga3E4Ac93bJyh4V36vT5xNtMSJ49pKNiKm4YjR1c9Z0vOltIH/1YGhEApxssxmLDLoofxEMslGwB4i9JXlTNVUyAPQU2/PbWNLnG985VcX5IGL1AuHda0tj369rJBOgzU8TAIXWLE5QId3hhTOvfpP2XEDWz2Q/fe0X1GbLti9Lfk8qhZcJ+LNsPKDJbvWgCX1QVecpL2KIFq/Hk45ESEB1AEXe7dS+sSC7wZdNOzBijaOhuOUO41LFgoOk7T32+iOnFWwtSgC+sGY224519dD5hpayNC9wHWl1acdcPbjHwwJnzJGf3blxe07iCnWV7t7Yuwkf3m+OHIl223JXgblEqKtMnbRLqe0IgRgxOJXqc4UkIMblCZdpB5Zx81Y70CEL7/83/YEhbcQPK2sZlZiMsUmOyTe+tSuwx7nduJarLwQXUEaDHDbLbb9PaiQG+2KPbaPk6aUODhOzF0Ff8bgrxl7d7plQPRaJJ4f1EqCo1t9fStfnLCtElg+ZhZPd0eKAQORvWt9yRlRvaFWx4I5gB1w3+/6yZbqSdr2xsCLad9cwydQjJ0lTVQli6wvVQNVW1X7awqX84j1fEPsJ/GP5meMXwpAO0OLmkoJNf+y5AYplWTeVOICR0TnhM6F0jC7wXdfj0rXEkyW373FJaZhbPnYSvJ/UIZnohyJWpt8pUC8jiB/bLQsxQIJQ5lH39YluoJ+MVEtOcXh8AqDxUtrQEmtU2MVEKFlZQ74KQc64zu5qWfQiJjzM9yfI7A886WmoVDiLdAmpD/uK4j6f+iRuPUKmTZPViVaL/XbriPnM/yoku1DIGm+A3bN6rfSwF0xxvRRk74d06LMCk/voEr7xJ+fhgvlyDS+QfAloQOGwCzUglOO0btts/rbQCsS/4YY3ilERzITPWuSmr4UkQkBP7R9qkm7GxrKLA72GNVTnSIJwdyOq8xlG5g5Jx6C0Xbm8cSjax3BZ70XcDagU2WBKwVsROG2GVSpE6vttuunjYmTrEHLmDMYnOq8JvNMnvtubuZVNkmiM4PvbvliP9uhKiB0ZZE+DUTCLU1SG/7UVitZ2Ot3Qi0xauZeWC4M/5o5AFP5UDzbQjEYpXJp35EoX8CX+nrkOZhB0ycP0dR+XVcng+qnfYw7DdcEcLEn3E1mzW9eD+t+ctToPkcV4Rm2l82HJUvsfgsZ/jbNc4yZJSFA0g4oqoUDYL3MDNBoSyD8w8ynXPDO+ICEmaoM9qy9ts/aGoMU0ZfGNtjeiPS9v2pi/8Q0nDTmnt4UADrQJNPEzZMkUrXPtRheGp5f9cP2SeZ6tnIsR9h9E7XWn/RboYFWOMqfty1tJ2i4NYtjZM0pjz0NWHdsJrhEREz4KknfIUie6yf262P13XN1xpSG4zc9KR9Oojl65Gq/Jp5chJ9PPVioiWtCdGBe2E8exyaCUGyphLHDsRJ2eYelLAP14/aDdAQDhUfCKpQ3fUxAfOenBjixaOfPkSrHxjT7NZz3l5QQfErpYqArPZVGV/iFGI2l9q/E/gc3Lzh43phejE8Q1a9L8aITgp14nvNXjr5LnZYv+99cjWZYjTgw1WLp5bMx7lRRopRPfXNJeIJdbvPyMxbauJOYOZI2ADaut1//hfdGMkPc2pusRFALJakgHHMlFby7cPj5sNxVZvFwdpzNDI5JtzwytMUGhIjesmO9MbqbwzNC2ofUnj4LfNwx/iinlLlI8Mx3zx47d7zG+V8kPRE9yW42Rt1Stzjy6MZ1C3dntE5WWuoelQc8TCUnU6k/Yx6k4YM9RESSk9qsWah1SEIc6CJl7ee79RIQAT76jj2YLActsaBPQs5DOTAzwFPEnSKcYA+RMmV0+TO4rwAHdqHX3FdefxpOu2fWIXkUPJJTM9ioHEo/shVCqYXu7qoKsWnFLDFvLrOFwDy9vFOEuRaSsBwYJI7oCYt/soAUBR3K2Bb0LE/SFVtzbzDnH4b8hsLBzKRq9DmN9HBUzebjlcwNHU/a/x2CDUl/DHqSEDN8zZDG9M0X1Q1lBiVkzBV0Ff/0J9yT3H3VE9oHmYsUo/5VM/jYB8t/DeWKUEpaH9D767OT0k8xX63ZUjIzxouqcVOW0+qY/65lHK8ZsJXVUJdKL+ajhtpz+ccPFekxalMvldO0oUuR1a2ygR4g8F/6MIJWpZOw5GjoGrzK8+vAqDveoXxq0vitUsiYm771ignDA3uDvfQ0PAYENFdLuYnETETPuoqyj1kOFvj4Q3GkT+X5dmiYJvghmhbgjSHUIYhkuQD8AYNyjVXdpT3lH/fSPY1Yjex/BWCDMuJqVfZghAMgezuIIz3mURRYwSoDaO5f9C4ahtDlczAT418BLGIm68RbpDGWb9bWhpS9OxVQKi6pBt/Pafx2TCzUzUpSMWJw0Oc0FCqRIT1OtnppRyy262ASKr16+ePH0Yw5UNIbqrMOflptmeGtArRSowsX7/et6NNRW+vC8Z3wa4JYkXS01nmofHe4/PL6PJThxtlTFBOyI725GeOWY2GZeJqTjN2Ir+uc44DgWFzPasO4JihnVY5Q0zeFyiz5unBD+VIePWCRhn60SfBQMW6E2/1gDWDkipl/L6moSMRd5Tj3yt9xrQVkp3C8K68zV/eFA1HQUd8G18gBpy+CN3E9l5dAlo1KdgwinD2lHQfAqadjkzV200vkdmUsV/0pKZRHk8TBJ8uXf9F32CagpuAVwurYSnLsieUm5LNS8nYRBLaAK+YYjhtCRM7LsZK3edK5jaU1Cb2Xql+nFZCLC+BvkbprSeJCD0+vbnurGP3P/mz95IVFIX4c9WzHGiimvBeV9hpPN3e+OTqeAldY7M3qPu1UwbK0pzA6Akqkw2mOmaNtHY+bfeLYiwyslaS02QaoUs3yq53x5CXH25f/vfyLx5xkjVREwUnSscZkSOrzJC38AFRIvFY6/NhK2fGYu/xLb7mAPSilnAtmVYpga8FM0q25hEL1inP2NGdPz1oyTCBJr1b3DhZB9y+HkQtA00ZLyd+YtjSKrnAoSTVijFZCh0vfEPVWyFK3Xp4ud4ZTSLoapgZA6Y2+PdGQpehKGNjJTtpj7AgZYT7YCyf2+W5lIBxfwes0gtMqEyTMxfEKZu4btGXOzPjaQayzmO/veICqG+e4R8d7anGrD1XxWg/IvOjQ/pqCXyfCA8gRnPGJcqUr+YPXvEaUn3zTFQjrgPL1nfHa63FHF6rhB7U6X/mUsRAJRzCue9RXMCxPeEa8PH7fOZX+XGiKVb2XlsfwhBk4pf5aapVi5K+nI+RdFQAl2BX8FutrFIZGE0mvtlmnEkRGZpdgz0QcH1u5RCzwYfkwYOlMv/T6Nw9CDxQCA1ZbrdhghEkOL7f2/+DNNQ0JqyPllo6AjivZ9cqfkZs9bc9B82nOvC7tAaRqruOUj/aKv4dy8t3FVFJ4/rIRmYiQSHS2v6OoEAVwSyQnviRRvjqyBL+e93Ya69JJ+tzsRwEs0hK4Nx0vM8YFlUywAjw70/drN6/h8oGeCY2DDBDDMOxHW4q0E57MW6rKao39//zWQIOtgj+za8Lr1gwxwMdUv+jjQul+EnTMudOzY28T1TDELWelHzfQs1OS3YbvBpCiOnIhjSUXzR+lj2zEmvrSWkKfGIzJ0QP9vZ6W8bjAQ1erOxkM/eGG+u/umhxeeAs/e3id9LYvGP+mIgCtXWCoU6uxvJF5bq9JfG0tIdrgyKRfAAtrrVchYhEyiHNGeC4ZjLur2XOJ/P7PaLtSLgbR4p57mzhks1OyawhdTvietctHxYjkgrrNU0JhY8Lr1qcpbjq+6XohHuomPNJqWXlIKsC1UwuGDxOvURE0tS7CVzI3o/hHjgreT0dU3evigQo2rr4qOmbqUCRulohGvZmAkw7yaQnf9WA6HS/ucBfs7AiGKb4GfCSYLB0nvzMAPfBbts3jKayromCBc5K1SNCizqR2o6P4Nq/QXX0uuKfTGoAzzLhuFRiGhxuHRzJ4SkmMpEB98lhQd6bIPyr2NuKQ3XgVfylKmtGLgRlgv40ZpKQR3A9a4sTsPwwHY05uNwZJFuU21AxkcUXboFN8uIZcDjPTvZ9Eazqw6b42XfPpgad7tmL/AQqlRcsq7ElrrQDtt5jCDC/Q9cMkq0qQ3ZThzVMo0D6OrZm7NpNfn77TD6eJI933VOwA1IJw6P/4kWJGFEhr+ADV8M2j2zN/YQ6hvKWRGKHwzZZ/zRA0ve11DMxaa8kwTzVHoVwKhpngeZOyD2IUFmT0BHGQdA43LPJuN7rCCxi0oms+GwEJFpliMdBelhqP/RfqEmq9SWttuwN67o2vMDA0na8znThoR/MdIlHVaSjVxj7dRFt8qvCvJ27qlhjiEDEbODhgB7hHHo8wEw6qmfsAZTXYihYJB2REJFhnw7mQ+CDpDm5dO7HKd1BaFfp0GVNfhx4n9L6FIar9gE2MjklVJJPe9nYxruPBuBKrBb76Qd8z9rjYf1kQ0SHiZLPIe3q0qVTq+VrCMioq3KLab/4aINzm645acDP42qi7ajgG11tDBCmOfb9CcXVZFJEtyoyWAdryrDog93u6udCoD2T7vdZi68+UzUCuXKPy3c8wwuifalOmcaayMkTGEDc7mrUBkdqnqY+TM36RV9O1AWIIECjRtTmWFtmU5P7lf9CiTAz3N9Ixk9RFy72/GP7v6nFBCTe48E0H2B6gPiFRMv816Jfq4DZMbV4gq4ma3PzGQxIqkj0+MhurKEoavBBawqhyTOFtiTIjPmOW38Qm8z7AJUNj2ZxO4UqnggGOx5jczuAyKgO9iykzZKxUX5kkase41tFA0ilOVbAgRTln+HBS6rq/u7Ejz9R/wo19saiFa26ha4xsTVHRO7HHx9hG2tyP/r2uRl1tcm2e+TFty+uxhBnvBCyy1bVY+Qa6gXOjKorBG+0/BZd/GRRDVyHwZ9PwnMDA19uQSXfJckxyKTGqVdLVF1rOdFFco/CeMUSY8uL7pbM9DAXbGMfrf1psAyADhB8oxhT6DmGOwXEmtkCt7PdhjY3muG+SKM+oDzYvZiXhXgou3D6/+PS2bH5ApaHqRQso78p7kYiK8TxcQT3jHqaicSM7CiRZMcc4iOAQJ6YNufF4beQVT9pCc5aTIdtUJTP1t2s/50NhfWB4aiJG1qChPQOKqJHliduvaipFCLDEsod9257PV9t25cTlg3n627ed+FXNkjMzWqY8aPW/PPPpylzORqVWOmVtF6EEm5W1xCQCIOLrQXmnag+ht/fivnxYHS9fpRE2ifTToLDdM9T4OZmXhhMGa6+1kx3taZmzvX8dTuLH9a6fnhw9opGnKl/FuuQR611atW0f6fWr6e7qj4AvUoPgZVqYmPgXY5XjEw1WhLHkndolelAiTr8JyWG7jPQS45TPjkFPlBZ1rb2rwsWuS2wK5KgqtTD6twktSJNzjYvAt2lgtjsfhl/NW1YMpJ0OT/CuBv5wKMr19YKlcrfoXeWigUEhyvrpdPGUAZc1wTg0D2t1OWTWm6rRqhwirXlNkA1qjzK4J9KNq9vNEA61kkKfCbRe5fMfEmTKevuNql7pFhrqfUncvFptvv5Gk4e8vPIfboQW27bp0PYkNlKtMESqj49nNOfKyW7vqNWKymSkA3MvqL2XN4gwXnUiFJwEkyYgXT7HysjPuVyFfQ1pJJjqRKePRW+rcQyepGUd+RiRxRU4uKIoK0D+3poh6jVpvSNw0Ri5DWYMOWkHRtY34nBNn9kIvjWaBFgU9vrAj0zvOvm/GVTaVpfHmu6vmuIgO4PTwuwGMpQ0JirKjivtA22qe8/4it2fmyy7lQ6KERbz9fSVpXIxwtUdo3ozI6QsgrptNygZZTgzq94AEyxlPnc4CMTEIZkqCd0z/6ZXOionIoBRMsbcKYJeksxWQJKPr5Ah55QIpObdWXtx80ePS0OsCPrOF8WYttBqwABI1m8wFQeJEQU5IFpzsQy12G/mBH3nyoUNQ+7PZnpPnMkCe4uVqDTPhNH9uK0kmTorJRuf+WMDoWokbELQfb2gDiM1MqTjnJdOQqVnO1U5+vlD2H9TFH2QBoRaysyiwxOzYusIWfDxKZhcYLQOO5neXRBvW5nZwwRqvCHLCP7jqKSRHolRHLGzDqWKmeZzZf4/7UAtW6tCPaNx+rvnmtgpd89+0O2IvMFUgWqI68LUhG9yVbTMDJLnJGuoFdt0cL0cbjbTpXvsabiYbZ519rldOeBOx1hSH1W7gOAKnQwGkRS426BGTDtT72MuFZXU4CUCGabKnK8X2DiaOX64kzR9PDUllW3smyMYUp2jZPAnGNnMl3YCyqKMC02MyqnjfL74vs1kCVQlGHnzdT0g3iQ0BGOzKVruQx+WXBJKGmTUnMRffsrDKEvKje5ZZw/VsU8qpqC8irLot3aOJmzLYrb8IM3uh+WKmGuDohncwORoW/TQmJnnCaxf289sihTtx8lNaYn+lutcczHhfG8EbLk5C/GN/+MIi8n1t04ztyEZHdIVSiefr39ZWfwGPdGiAUZHlGMQkBVGGr+k0kawl1l5VWqCUuBrFD6xknslweTLSKh+XXg3pT6WLA3mwqYo6YF8iSxuLIhIml2U+yYyDYpt+lHJuY4+phL8/1UcSSQxjhjuVrn72jWNlid5pvdNYn4Ltii65AZAZ4vJ7l5rW1D4JFgmXn6jTmenp6vjH14EXM1DjG0/VTQThOWkeX2tkZ5yMXkRuJVQ5i8675iEz9y79SCMe+6wOoLuUvxWFP5BlMMmzl2XZn+df+T3vrXpK9TV7H/ountwUGg8R9qmGNfH61JPUvO6AN49ogMDxyF8oP7IJx87OCRMz3or+uH4WTVPZJSE6c8WpBpJWgzrlW82oFxG9ikdDu8Z+twGxQfLoBRsDysm7DfCsJI0fOiFzsB4EwhMYGHNVztPGsBHP2ZcWHxouQi5opMoWKmHYcK5lSFNreNaeghawhiM3nsME08JjLuW+8krccxZJPR0JjAjZcTZmuCqe5PishEvlCYtEBpHgT8ZT3l65YOw6EmdkoMg8+EgL09XKpXv2CM9nk9fHhL65wUplJciD3fpGB/NPTqtZ32ygiqlP1HUOUf0zSVxae/xMP8iFadg2PPBKrHz8ZwQdL41UR0sPAm/baita1xe8/Yx9VZ5ObUItI2rQH3aG8eocN6Pqg3cN6Kt1qTGOuxhRDQbG/Yi5wWzo4WgPhdaffZ4ZQmBdulfpt+1oC/S7GVuC9rRIqq1vb2IkSqNhNp2QaWEpu+2MImP3KtRKOgMGApFnKYseKuf2mfDlrY7SKqVBIArhn4vZxUOO0H8JLMAnkycPqwfGuhM8iYth7i5iBMgS+Y97I93a/r+hlvRlQt22VwDpS7ZcCLK5PIGhEkZMXRFt4JnoWs/V0b3e3759kjEwXWsL5DnXo1owbMgPRXVosj3iDvToD1UkAXh0idK8nFEAncmRY7qq5okKHnl5rYL+3lDAf1SXhLU2iPhRZLDDegtPbbS0Fc//AzKfLqel+g7dHE87RBZ19x4Ka3AkmnQOPBj1BbQh6y+DHPE7oZuGuxZ3hQQzg8eQln+CxyWtWQeyuTIiXVF5sCam41s/otYfKbI9fsVpiOZcEvRHaJDDQpTzC5Rf/bwTrO9zcpOULaULrPnd1cqttrfcCGI92+epJPR9inBIoQGHkj+TjTe1rwvaeJefxr3UqgfSDD/r8U0e8Jwa9q0r82Yt8bfyR3j6nLedWHfTQ7lCftUkWFjtArLwKLinpneEYKEF3jtKFJCpjxLHVEWX/KPGHdehSMKtdcnrq2nCz9fImpoWxaMrh/2FZnJ497vTrP/xS64UGSr7EmcF/OO+AA8VditouB+NRiegmMWY5tmx6fmaO+GTziO64hOhIyKHFy8HBjSLV1Lsbud9o7Hsb2fAl9ggMQZPQ+HMiI1wDey3NR5Z15Qfn9xdxow/27ilVmJaszAfNoNtG6I0q2jLpjZo6gWJ8/OC+NQnvkKDvfpEee69W+MiytG5nFnDH+AmYdb8gX1wOvoXJ31dhjTbqsc/HLb6vygtcCTCNG/FZO7HJNlVeg8+E+7xfqByPma4xgLDb0ccfVG9hC26EK3REgYZEdQnO/HqMzcKqlc0ORLz84Nr1zyiviXRx2IqaA6Qe7bbzrvEQHM1JWPdpagP2bv+oF5LbCvnf89m0ERq2U/Q7dOYPjq0ntKa8FR6FfKOhvdz4cdO6TkgeQZdscTjTh5gCxu42HegUZmWehqbVY5/Zum2ZNHBNrOPM+6LETbLpljIzqeqv16Mw+V+1mlo0Gp59Zh6V5/jOdb1qMM08WF0E56cMkycX9LnRC0ACIlB/yTrmzASFV4cFENoxa6ehhnRQ3AyGIFBwvrGw7vRaQQqz0gksX/xZ5BgGucAxkGZ9gQGPBh8bpInu/UI4jOSCJ5kcoYGnw7ZGApUCbgjgJAOzNtfHSohIFHbuoVXxI2FkYtUWtM5NcAHCLaKpw+oEd/B845srnVBP8dUsb9wseAgpRKkDrs4kxs/Q5au3mcRziEwd8wbg87Y7jAZpQHGx4HprWoS/lDjLInELiA2KKGLi2Ig/kStoWVd9Zm14RQSEBKHMWSorldnYetOcGDgiVjVZhk9tvYGEHr2XI678Bdrt8gTxnoEfgFGST8FsO2bCcNHPpg64tyeNPCIUMdnCGjbrg3Kg7oKwo9CscYCIQexdXd/nZg1gxZf55gPS47mqvHbXcq/33Cjf6VPQMKRQ1e/MEHa1HCZRqmDywiVWEzdCPl243smeYxMLceFkw2Ija7agFEr7EhxKz+W8/FYlD+e9Oxopq5Ylt/sfK5Tsq8AAxqpLqLUEMIMAIce9EnzPUjxOzWEDkqg2SdEEGCP5lE0/R9dwXgI7SfwZ7hWKcm+eTbNBcLwWilfdd62bgL2JbPnsr89huIjGAPQn6IIdwCzJJbQN8cVFN7F8mvkkVcbQI3ZukNFsmyf7dvqxNvKEblW6mFoDE4nGF/QJ9/SheVu1EOeQzuSuKHeyj38KjdZO9NORNIDnMz3sngGmLp22wYWH9HSpz7IdN+RSZCC8C0LMwZTfNcc+VwwDd2Tv8sSGNlaagUQ9p9gARM0KdOFJvgp4yanpvpRoS1yeOJkyuPMCN7ujTWu+TCFFXiQNQsFoAFvL4TeOMuHZi1tJKNwcJlH6KE7BPtwznToQ4gROyvO9et+eGCis0SoH6OIDCunxe1u5xRN9s/4TfGSvF/CE9bL641fi1yZvpySZXQxVtN1g3HK695ooLNuqTx64vAnsTf2Wm5E5o7eOadeYNskrAllnTragSX1NieKjh6MbaUtG5vSNpa8if7yi/QGTwZ3lFFBpH3p9qWxV50DzTidn+rmVyMWpgK20pclpBUChMnWTio9qdfNYayjfM7qp2hIkiehUNCxt8PpXYy3ok5i1Po0vnxnjhpOJfcS3vDeNLH0rmrrRfRDP23ZjJhgvD1mxy8oAcNEUSmQYh9nEYE9ftSTeZ8lPLN0uE/kUOyL0jxrOAluaILQQbHESZY4+AUcYarsxnmOezy+hKHj5tMZsro2kGhjFd7Lk1oTX5sysR8XG5jVw69s5VGAnWp/H9+jOAorWqG/n1y7r13m6RwHDZDCPrxzTGuBXnvitXgoN4mgrrif4m41jMOIp0FsjWp/g61ujUEyks2Rq9jnAXwS7kUZiylt9m/pJoJZq1SdGJ86jwGVGM+Sq1lBLAvhaetPBXmI3kHxIfDBfquy+tJWqB95LbKeaz/Ey665IWNkA5w+yb0RGdYiQzjfoRRa7YyqNgTQnxc6AbYPdyYZHi/66C+2bVlGB0M+gkc5GuoaCbkbhTg++Z85Najfi7Act/wAocxgQc6TdPUMWL6YbKSA9dXbb2BUD1EViBlWNO1cvPq8MOCqgiE9bquBBWDSaRpubTsZlYtrla/PqPciM6LzWjGvrj3yLbOj1MOnXCrvDxdgFKBqJZqkg/ZwJPwPoSlhI8Z/1Jq5vQ2HIaGNuE6Aqzm/Dq0RIJte4oOcwny69MHbeyE3/OOAUGJVizrWI7o7UiZA8fJgzFg1xPSugsnHOvtaSxp3bT4wyRiJGVJUTu6MGuB8kMArS2+KgECcvzqHVDnkJJ41OZ6kTel2S5Sk+3+33vyg1W7pZDlzFo5p0WVrSEDi38w+3akfnqxe6al1L3IUB7IOyquBWx88eKTTarlcQ/FhwCBonvJT0C2g0jJGpf1r7ADmzFkqUlCZrLd6WYt85g0tzbQQsZviIFbBa3i/jM59ellaI9UY7d4ZeJDJbKqxa6EWPSLKiBX7ashkvnqKsiky8FoGFvVuWrpwYLf6cJOcydpze8h6QnpmiIaZHttqNEG77VnSyLrDhOxZk/XBsuL0tLHHvnPP1W1Xt9MrSt1sCiA+ZhJcShgV0PY3Z5X5/xjClB0EArIXQvoE2qudMRG9klpym2qOsd/MmA6191J1r/cGmV7ty8IPmMJqVoO0U6rMrCIQhBGgZsdfx4NOWBr0jAWJsUpoZr5NGp50J/yMLI7dl2nu5VY+xzNo99N3b4UXd9K/UsyP/jMJUcFC0ljCSYCxXyLzis+6V18pu1X7s2sSx0ilIxQFg0BfjJVe/dSeHdLzonUgJKQa+2bsLcYGmrYJOYe4Mpe4M/FG4YoeAT3hSqs3pXeM3u92O74S+2XkasbFlEgVgauA+GohsE5czeNRFrz9hio0lcI70S8YTswWjJZuEOgVJk2yI3J0qad/tLhHWJbEU48STAdMLy5Nx73LksqGqKyZGEAon+KjiGcS5lhyuSTx5IvhgWTjD4ZYkMadEUS8wXa9mF1TwON/kq4HqQRZyEvmX/y8Zs9dF9cEezq3wJM2rCK3qnj8W7Z1D4kU7Y0CeO1edZwXORqe+aNGeRcpPE9otXjve5xDqM+DsEnIZpvtPIsL4SK6y1GsXQT0W8sWmDzBoHp/cALpCNMwwxzsBi4eF6CBpIPPeSd3VzgFc9C7Y11dbUeeCu7Khcx/7BYrheLVM20dmcowU4SRddyoo6n3pCaUE2Pu3+rF6kP2vBu9y98iNz/T2aJRJ9AT/rTLp1hRaFHFcMpdCgsJoY6KeGGZGdI4pm3ZNJJgDkOqkh4MIw2N1ij5T/Zjyistna9PEYbxVfn8ZiMVoAD7xTNshFy5gOvn5ssXtTGmz06WAkuS7WzlkR65tGH/QSJ4wRixYrl04FZvW+qW74PjSYCYrSJM9QRvWDhjkZbQh1yWQ63UoYbNV2nNVnRBpKkPH6d56dIJ3wkdzx3GtfirtY8Tu1XAmxvWlf67P1AkX+PzSbCkgKMZX453ia9Uk7AC4Y0kySOWi6qwJzK455FigC1WvMVyTXuZ0nM/U3AgTHpdER4AHSpK1kcdl0XM3OqMriJpBKtWllC41MynEe+EQIw5A/SvMKM5xPDKjMc9xrHzmucHb90OchO376azyNfhDyUV6IY5EcTeHR4Z5BBB4NJgzxcAkQy5VXrrXZ3zAl+2k7R/rz7eSKNWprWZxrhL7mUaWgZLJNvTAAVEcSK3YbKPP7LqDn45ESPfwdgk6KmxCh75yqCAyNGm2OXvErfj+e3/OwDWxne2EOyR7JplWezh/WBJ8csfhE/SCZMECcHMFETPFAs7FXbwXw1dqks/WwgUeYbedbOOMvdbrIuo70aUi04kRwpQEZO2I/aF0+XZ+FAZQuSHGjq+ifiMRsoHz2V0w7KVaKSmhr2l9R7S/F8vo9xVfRRJWnkXQNgxWjCtBKMVCjSouCMTig10X6uAZOw90vcSAYhrgqwa40Ey+I+q6O0kuAUjfV7ypkKvbNquJo+vLk/9qf4E8xcmrz4MWkCCWY5waC0jTPyoxIp5K14dIX1++yTTH3qI67+VnuvUYRaj8Fill03Xlgg4v10gaQTTml7DZGXXPmfVKE//9zpD1OAO7/9aOB3NACdD/yDRaQxFzet9DZFMGja82caCkni5TLvt25Q9GDyR/2bghMt1SCmWD8P6bUtMcpouv4e4nvdkOYU9oqCUGUOOz2ItbHmwlWggmatrmG15pCr/u32Bx9+4QAi2ZNCb9N8JOaJ3kHWygd4UWrTAEYDDpXq9AKVFwV9ltq/P6R+moSlLSKjOxpBeuXLj8GTb8XhbCeGoKGuPepbjjpc9NTJWH6vmJE5ff26Nu9QZxoND1ph41L7vPJnyWuVcK9hNmUhaMwAr/2ooNymzHUFLmf1ChAHMgj/HAA1Us+kS1G5bZGVTlzYY3sMmPBw9nHa0VsTdsD1PzIPjEulZ0BUqHolYco6mcvzMoYu8QxuZEsdoSw0/YQq+/t3jA8HoMI04b1sgz9zJBVZjFTUJVH+Mw8OlD/OoYsbldK9xwFOi2IIqtdYuGl43DZRL2tuZZ1Ogmc5waVpTFnTmclJba8Z+xK+1zZmS+wMI6GuepNG3+qg7910aTrV/Pgyb++xCTsnn5yG8bfjT2W5IuWoifRXblPpfxy2Y8Sw09p0cmGabumUGVxjYfGni8oiH7wSYlP8/OzaQ6aBXTMrT+VrwFdbDg5z0LzJH0rMpI0AlDg1DvWEnzdSjUQcWhJzUPR566Ui8oEgc4e+SddpBm3OMrgwtt6up/dcooDbVln97r7WqsQbMrgzhin1spuFsS+s5rMPbScgicM88c9cPDLNGo57TvvrJmjX3HQhfJs3Mh6uxVPz9DwJM5Ly+lkuciDyF+WEfrSm/saFdCHyuxftlKau4URBgj6h6W2FNrA+BJb1fby6qOcoV8TiEKueCURV6i9kX6gDDSYvdHCDzSIfFuFLPj0NKduZMkBCCRtRkV9AC1Qnpl2GfoBRS/lG8dy8jyN5FKRLVx0niFEBmwvlVdWGK+gdMaU5QKK9ssQHAp3C8hMcKEhNCsucGKyHuHY7O3MuXlQFDprk0QsVG1DtxXJhP8cbT+2A6+GAoNWNeRIjkBNZTaZBT0vxPPD3d/qaqgDaZIlIjGjW1u4gjk+iEH+iercEwP6RSYQnLLtfRELkGh1SGrpqlwtgcqF6XQnwmkFwXsXkqDJzt6ZoTEMhfAh5DYnzh948iYWr5mE4r4/R1e+E/DP0sXWVBh2FlR1Yk7JhkqF7/937fGu7jU3dy95iCi5taC+i/Z4jf6QED8EjV+H7du32N0DBnPojAMzmcuEhMFwP2pegJH/6hVKGaunPVaJYMdbB3w0tr6dftg+wKBwUGhuOGS0tzX+gFoWIRhFB9tLHxxK5PR/s7rs4Fhuufi8LRgrJR9DjU3XwyafXF37Ur7jWY1CHCr1qkSTy0+gkaWpplbT7jMPCT8HGvstttps38jQW8bl6VbBSkExyMZwHphhu7acCeNzhcqYXzqFsLUoRD/k7PZS0G4Hk+R48P1mQ924/1oyvRgsXmLXAj5L/9BP//46v7k3/+GwRq1W55nBwdYAABFFfyLPd6duO8JVTs9KLjhx0kqh7AVO1LLGmnnz12IwcCkx4YkP+d+SQwyZnBjWzEUUKIgLdLej7T2pW4OFDs8hvG23bHHcFp6A/9xQ9jQXDWTdPafHycoxEmYk4OQ8QUmwbAdrlIdCdAGqA15f3oYHa6/3B8/8EpNMrtJlSGxk88+QfddEF+60RUYoR+hfB4SWvXyE2LYmFuZ0XMot9M1fPiB0cCVz8/HpvfA7cjjb4w52BLNOOyC+Xv5/VwLckFCwKthzsByBjkqgvOaRRg6pyAUeL7zflacfSLznk+Qd8TWU/F1FC/DGgC5sJMmhSRw/LdeQ5yxns0FaJfk7jsYeitXFeq6hUzjjprlo6XW6MBUpbVswjPbFL1Gz7oWkARsTr13sWYXCtN6vEKZNZYPcZBj8WoQgoan9WESW3BGu9FJ9uBIgZFDIVny2KS3WhSvX20XDu0XEhuCe0nlz8CZzi/8y8FUD0cp04D7YYHGIriSRStSH535W//u7AAAEJJGDtqJjslGlKvj3sbW61Oa56k7k+axENe0y8WcXc7VkM8Vk/nIw1Zq1mVF4G+4S4AuELKbATRFASTATu8Gr2ZWccv778uQLxZNspUeDWN8urA2USktTP2hom97yMwn4g4oZ5aIjJKk+8MfFBLmCWUyxCFz22cDYgxrqzcJF8FXiHnLQZIPpdTJuZ9/dp9f9WNR5jwFNw+bnp7Uimz8rM+CfmWBQBeJxFwjVkiVZCju0pY9eOIX0HNC72SSb9aXJss4wlSSUz6FeXhVCu34Ej10Y3MeIBGiqXzkmOhhSPKBvNYoSRu1uzU8Nv0DjD8TTAw3fOIXgidhP5QRHEm3uDp9gEfELPiNa7b3ldgRhoucE/8rEBdh8UHL5btQmXalsOF99GwYfEXRk4Iss9aN86Zpy9rnC2Sfe5ibtkpXOjmbXOcJkfLq+zTc+v3alMXLE/RUMP+DpZHz62dTxDbr74OTmkdFz0pldcbQSDCSQLpsuPacqZQwpSfEVAIFAWKeCDbc9xqogcnZDPC6ExWodz+PRfAPuZysDqWlxI9rBs3daa7m9HttFHsVU6nXyeGiHorpCDJNo0CW+jse0U2rGkNI4GW1yT8RMLx4JJ/C6IMGq6CxUpBcXDevkQgZpZyLY8cDV7Sr8/XOMtw0QYDOpNpLzm/M7DzLTXlwT+3tS29AW9CRzNl91ZH2hmQYVDb7DHSV25gwYEYiEt/2rkDFniIIGtyMGNzhlpY4JzaQER7f/o7wAACMKn9FA72tUEjU2Luhut9GxDe0FmvqCcBZyio4Fr3pO2Qb9Tc/o7aOnUfP3HUh3C+d+CeHExVnV2VZ2iqzRdYKvVJOY/9lOzsUSNubqqKNbocv7cWavDhKNU1Yh9vDRUmls0IjJp83F11IIcdqAkhYRhTJD8NYhmQ43SO4IA08XSn8Yi5fS4wM1La7hI4F8GQp7PFg/F549eG1xS4kgpluCtDLb2AYBwCMNJ/Ay2d+gGAf5q0c0A5FW/udRQtQdvnQV0ncDLFlQSM+L5O83UdBGcJZsM0Q2BUVgDKJHi1Ta9kPRjlp0CBQaJ+COoplJt4HgzOpzSrrRVcrjuWPc5jdGw4zH9xg2TLyb7R8yzhc/8J5vze4hD9n7i7u2ss6B+ZG/9UGlBxSitmsD4Feq+51mOdqcQwYHhIwQ2c4zzXTk6ypBcPj+Mb7whIXwCRpffD6LVkRP4rgGAdkBBDqBhwP7K5FtFgwMGVXwYQ9vKUslPpfXTNmIdsI+ik9GkT0tJPHQ+XCVcIRpotP7JUZRqD68hkuT6YIW9uohqfTO1Ff1u0H+ldQUTSEAAAAA";
+const PRADERA_PEPENO_ATLAS = window.__PRADERA_PEPENO_ATLAS || "";;
 const PRADERA_PEPENO_IMG = (typeof Image !== 'undefined')
   ? Object.assign(new Image(), {src: PRADERA_PEPENO_ATLAS}) : null;
 const PRADERA_PEPENO_META = {troncoHueco:[0,152,120],madrigueraTierra:[1,152,97],ramas:[2,152,121],piedrasPradera:[3,152,107]};
@@ -11007,7 +11148,7 @@ function dibujarRefugioPradera(r, x, y, ancho){
       !PRADERA_PEPENO_IMG.naturalWidth) return false;
   const alto = ancho * m[2] / m[1];
   const prev = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(spriteIA(PRADERA_PEPENO_IMG, m[0]*160 + (160-m[1])/2,
                 160-m[2], m[1], m[2], ancho, alto),
                 x - ancho/2, y - alto, ancho, alto);
@@ -11031,46 +11172,72 @@ function dibujarRefugioNivel2(r, x, y, ancho){
       !NIVEL2_PEPENO_IMG.naturalWidth) return false;
   const alto = ancho * m[2] / m[1];
   const prev = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(spriteIA(NIVEL2_PEPENO_IMG, m[0]*192 + (192-m[1])/2,
                 192-m[2], m[1], m[2], ancho, alto),
                 x - ancho/2, y - alto, ancho, alto);
   ctx.imageSmoothingEnabled = prev;
   return true;
 }
-// Cuartos del interior nivel 2 (y 3, más amplio): uno grande en
-// el centro con fogata y entrada, y 2 pequeños arriba: dormir a
-// la izquierda y cofre/comida a la derecha, con pasillos.
-const CUARTOS_CASA = {
+// Cuartos según nivel (Pepeno), en todas las casas: nivel 1 un
+// cuarto pequeño; nivel 2 uno grande + 2 pequeños; nivel 3 uno más
+// grande + 2 medianos, y cada mediano con 2 pequeños conectados.
+const CUARTOS_CASA_N2 = {
   grande:  {x0:-70, x1:70,  y0:-84, y1:98,  piso:'ramas',
-            nombre:'cuarto grande'},
+            nombre:'cuarto grande', etiqueta:'cuarto grande'},
   dormir:  {x0:-152, x1:-70, y0:-84, y1:24, piso:'tierra',
-            nombre:'cuartito de dormir'},
+            nombre:'cuartito de dormir', etiqueta:'💤 dormir'},
   cofre:   {x0:70,  x1:152, y0:-84, y1:24,  piso:'piedra',
-            nombre:'cuartito del cofre y la comida'},
+            nombre:'cuartito del cofre y la comida',
+            etiqueta:'🧰 cofre y comida'},
 };
-const PASILLO_CASA = {y0:-2, y1:24};  // hueco en las paredes
-function factorCuartos(r){ return tamanoCasa(r) >= 3 ? 1.24 : 1; }
+const CUARTOS_CASA_N3 = {
+  grande:    {x0:-62, x1:62, y0:-96, y1:112, piso:'ramas',
+              nombre:'cuarto grande', etiqueta:'cuarto grande'},
+  dormir:    {x0:-176, x1:-62, y0:-96, y1:-8, piso:'tierra',
+              nombre:'cuartito de dormir', etiqueta:'💤 dormir'},
+  rincon:    {x0:-176, x1:-62, y0:-8, y1:64, piso:'tierra',
+              nombre:'cuartito de comida', etiqueta:'🍎 comida'},
+  cofre:     {x0:62, x1:176, y0:-96, y1:-8, piso:'piedra',
+              nombre:'cuartito del cofre', etiqueta:'🧰 cofre'},
+  tesoros:   {x0:62, x1:176, y0:-8, y1:64, piso:'piedra',
+              nombre:'cuartito de tesoros', etiqueta:'✨ tesoros'},
+};
+const CUARTOS_CASA = CUARTOS_CASA_N2;
+const PASILLO_CASA = {y0:-2, y1:24};  // hueco nivel 2
+function cuartosCasa(r){
+  return tamanoCasa(r) >= 3 ? CUARTOS_CASA_N3 : CUARTOS_CASA_N2;
+}
+function paredesCasa(r){
+  if (tamanoCasa(r) >= 3) return [
+    [-62,-96,-62,18],[-62,46,-62,112],[62,-96,62,18],[62,46,62,112],
+    [-176,-8,-94,-8],[94,-8,176,-8],       // entre los 2 pequeños
+    [-176,64,-62,64],[62,64,176,64]];       // fondo de los medianos
+  return [[-70,-84,-70,-2],[-70,24,-70,98],[70,-84,70,-2],
+          [70,24,70,98],[-152,24,-70,24],[70,24,152,24]];
+}
+function factorCuartos(r){ return 1; }
 function cuartoEnCasa(x, y, r){
   if (tamanoCasa(r) < 2) return 'unico';
-  const f = factorCuartos(r);
-  for (const [id, c] of Object.entries(CUARTOS_CASA))
-    if (x >= c.x0*f && x <= c.x1*f && y >= c.y0*f && y <= c.y1*f)
+  for (const [id, c] of Object.entries(cuartosCasa(r)))
+    if (x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1)
       return id;
   return 'grande';
 }
-// Paredes entre cuartos: solo se cruza por el pasillo
+// Paredes entre cuartos: solo se cruza por los pasillos
 function chocaParedCasa(xAntes, yAntes, x, y, r){
   if (tamanoCasa(r) < 2) return [x, y];
-  const f = factorCuartos(r);
-  for (const paredX of [-70*f, 70*f]){
-    const cruza = (xAntes - paredX) * (x - paredX) < 0;
-    if (cruza && !(y >= PASILLO_CASA.y0*f && y <= PASILLO_CASA.y1*f))
-      x = xAntes;
+  for (const [x1, y1, x2, y2] of paredesCasa(r)){
+    if (x1 === x2){  // pared vertical
+      if ((xAntes - x1) * (x - x1) < 0 &&
+          y >= Math.min(y1, y2) && y <= Math.max(y1, y2))
+        x = xAntes;
+    } else {         // pared horizontal
+      if ((yAntes - y1) * (y - y1) < 0 &&
+          x >= Math.min(x1, x2) && x <= Math.max(x1, x2))
+        y = yAntes;
+    }
   }
-  const paredY = 24*f;
-  if (Math.abs(x) > 70*f && (yAntes - paredY) * (y - paredY) < 0)
-    y = yAntes;
   return [x, y];
 }
 // 🏠 Nivel 3 de Pepeno: tronco grande con torre, madriguera
@@ -11090,7 +11257,7 @@ function dibujarRefugioNivel3(r, x, y, ancho){
       !NIVEL3_PEPENO_IMG.naturalWidth) return false;
   const alto = ancho * m[2] / m[1];
   const prev = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(spriteIA(NIVEL3_PEPENO_IMG, m[0]*224 + (224-m[1])/2,
                 224-m[2], m[1], m[2], ancho, alto),
                 x - ancho/2, y - alto, ancho, alto);
@@ -11123,8 +11290,140 @@ function dibujarRefugioBosque(r, x, y, ancho){
       !BOSQUE_PEPENO_IMG.naturalWidth) return false;
   const alto = ancho * m[3] / m[2];
   const prev = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(spriteIA(BOSQUE_PEPENO_IMG, m[0]*224 + (224-m[2])/2,
+                m[1]*224 + 224 - m[3], m[2], m[3], ancho, alto),
+                x - ancho/2, y - alto, ancho, alto);
+  ctx.imageSmoothingEnabled = prev;
+  return true;
+}
+// 🌴🏠 Casas de la selva de Pepeno: raíces, tronco con lianas,
+// hojas grandes y termitero en nivel 1 sencilla pequeña, nivel 2
+// mediana y nivel 3 grande amplia, recortadas bien limpio sin fondo
+// gris ni piso. Interiores de su imagen adaptados. Fuera las viejas.
+const SELVA_PEPENO_ATLAS = window.__SELVA_PEPENO_ATLAS || "";;
+const SELVA_PEPENO_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: SELVA_PEPENO_ATLAS}) : null;
+const SELVA_PEPENO_META = {raices1:[0,0,216,187],tronco1:[1,0,216,118],hojas1:[2,0,216,116],termitero1:[3,0,216,86],raices2:[0,1,216,205],tronco2:[1,1,216,121],hojas2:[2,1,216,124],termitero2:[3,1,216,103],raices3:[0,2,210,216],tronco3:[1,2,216,158],hojas3:[2,2,216,155],termitero3:[3,2,216,152]};
+const SELVA_INTERIORES_ATLAS = window.__SELVA_INTERIORES_ATLAS || "";;
+const SELVA_INTERIORES_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: SELVA_INTERIORES_ATLAS}) : null;
+const SELVA_INTERIORES_POS = {raices:[0,0], tronco:[1,0],
+  hojas:[0,1], termitero:[1,1]};
+function tipoSelvaCasa(r){
+  const mapa = {selvaRaices:'raices', selvaTronco:'tronco',
+    selvaHojas:'hojas', selvaTermitero:'termitero'};
+  return mapa[r && r.tipo] || null;
+}
+function dibujarRefugioSelva(r, x, y, ancho){
+  const tipo = tipoSelvaCasa(r);
+  if (!tipo) return false;
+  const m = SELVA_PEPENO_META[tipo + tamanoCasa(r)];
+  if (!m || !SELVA_PEPENO_IMG || !SELVA_PEPENO_IMG.complete ||
+      !SELVA_PEPENO_IMG.naturalWidth) return false;
+  const alto = ancho * m[3] / m[2];
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(spriteIA(SELVA_PEPENO_IMG, m[0]*224 + (224-m[2])/2,
+                m[1]*224 + 224 - m[3], m[2], m[3], ancho, alto),
+                x - ancho/2, y - alto, ancho, alto);
+  ctx.imageSmoothingEnabled = prev;
+  return true;
+}
+// 🏖️🏠 Casas de la playa de Pepeno: ramas/algas, conchas/coral,
+// cocos/palmas y arena en nivel 1 sencilla, nivel 2 mediana y nivel 3
+// grande, bien recortadas sin fondo gris ni piso; la arenita de la
+// base se funde con la arena del terreno (mismo color). Fuera viejas.
+const PLAYA_PEPENO_ATLAS = window.__PLAYA_PEPENO_ATLAS || "";;
+const PLAYA_PEPENO_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: PLAYA_PEPENO_ATLAS}) : null;
+const PLAYA_PEPENO_META = {ramas1:[0,0,216,136],conchas1:[1,0,216,122],cocos1:[2,0,216,130],arena1:[3,0,216,122],ramas2:[0,1,216,148],conchas2:[1,1,216,139],cocos2:[2,1,216,144],arena2:[3,1,216,133],ramas3:[0,2,216,137],conchas3:[1,2,216,137],cocos3:[2,2,216,136],arena3:[3,2,216,140]};
+const PLAYA_INTERIORES_ATLAS = window.__PLAYA_INTERIORES_ATLAS || "";;
+const PLAYA_INTERIORES_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: PLAYA_INTERIORES_ATLAS}) : null;
+const PLAYA_INTERIORES_POS = {ramas:[0,0], conchas:[1,0],
+  cocos:[0,1], arena:[1,1]};
+function tipoPlayaCasa(r){
+  const mapa = {playaRamas:'ramas', playaConchas:'conchas',
+    playaCocos:'cocos', playaArena:'arena'};
+  return mapa[r && r.tipo] || null;
+}
+function dibujarRefugioPlaya(r, x, y, ancho){
+  const tipo = tipoPlayaCasa(r);
+  if (!tipo) return false;
+  const m = PLAYA_PEPENO_META[tipo + tamanoCasa(r)];
+  if (!m || !PLAYA_PEPENO_IMG || !PLAYA_PEPENO_IMG.complete ||
+      !PLAYA_PEPENO_IMG.naturalWidth) return false;
+  const alto = ancho * m[3] / m[2];
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(spriteIA(PLAYA_PEPENO_IMG, m[0]*224 + (224-m[2])/2,
+                m[1]*224 + 224 - m[3], m[2], m[3], ancho, alto),
+                x - ancho/2, y - alto, ancho, alto);
+  ctx.imageSmoothingEnabled = prev;
+  return true;
+}
+// 🌵🏠 Casas del desierto y cañón de Pepeno: ramas/cactus, rocas,
+// nido seco y huesos en nivel 1 sencilla, nivel 2 mediana y nivel 3
+// grande, muy bien recortadas sin fondo gris ni piso; la arenita de
+// la base se funde con la arena del desierto. Fuera las viejas.
+const DESIERTO_PEPENO_ATLAS = window.__DESIERTO_PEPENO_ATLAS || "";;
+const DESIERTO_PEPENO_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: DESIERTO_PEPENO_ATLAS}) : null;
+const DESIERTO_PEPENO_META = {ramas1:[0,0,216,142],rocas1:[1,0,216,134],nido1:[2,0,216,155],huesos1:[3,0,216,130],ramas2:[0,1,216,156],rocas2:[1,1,216,133],nido2:[2,1,216,160],huesos2:[3,1,216,134],ramas3:[0,2,216,140],rocas3:[1,2,216,134],nido3:[2,2,216,138],huesos3:[3,2,216,130]};
+const DESIERTO_INTERIORES_ATLAS = window.__DESIERTO_INTERIORES_ATLAS || "";;
+const DESIERTO_INTERIORES_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: DESIERTO_INTERIORES_ATLAS}) : null;
+const DESIERTO_INTERIORES_POS = {ramas:[0,0], rocas:[1,0],
+  nido:[0,1], huesos:[1,1]};
+function tipoDesiertoCasa(r){
+  const mapa = {desiertoRamas:'ramas', desiertoRocas:'rocas',
+    desiertoNido:'nido', desiertoHuesos:'huesos'};
+  return mapa[r && r.tipo] || null;
+}
+function dibujarRefugioDesierto(r, x, y, ancho){
+  const tipo = tipoDesiertoCasa(r);
+  if (!tipo) return false;
+  const m = DESIERTO_PEPENO_META[tipo + tamanoCasa(r)];
+  if (!m || !DESIERTO_PEPENO_IMG || !DESIERTO_PEPENO_IMG.complete ||
+      !DESIERTO_PEPENO_IMG.naturalWidth) return false;
+  const alto = ancho * m[3] / m[2];
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(spriteIA(DESIERTO_PEPENO_IMG, m[0]*224 + (224-m[2])/2,
+                m[1]*224 + 224 - m[3], m[2], m[3], ancho, alto),
+                x - ancho/2, y - alto, ancho, alto);
+  ctx.imageSmoothingEnabled = prev;
+  return true;
+}
+// ❄️🏠 Casas de la nieve de Pepeno: iglú, muñeco de nieve, hoyo en
+// la nieve y ramas/pino nevado en nivel 1 sencilla, nivel 2 mediana
+// y nivel 3 grande, muy bien recortadas sin fondo gris ni piso; la
+// nieve de la base se funde con nieve, glaciar y tundra. Fuera viejas.
+const NIEVE_PEPENO_ATLAS = window.__NIEVE_PEPENO_ATLAS || "";;
+const NIEVE_PEPENO_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: NIEVE_PEPENO_ATLAS}) : null;
+const NIEVE_PEPENO_META = {iglu1:[0,0,216,118],muneco1:[1,0,216,168],hoyo1:[2,0,216,117],ramas1:[3,0,216,141],iglu2:[0,1,216,140],muneco2:[1,1,216,165],hoyo2:[2,1,216,126],ramas2:[3,1,216,146],iglu3:[0,2,216,154],muneco3:[1,2,216,167],hoyo3:[2,2,216,164],ramas3:[3,2,216,161]};
+const NIEVE_INTERIORES_ATLAS = window.__NIEVE_INTERIORES_ATLAS || "";;
+const NIEVE_INTERIORES_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: NIEVE_INTERIORES_ATLAS}) : null;
+const NIEVE_INTERIORES_POS = {iglu:[0,0], muneco:[1,0],
+  hoyo:[0,1], ramas:[1,1]};
+function tipoNieveCasa(r){
+  const mapa = {nieveIglu:'iglu', nieveMuneco:'muneco',
+    nieveHoyo:'hoyo', nieveRamas:'ramas'};
+  return mapa[r && r.tipo] || null;
+}
+function dibujarRefugioNieve(r, x, y, ancho){
+  const tipo = tipoNieveCasa(r);
+  if (!tipo) return false;
+  const m = NIEVE_PEPENO_META[tipo + tamanoCasa(r)];
+  if (!m || !NIEVE_PEPENO_IMG || !NIEVE_PEPENO_IMG.complete ||
+      !NIEVE_PEPENO_IMG.naturalWidth) return false;
+  const alto = ancho * m[3] / m[2];
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(spriteIA(NIEVE_PEPENO_IMG, m[0]*224 + (224-m[2])/2,
                 m[1]*224 + 224 - m[3], m[2], m[3], ancho, alto),
                 x - ancho/2, y - alto, ancho, alto);
   ctx.imageSmoothingEnabled = prev;
@@ -11651,10 +11950,25 @@ function dibujarRefugio(r,camX,camY){
     ctx.textAlign='left'; return;
   }
   const _refIA = (r.bioma==='pradera' || r.bioma==='bosque' ||
+    r.bioma==='selva' || r.bioma==='playa' || r.bioma==='desierto' ||
+    r.bioma==='canon' || r.bioma==='nieve' || r.bioma==='glaciar' ||
+    r.bioma==='tundra' ||
     ['troncoHueco','ramas'].includes(r.tipo) ||
-    String(r.tipo).startsWith('bosque'))
+    String(r.tipo).startsWith('bosque') ||
+    String(r.tipo).startsWith('selva') ||
+    String(r.tipo).startsWith('playa') ||
+    String(r.tipo).startsWith('desierto') ||
+    String(r.tipo).startsWith('nieve'))
     ? null : REFUGIO_TODO_IA[r.tipo];
-  if (dibujarRefugioBosque(r, 0, 8,
+  if (dibujarRefugioNieve(r, 0, 8,
+        tamanoCasa(r)===3 ? 152 : tamanoCasa(r)===2 ? 134 : 118) ||
+      dibujarRefugioDesierto(r, 0, 8,
+        tamanoCasa(r)===3 ? 152 : tamanoCasa(r)===2 ? 134 : 118) ||
+      dibujarRefugioPlaya(r, 0, 8,
+        tamanoCasa(r)===3 ? 152 : tamanoCasa(r)===2 ? 134 : 118) ||
+      dibujarRefugioSelva(r, 0, 8,
+        tamanoCasa(r)===3 ? 152 : tamanoCasa(r)===2 ? 134 : 118) ||
+      dibujarRefugioBosque(r, 0, 8,
         tamanoCasa(r)===3 ? 152 : tamanoCasa(r)===2 ? 134 : 118) ||
       (tamanoCasa(r)===3 && dibujarRefugioNivel3(r, 0, 8, 152)) ||
       (tamanoCasa(r)===2 && dibujarRefugioNivel2(r, 0, 8, 134)) ||
@@ -13767,7 +14081,7 @@ function spriteIA(img,sx,sy,sw,sh,ancho,alto){
   let sp=CACHE_SPRITE_IA.get(clave);
   if(!sp){
     sp=document.createElement('canvas'); sp.width=w; sp.height=h;
-    const g=sp.getContext('2d'); g.imageSmoothingEnabled=false;
+    const g=sp.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; // atlas pintados: nítido, no borroso
     g.drawImage(img,sx,sy,sw,sh,0,0,w,h);
     if(CACHE_SPRITE_IA.size>220) CACHE_SPRITE_IA.clear();
     CACHE_SPRITE_IA.set(clave,sp);
