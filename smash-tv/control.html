@@ -32,15 +32,22 @@ button.btn.activo{transform:scale(.88);filter:brightness(1.6)}
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('selectstart',e=>{if(e.target.id!=='nombre')e.preventDefault();});
 document.getElementById('entrar').onclick=()=>{const peer=new Peer();
-document.getElementById('estado').textContent='Conectando…';
-peer.on('open',()=>{conn=peer.connect('CHIIKAWA-TV-PEPE',{reliable:true});
-conn.on('data',m=>{document.getElementById('estado').textContent='Eres el Jugador '+m.jugador+(m.anfitrion?' · tú controlas la pantalla':'');
-if(m.anfitrion)document.getElementById('anfitrion').style.display='block';});
-conn.on('open',()=>{document.getElementById('estado').textContent='Conectado a la TV · especiales = dirección + puño/disparo';
+document.getElementById('estado').textContent='Buscando la TV…';
+peer.on('open',()=>{let n=0;
+const intentar=()=>{if(n>8){document.getElementById('estado').textContent='No encontré la TV: abre primero el link de la TV';return;}
+conn=peer.connect('CHIIKAWA-TV-PEPE'+(n||''),{reliable:true});
+let listo=false;
+const reloj=setTimeout(()=>{if(!listo){try{conn.close();}catch(e){} n++; intentar();}},3500);
+conn.on('open',()=>{listo=true;clearTimeout(reloj);
+document.getElementById('estado').textContent='Conectado a la TV · especiales = dirección + puño/disparo';
 document.getElementById('entrarCaja').style.display='none';
 document.getElementById('mando').style.display='flex';
 conn.send({tipo:'nombre',nombre:document.getElementById('nombre').value.trim()});});
-peer.on('error',()=>document.getElementById('estado').textContent='No se conectó, toca Entrar otra vez');});};
+conn.on('data',m=>{document.getElementById('estado').textContent='Eres el Jugador '+m.jugador+(m.anfitrion?' · tú controlas la pantalla':'');
+if(m.anfitrion)document.getElementById('anfitrion').style.display='block';});
+conn.on('error',()=>{if(!listo){clearTimeout(reloj);n++;intentar();}});};
+intentar();});
+peer.on('error',e=>{if(e.type!=='peer-unavailable')document.getElementById('estado').textContent='Error: toca Entrar otra vez';});};
 document.getElementById('start').onclick=()=>{if(conn&&conn.open)conn.send({tipo:'start'});};
 document.querySelectorAll('button[data-b]').forEach(b=>{
 const enviar=abajo=>e=>{e.preventDefault();b.classList.toggle('activo',abajo);if(conn&&conn.open)conn.send({boton:+b.dataset.b,abajo});};
