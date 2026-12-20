@@ -1,3 +1,20 @@
+## ❄️✂️ Recorte nítido + selva/playa/desierto/nieve (2026-12-20, SUBIDO)
+- Pepeno: "Recorta bien pq se ve borroso" + "Ya después subelo".
+  Causa: WebP con pérdida, interiores a 160px cuantizados a 48 colores,
+  NEAREST y canvas sin suavizar. Ahora atlas e interiores de TODOS los
+  refugios nuevos en WebP LOSSLESS, interiores 320x240 LANCZOS sin
+  cuantizar, exterior LANCZOS, despill sin comerse la nieve y dibujo
+  con imageSmoothingQuality='high'. Foto nieve_nitida.jpg antes/después.
+- datos_extra partido en datos_extra.js + datos_extra2.js +
+  datos_extra3.js (<3.5 MB c/u) por el peso lossless; dividir_github.py
+  ya los genera y enlaza solos. Hay que subir los 3.
+- Archivo para otra IA con scripts locales:
+  your_files/mundo_natural/para_otra_ia_scripts.txt.
+- Pruebas CASAS-NIEVE/DESIERTO/PLAYA/SELVA/BOSQUE, REFUGIOS, AHORRO,
+  CHUNKS, MENU-GUARDADO OK; node --check generado y datos_extra* OK.
+  Subidos index.html, datos_extra.js, datos_extra2.js, datos_extra3.js
+  y README.md. Link ?v=nieve-nitida.
+
 ## 🌲🏠 Casas del bosque (2026-12-20, SUBIDO)
 - Nivel 1 sencilla pequeña, nivel 2 mediana (cuarto grande + 2
   pequeños) y nivel 3 grande amplia, en 4 tipos: raíces, madera,
