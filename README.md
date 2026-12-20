@@ -1,4 +1,161 @@
+## 🌲🏠 Casas del bosque (2026-12-20, SUBIDO)
+- Nivel 1 sencilla pequeña, nivel 2 mediana (cuarto grande + 2
+  pequeños) y nivel 3 grande amplia, en 4 tipos: raíces, madera,
+  tocón y nido, recortados bien limpio sin fondo gris ni piso.
+  Según especie: planta/tierra/roca raíces, fuego/lucha madera,
+  volador/bicho/hada nido, demás tocón. Fuera refugios viejos de bosque.
+- Materiales por tipo y nivel (ramas/hojas/lodo, troncos, seda);
+  interiores de su imagen por tipo (raíces/madera/tocón/nido).
+- Foto casas_bosque.jpg (composición, revisada: sin piso).
+  Pruebas CASAS-BOSQUE y casas/refugios OK, node --check generados OK.
+- **SUBIDO a GitHub** todo lo acumulado (Pepeno dijo «súbelo»):
+  index.html + datos_extra.js + README, archivo por archivo.
+
+## 🏰 Casa nivel 3 grande (2026-12-19, SIN SUBIR)
+- Exterior nivel 3 con sprites de Pepeno (tronco con torre,
+  madriguera grande, ramas con cerca, piedras grande), recortados
+  bien limpio sin fondo gris ni piso pegado; pide más materiales
+  que la mediana y en pradera conserva el tipo de tu especie.
+- Interior amplio: cuarto grande con fogata + 2 pequeños más
+  grandes (dormir con cama; cofre y comida), con pasillos.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo». Al subir,
+  también datos_extra.js (atlas nivel 3). Foto casas_nivel3.jpg.
+
+## 🏠 Casa nivel 2 mediana, 3 cuartos (2026-12-19, SIN SUBIR)
+- Exterior nivel 2 con sprites de Pepeno (troncos atados,
+  madriguera grande, ramas grande, piedras grande), recortados sin
+  fondo gris ni piso; pide más materiales que la sencilla.
+- Interior: cuarto grande con fogata + 2 pequeños (dormir; cofre
+  y comida) con pasillos caminables. Nivel 1 un cuartito.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo». Al subir,
+  también datos_extra.js (atlas nivel 2). Foto casas_nivel2.jpg.
+
+## 🌱🪸🪨 Retoños, corales, mar y piedras de Pepeno (2026-12-19, SIN SUBIR)
+- Retoños (1000084283_6_zwk7.jpg): 23 recortados sin fondo gris ni piso,
+  uno para cada tipo de árbol (frondoso, pino, palmera, selva, nevado,
+  dorado, fruta/flores). Al derribar, el retoño crece en el mismo lugar
+  o en otro cercano, por etapas retoño -> joven -> adulto con fruta.
+- Salvajes talan árboles para su casa: buscan árbol, lo derriban a
+  golpes, cargan madera a su refugio y lo reparan/mejoran; los retoños
+  repueblan. No talan borde ni casa en árbol.
+- Corales (1000084286_7_iz6v.jpg): 3 bien recortados en mar/arrecife,
+  bajo el agua sobre el fondo en pendiente, material coral y refugio de
+  coral. Algas (5), rocas de mar (5) y corales chicos (3) también, fuera
+  decor viejo equivalente bajo el agua.
+- Piedras (8) y piedritas planas (8) por bioma: gris, musgo,
+  nevadas/hielo; fuera rocas viejas en tierra. Empujar/excavar igual.
+- Foto retonos_corales.jpg (composición). Pruebas RETONOS, ARBUSTOS,
+  ARBOLES, FRUTAS, CASAS, REFUGIOS, AHORRO, CHUNKS, MENU-GUARDADO y
+  PROFUNDIDAD OK; node --check OK. Ecología/agua-vuelo con fallos
+  intermitentes previos (comensal, mareaNivel) no de este cambio.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo»: local un solo
+  HTML + repo_git regenerados (index <3.5 MiB + 10 datos_sprites).
+
+## 🌳 Plantilla limpia de árboles (2026-12-19, SIN SUBIR)
+- Pepeno subió una plantilla más limpia (1000084278_4_y13c.jpg): 23 árboles
+  recortados uno por uno por centro de tronco, sin fondo gris, sin piso
+  pegado y sin halo. Es la fuente principal; reemplaza los recortes de
+  las láminas anteriores y fuera árboles viejos.
+- Variantes por bioma: frondoso 8, pino 4, palmera 1, selva oscura 3,
+  nevado 3, dorado/otoñal 2, fruta/flores 2 (+arbustos de fruta en chico).
+  Derivados solo de la plantilla para manglar/quemado/acacia/cactus/bambú.
+- Fruta colgando, sacudir/derribar, colisión y balanceo igual, sin lag.
+- Foto arboles_plantilla.jpg (composición, revisada: ninguno trae piso).
+  Pruebas ARBOLES-LAMINAS, ARBOLES-CASAS y FRUTAS-DERRIBAR OK.
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados
+  (repo index 3,275,303 bytes, datos <3.5 MB); nada de push hasta «súbelo».
+
+## 🌿 Arbustos de Pepeno (2026-12-19, SIN SUBIR)
+- Pepeno subió plantilla de arbustos (1000084280_5_ctdv.jpg): 24 recortados
+  uno por uno, sin fondo gris, sin piso ni halo. Por bioma: verde, flores
+  rosas/blancas/amarillas según baya, helecho, nevado, seco/dorado, paja,
+  palmera chica y espinoso. Fuera arbustos viejos.
+- Decor arbusto/helecho y arbustos de bayas con la plantilla; recolectar
+  igual, colisión suave, atlas ligero (~81 KB), sin lag.
+- Foto: arbustos_pepeno.jpg (composición). Integrador
+  integrar_arbustos_pepeno.py idempotente, vista vista_arbustos_pepeno.py.
+  Pruebas ARBUSTOS-PEPENO/ARBOLES-LAMINAS/AHORRO/CHUNKS OK, node --check OK.
+- **SIN SUBIR a GitHub** hasta que Pepeno diga «súbelo»: local un solo HTML
+  (39,670,383 bytes) + repo_git listo (index 3,388,187 bytes + 10
+  datos_sprites_*.js <3.5 MB), con todo lo acumulado sin subir.
+
+## ⛰️🌊🌳 Montañas con punta, hundirte bajo el mar y árbol de Pepeno (2026-12-19, SIN SUBIR)
+- Cordillera Nv.8, Sierra Nv.7 y Glaciar Nv.5 con punta de nieve entre nubes, bayas de premio y mirador +40 XP.
+- Todos se hunden bajo el mar con G/🤿; no acuático 1 nivel con aire que se acaba rápido. Superficie arriba, fondo en pendiente, metros y barra de aire.
+- Árbol pixel-art de Pepeno recortado sin gris/halo como frondoso principal (variantes bosque/claro), fruta/sacudir/derribar igual.
+- Foto montanas_mar.jpg. **Estado: SIN SUBIR**, local + repo_git regenerados.
+
+## 🌳🏠 Árboles y casas hechas por un Pokémon (2026-12-19, SIN SUBIR)
+
+## 🌳🍎 Cada árbol su fruta + derribar a golpes (2026-12-19, SIN SUBIR)
+- Fruta por árbol, visible colgando y al sacudir: frondoso manzana/baya
+  azul, tropical mango/piña, palmera coco, selva plátano, bambú brote,
+  cactus tuna, acacia vaina, manglar fruta de manglar, pino piñones,
+  pino nevado baya helada, anciano baya dorada, quemado carbón.
+- Derribar a golpes con X: vida según tipo/tamaño (bambú 3 … anciano
+  12+), se sacude, tira hojas/fruta, grietas e inclinación; al caer da
+  madera, materiales y su fruta, queda tocón y retoña creciendo.
+  Borde del mapa y árbol de tu casa no se derriban. Salvajes sacuden
+  árboles y comen su fruta. Foto: frutas_derribar.jpg.
+- Prueba prueba_frutas_derribar.js OK + árboles/casas, árboles IA y
+  sacudir OK; node --check OK. **Estado: SIN SUBIR**, local + repo_git
+  regenerados (index 3,303,129 bytes, datos <3.5 MB).
+
+- Pepeno: «Mejora todos los árboles y las casas que necesites recolectar
+  materiales para cada tipo y se pueda meter al interior» + «Que se vean
+  más echas por un Pokémon/animal que por un humano».
+- Árboles: variantes volteadas con frutos/flores, sombra más grande,
+  sacudida visual al sacudir/golpear; sacudir da fruta + material
+  (ramas/hojas según tipo, cactus y quemado incluidos) y golpearlos con
+  el ataque da madera/ramas (pino=madera, selva=hojas, bambú=ramas,
+  quemado=carbón), con descanso por árbol.
+- Casas por tipo (nido, madriguera, iglú, cabaña de hojas, tipi, piedras,
+  árbol, coral, telaraña, huesos): cada una pide recolectar sus
+  materiales concretos; si faltan dice cuántos llevas (2/5), cuáles
+  faltan y dónde salen. Construcción con % de progreso.
+- Interior caminable: entrar/salir con R, botón 🏠 o F en el hueco de
+  entrada; cama de hojas/paja/nieve/seda para dormir y curar, cofre,
+  fogata/luz natural y rincón de comida (F junto a cada cosa). Dentro
+  no molestan depredadores ni clima/desastres y se guarda la partida
+  (al volver sigues adentro). Salvajes con su refugio igual que antes.
+- Todo animal: nidos, madrigueras, montículos, ramas entrelazadas,
+  hojas, piedras apiladas, hielo raspado, telaraña, coral y huesos;
+  sin puertas, ventanas, tejas ni forma de casa humana. Interior igual.
+- Integrador `integrar_arboles_casas.py` idempotente, prueba
+  `prueba_arboles_casas.js`, foto `arboles_casas.jpg` (composición con
+  sprites reales, no captura).
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados;
+  nada de push hasta que Pepeno diga «súbelo».
+
 # 🌿 Mundo Natural — la vida de Bulbasaur
+
+
+## 🌈 Terreno más bonito y colorido (2026-12-19, SIN SUBIR)
+- Pepeno: «nesesito que se vea el terreno más bonito más colorido vaya».
+- Paleta viva por bioma estilo Pokémon (pradera verde brillante, selva
+  intensa, agua turquesa, arena dorada, nieve blanca azulada, volcán
+  rojo/naranja, desierto cálido; también colorea el minimapa), degradado
+  suave sin cuadrícula, manchas de luz/sombra sin costuras entre chunks
+  y detalle por bioma: flores de colores y matitas, olitas y coral,
+  ondulaciones de arena, destellos de nieve y grietas de lava.
+- Todo dentro del patrón 128×128 cacheado por bioma: cero costo por
+  frame, sin regresar lag ni chunks cortados; en modo ahorro se ve igual
+  de colorido. Integrador `integrar_terreno_colorido.py` idempotente,
+  prueba `prueba_terreno_colorido.js`, foto `terreno_colorido.jpg`
+  (composición antes/después, no captura).
+- Pruebas TERRENO-COLORIDO, CHUNKS, AHORRO y CARGA-TERRENO OK +
+  `node --check` OK en template, local y repo_git.
+- **Estado: SIN SUBIR.** Local un solo HTML (39,560,887 bytes) +
+  `repo_git/` regenerados (index 3,278,691 bytes, datos <3.5 MB);
+  nada de push hasta que Pepeno diga «súbelo».
+
+## 👊 Movimientos repartidos + solo 2 puestos (2026-12-19, SIN SUBIR)
+- Pepeno: «que se repartan para que se sienta el avance y solo puedas llevar 2 más puestos».
+- Escalera larga: **Nv.1 Golpe** (el de antes, ni Placaje) · **Nv.4 Placaje** · **Nv.8 icónico de tu tipo** (segundo tipo Nv.15, Golpe Cuerpo Nv.24) · **Nv.12 Ataque Rápido** · demás de tus tipos por potencia en **Nv.17/23/29/36/43/50/58/66/74/82** y cada 8 niveles después · mejoras generales Nv.20/38/56. Aviso «¡X aprendió Y!» en cada desbloqueo.
+- **Solo 2 movimientos puestos**: Q o 1-2 / botón táctil cambia entre tus 2; tocando el chip de ataque eliges cuáles 2 de los aprendidos llevas. Salvajes igual con 2. Guardado compatible: si traías 4 puestos quedan los 2 primeros y el resto sigue aprendido para cambiar.
+- Integrador `integrar_movimientos_repartidos.py` idempotente, foto `movimientos_repartidos.jpg` (composición). Pruebas ATAQUES y MENU-GUARDADO OK antes de regenerar builds.
+- **Estado: SIN SUBIR.** Local un solo HTML + `repo_git/` regenerados (repo index 3,274,398 bytes, datos <3.5 MB); nada de push hasta que Pepeno diga «súbelo».
+
 
 Juego de mundo abierto natural estilo Pokémon (fan game personal, sin publicar comercialmente):
 naces en un entorno, sobrevives comiendo bayas, exploras 7 biomas conectados,
@@ -1343,3 +1500,12 @@ tesoro y lago subterráneo ampliado): 48 bocas y 15 cámaras conectadas.
 
 ## ✨ Todo con fotos IA (SIN SUBIR)
 24 sprites pixel-art generados con IA para decor, comida/materiales, refugios, puente, letrero y madriguera, con atlas cacheado y respaldo por código. Foto: todo_ia.jpg en la carpeta del juego local.
+
+## 🌳 Árboles de las láminas de Pepeno (SIN SUBIR)
+31 variantes recortadas de sus 3 láminas pixel-art, sin piso/cuadro de
+pasto pegado ni sombra de lámina, y sin los árboles viejos/IA anteriores
+(solo quedan los de sus láminas y su árbol suelto frondoso). Foto:
+arboles_laminas.jpg en la carpeta local.
+
+
+> SIN SUBIR (2026-12-19): 3 tipos de casa y todo lo acumulado. Al publicar, subir también el nuevo `datos_extra.js` junto al index y los `datos_sprites_*.js` (ningún archivo pasa de 3.5 MB).
