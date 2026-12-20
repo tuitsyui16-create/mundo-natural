@@ -6,7 +6,7 @@ html,body{width:100%;max-width:100vw;overflow-x:hidden}
 body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center}
 #juego{width:min(100vw,calc((100vh - 150px)*4/3));max-width:100vw;aspect-ratio:4/3;margin:0 auto;background:#000;position:relative;overflow:hidden;touch-action:none}
 #juego>div{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
-#juego canvas{position:absolute!important;left:0!important;top:0!important;display:block;width:100%!important;height:100%!important;max-width:100%;margin:0!important;transform:none!important}
+#juego canvas{display:block;width:100%!important;height:100%!important;margin:0!important}
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
 #juego:fullscreen{width:min(100vw,133.33vh);height:min(100vh,75vw);margin:auto;background:#000}
 #juego:fullscreen::backdrop{background:#000}
@@ -24,7 +24,7 @@ const CONTROLES=[['a','d','w','s','r','e'],['f','h','t','g','y','u'],
 ['j','l','i','k','o','p'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','m','n']];
 document.getElementById('codigo').textContent='Cargando motor… '+(window.__sb3?window.__sb3.length:0);
 const scaffolding=new Scaffolding.Scaffolding();
-scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='preserve-ratio';scaffolding.setup();
+scaffolding.width=480;scaffolding.height=360;scaffolding.resizeMode='stretch';scaffolding.setup();
 scaffolding.appendTo(document.getElementById('juego'));
 const bin=atob(window.__sb3),datos=new Uint8Array(bin.length);
 for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
