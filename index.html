@@ -34,10 +34,11 @@
   #xpRelleno{background:linear-gradient(#7ad0ff,#2b7fd4)}
   .barra.xp{height:9px}.barra.xp span{display:none}
   #comida{font-size:13px;font-weight:700;margin-top:2px}
+  #btnPantalla{position:absolute;top:10px;right:156px;z-index:8;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer}
   #minimapa{position:absolute;top:10px;right:12px;z-index:5;border:2px solid rgba(255,255,255,.8);border-radius:10px;background:rgba(0,0,0,.4)}
   #reloj{position:absolute;top:118px;right:12px;z-index:5;font-size:12px;font-weight:700;text-shadow:0 2px 3px rgba(0,0,0,.7);text-align:right;pointer-events:none}
-  #bioma{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:6;font-size:clamp(18px,4vw,30px);font-weight:900;text-shadow:0 3px 6px rgba(0,0,0,.75);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
-  #narracion{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:6;max-width:min(620px,86vw);background:rgba(10,25,10,.82);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 16px;font-size:clamp(13px,2.4vw,17px);line-height:1.35;text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
+  #bioma{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:6;font-size:clamp(15px,3vw,22px);font-weight:900;text-shadow:0 3px 6px rgba(0,0,0,.75);opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+  #narracion{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:6;max-width:min(480px,72vw);background:rgba(10,25,10,.78);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 11px;font-size:clamp(11.5px,2vw,14px);line-height:1.3;text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
   /* ---------- Controles táctiles (horizontal) ---------- */
   #joyBase{position:absolute;left:26px;bottom:24px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.45);z-index:7;display:none}
   #joyPunto{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)}
@@ -100,8 +101,9 @@
     background:#8a5a2b;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer}
   #ataqueChip{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:14px;
     background:rgba(0,0,0,.55);border:2px solid #fff;font-size:13px;font-weight:800}
-  #statsChip{font-size:11.5px;font-weight:700;margin-top:3px;opacity:.96}
-  #climaChip{font-size:12.5px;font-weight:800;margin-top:2px}
+  #statsChip{display:none}
+  #climaChip{display:none}
+  #enLinea{display:none}
   body.tactil #joyBase{display:block}
   body.tactil .boton{display:flex}
   /* ---------- Pantalla de inicio ---------- */
@@ -323,11 +325,11 @@
   /* ---------- 🎛️ BOTONES-CONTEXTUALES: solo lo que tu Pokémon usa ---------- */
   .boton{transition:right .18s ease,bottom .18s ease,opacity .18s ease}
   body.tactil .boton.oculto{display:none !important}
-  #btnA,#btnB,#btnZ,#btnS,#btnE,#btnQ,#btnR,#btnI,#btnV,#btnG,#btnF{
+  #btnA,#btnB,#btnZ,#btnS,#btnE,#btnQ,#btnR,#btnI,#btnV,#btnG,#btnF,#btnEntrar{
     width:62px;height:62px;font-size:15px}
   #btnA,#btnF{width:68px;height:68px}
   #btnZ{font-size:12px}
-  #btnQ,#btnR,#btnI,#btnV,#btnG{font-size:20px}
+  #btnQ,#btnR,#btnI,#btnV,#btnG,#btnEntrar{font-size:20px}
 </style>
 </head>
 <body>
@@ -399,6 +401,7 @@
     <div id="climaChip">☀️ Sol</div>
     <div id="enLinea">🌐 Modo solo</div>
   </div>
+  <div id="btnPantalla" title="Pantalla completa">⛶</div>
   <canvas id="minimapa" width="132" height="99" style="display:none"></canvas>
   <div id="reloj"></div>
   <div id="bioma"></div>
@@ -411,6 +414,7 @@
   <div class="boton" id="btnE">E<span style="font-size:8px">EXCAVAR</span></div>
   <div class="boton" id="btnQ">⚔️<span style="font-size:8px">ATAQUE</span></div>
   <div class="boton" id="btnR">🏠<span style="font-size:8px">REFUGIO</span></div>
+  <div class="boton" id="btnEntrar">🚪<span style="font-size:8px">ENTRAR</span></div>
   <div class="boton" id="btnI">🎒<span style="font-size:8px">MOCHILA</span></div>
   <div class="boton" id="btnV">🪽<span>VOLAR</span></div>
   <div class="boton" id="btnG">🤿<span>BUCEAR</span></div>
@@ -2518,7 +2522,7 @@ function tipoRefugioPara(info, bioma, enAgua){
   if (bioma==='pradera'){
     if (tipos.includes('tierra') || tipos.includes('roca')) return 'madriguera';
     if (tipos.includes('volador')) return 'ramas';
-    if (tipos.includes('fuego') || tipos.includes('lucha')) return 'piedras';
+    if (tipos.includes('fuego') || tipos.includes('lucha')) return 'troncoHueco';
     if (tipos.includes('bicho') || tipos.includes('hada')) return 'ramas';
     return 'troncoHueco';
   }
@@ -2556,16 +2560,18 @@ function tipoRefugioPara(info, bioma, enAgua){
     if (tipos.includes('planta')) return 'selvaRaices';
     return 'selvaTronco';
   }
-  if (tipos.includes('bicho')) return 'telarana';
-  if (tipos.includes('volador')) return 'arbol';
-  if (tipos.includes('tierra') || tipos.includes('roca')) return 'madriguera';
+  // Sin refugios antiguos que parecen casas: solo de animal, por bioma
+  if (bioma==='rio') return tipos.includes('agua') ? 'coral'
+    : 'madriguera';
+  if (bioma==='mar') return 'coral';
+  if (bioma==='helada') return 'nieveIglu';
+  if (bioma==='cueva') return 'montanaCueva';
+  if (tipos.includes('bicho') || tipos.includes('volador') ||
+      tipos.includes('hada')) return 'ramas';
+  if (tipos.includes('tierra') || tipos.includes('roca'))
+    return 'madriguera';
   if (tipos.includes('hielo')) return 'nieveIglu';
-  if (bioma==='montana' || bioma==='volcan') return 'piedras';
-  if (bioma==='sabana') return 'tipi';
-  if (bioma==='manglar' || bioma==='bambu') return 'cabana';
-  if (bioma==='isla_volcanica') return 'piedras';
-  if (bioma==='arrecife') return 'coral';
-  return 'nido';
+  return 'troncoHueco';
 }
 // Nivel 2 cuesta ~1.6x y nivel 3 ~2.4x el base (mejora, no reconstruir)
 function costoRefugio(tipo, nivel){
@@ -2758,7 +2764,7 @@ function opcionesCasa(info, bioma, enAgua){
       bioma==='tundra' || bioma==='volcan' || bioma==='isla_volcanica' || bioma==='pantano' ||
       bioma==='montana' || bioma==='bambu' ||
       bioma==='arrecife' || bioma==='manglar' || bioma==='sabana') ? base
-    : (['coral','iglu','telarana'].includes(base) ? base : 'piedras');
+    : base;
   return [
     {tamano:1, tipo:base,    costo:costoRefugio(base,1)},
     {tamano:2, tipo:mediana, costo:costoEscalado(
@@ -2879,17 +2885,31 @@ function dibujarArbolCaido(d, s){
   const desdeCaida = ahora - e.caidaEn;
   ctx.fillStyle='rgba(0,0,0,.22)';
   ctx.beginPath(); ctx.ellipse(10*s,4*s,52*s,11*s,0,0,6.29); ctx.fill();
-  if (desdeCaida < 45000){ // tronco tumbado con copa
-    const giro = Math.min(1, desdeCaida/650);
-    ctx.save(); ctx.rotate(e.dir * giro * 1.45);
-    ctx.fillStyle='#6e5232'; ctx.fillRect(-6*s,-74*s,12*s,74*s);
-    ctx.fillStyle='#8a6238'; ctx.fillRect(-6*s,-74*s,5*s,74*s);
-    ctx.fillStyle = d.tipo==='arbolQuemado' ? '#3a3230' :
-                    d.tipo==='pinoNieve' ? '#2a7040' : '#2fae4e';
-    ctx.beginPath(); ctx.ellipse(0,-86*s,34*s,26*s,0,0,6.29); ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.18)';
-    ctx.beginPath(); ctx.ellipse(-10*s,-94*s,18*s,12*s,0,0,6.29); ctx.fill();
+  if (desdeCaida < 45000){
+    // Sigue con SU sprite: se va cayendo poco a poco, girando desde
+    // la base (lento al principio, rápido al final, con rebote leve
+    // al tocar el suelo) y queda tumbado con su copa.
+    const tCaida = Math.min(1, desdeCaida/1500);
+    let angulo = tCaida*tCaida * 1.45;
+    if (desdeCaida > 1500 && desdeCaida < 2100)
+      angulo -= Math.sin((desdeCaida-1500)/600*Math.PI) * 0.045;
+    ctx.save(); ctx.rotate(e.dir * angulo);
+    const conSprite = (typeof dibujarArbolIA==='function') &&
+      dibujarArbolIA(d, s);
+    if (!conSprite){ // respaldo sin atlas: tronco y copa por código
+      ctx.fillStyle='#6e5232'; ctx.fillRect(-6*s,-74*s,12*s,74*s);
+      ctx.fillStyle='#8a6238'; ctx.fillRect(-6*s,-74*s,5*s,74*s);
+      ctx.fillStyle = d.tipo==='arbolQuemado' ? '#3a3230' :
+                      d.tipo==='pinoNieve' ? '#2a7040' : '#2fae4e';
+      ctx.beginPath(); ctx.ellipse(0,-86*s,34*s,26*s,0,0,6.29); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.18)';
+      ctx.beginPath(); ctx.ellipse(-10*s,-94*s,18*s,12*s,0,0,6.29); ctx.fill();
+    }
     ctx.restore();
+    // Hojas que se sueltan mientras cae
+    if (desdeCaida < 2200 && Math.random() < 0.35)
+      efectosEco.push({x:d.x + e.dir*(20+Math.random()*70),
+        y:d.y-40-Math.random()*60, t:70, icono:'🍃'});
   }
   // Tocón con anillos (y retoñito verde cuando empieza a crecer)
   ctx.fillStyle='#8a6a42'; ctx.fillRect(-11*s,-14*s,22*s,14*s);
@@ -2987,17 +3007,17 @@ function* generarCeldaGen(cx,cy){
       else if (b==='isla_volcanica' && r<0.17) celda.decor.push({tipo:'roca',x,y,s:0.7+rnd()*0.9,b});
       else if (b==='isla_volcanica' && r<0.20) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
       else if ((b==='nieve'||b==='volcan'||b==='desierto') && r<0.16) celda.decor.push({tipo:'acantilado',x,y,s:0.9+rnd()*0.8,b});
-      else if (r<0.175) celda.decor.push({tipo:'tronco',x,y,s:0.8+rnd()*0.5});
+      else if (r<0.175) celda.decor.push({tipo:'pasto',x,y,s:0.7+rnd()*0.6,b}); // sin troncos caídos de decor
       else if (r<0.19) celda.decor.push({tipo:'piedra',x,y,s:0.6+rnd()*0.7,b});
-      else if (b==='pradera' && r<0.30) celda.decor.push({tipo:'flor',x,y,s:1,c:['#ff7eb6','#ffd93d','#ffffff','#c39bff'][i%4]});
-      else if (r<0.34) celda.decor.push({tipo:'pasto',x,y,s:0.7+rnd()*0.7,b});
+      else if (b==='pradera' && r>=0.255 && r<0.275) celda.decor.push({tipo:'flor',x,y,s:0.8,c:['#ff7eb6','#ffd93d','#ffffff','#c39bff'][i%4]});
+      else if (r<0.315) celda.decor.push({tipo:'pasto',x,y,s:0.65+rnd()*0.6,b});
     } else if (r<0.25) celda.decor.push({tipo:'pasto',x,y,s:0.7+rnd()*0.7,b});
   }
   // Parche de hierba alta (se mueve al pasar, como en GBA)
-  if (rnd()<0.42){
+  if (rnd()<0.26){
     const px = cx*CELDA + rnd()*CELDA, py = cy*CELDA + rnd()*CELDA, b = biomaEn(px,py);
     if (['selva','bosque','pradera','sabana','bambu','manglar'].includes(b) && !esCamino(px,py)){
-      for (let j=0;j<14;j++){
+      for (let j=0;j<8;j++){
         const x=px+(rnd()-0.5)*220, y=py+(rnd()-0.5)*150;
         if (['rio','mar','pantano','helada'].includes(biomaEn(x,y))||esCamino(x,y)) continue;
         celda.decor.push({tipo:'hierbaAlta',x,y,s:0.9+rnd()*0.5,b});
@@ -3010,7 +3030,7 @@ function* generarCeldaGen(cx,cy){
     const x = cx*CELDA + rnd()*CELDA, y = cy*CELDA + rnd()*CELDA;
     if (x<0||y<0||x>MUNDO.ancho||y>MUNDO.alto) continue;
     const b = biomaEn(x,y), r = rnd();
-    if (esCamino(x,y) && r<0.8) continue;
+    if (esCamino(x,y)) continue;
     if (ENTRADAS_CUEVA.some(e=>Math.hypot(e.x-x,e.y-y)<90)) continue;
     if (b==='mar'||b==='rio'||b==='pantano'||b==='helada'||b==='arrecife'){
       if (r<0.16) celda.decor.push({tipo:'brilloAgua',x,y,s:0.8+rnd()*0.9});
@@ -3020,8 +3040,8 @@ function* generarCeldaGen(cx,cy){
     }
     if (['pradera','bosque','selva','sabana','bambu','manglar','playa','nieve','tundra','desierto','canon','volcan'].includes(b) && r<0.13)
       celda.decor.push({tipo:'arbusto',x,y,s:0.8+rnd()*0.6,b});
-    else if (b==='pradera' && r<0.30)
-      celda.decor.push({tipo:'flores',x,y,s:0.8+rnd()*0.7,
+    else if (b==='pradera' && r>=0.265 && r<0.285)
+      celda.decor.push({tipo:'flores',x,y,s:0.65+rnd()*0.5,
         c:['#ff7eb6','#ffd93d','#c39bff','#ffffff'][i%4]});
     else if ((b==='selva'||b==='bosque') && r<0.26)
       celda.decor.push({tipo:'helecho',x,y,s:0.8+rnd()*0.7,b});
@@ -3106,7 +3126,6 @@ function* generarCeldaGen(cx,cy){
     lava:['volcan','isla_volcanica'], acacia:['sabana'], bambu:['bambu'],
     arbolManglar:['manglar'], acantilado:['canon','nieve','volcan','desierto'],
     cristalHielo:['glaciar','nieve','tundra'],
-    tronco:['bosque','selva','pradera','sabana','bambu','manglar','playa'],
     piedra:['pradera','bosque','selva','sabana','bambu','manglar','playa',
             'desierto','canon','nieve','tundra','glaciar','volcan',
             'isla_volcanica','montana'],
@@ -3126,21 +3145,41 @@ function* generarCeldaGen(cx,cy){
   const MARGEN_DECOR = {arbolSelva:44,pino:44,arbol:44,pinoNieve:44,acacia:44,
     bambu:40,arbolQuemado:42,cactus:34,roca:38,acantilado:46,palmera:26,
     arbolManglar:24,arbusto:26,tronco:28,piedra:26,rocaMusgo:26};
+  // Filtro de terrenos: cada elemento solo donde va. Nada en agua,
+  // puentes, caminos, bocas de cueva, bordes de acantilado ni
+  // encimado con otro elemento grande.
+  const GRANDES = ['arbolSelva','pino','arbol','pinoNieve','acacia',
+    'bambu','arbolQuemado','cactus','roca','acantilado','palmera',
+    'arbolManglar','arbusto','piedra','rocaMusgo'];
   celda.decor = celda.decor.filter(d=>{
     const bReal = biomaEn(d.x, d.y);
     const permitidos = BIOMAS_DECOR[d.tipo];
     if (permitidos && !permitidos.includes(bReal)) return false;
     if (DECOR_AGUA.includes(d.tipo)) return esAgua(d.x, d.y) && !esPuente(d.x, d.y);
     if (esAgua(d.x, d.y) || esPuente(d.x, d.y)) return false; // nada en agua/puente
+    if (d.tipo!=='pasto' && esCamino(d.x, d.y)) return false;
+    if (ENTRADAS_CUEVA.some(e=>Math.hypot(e.x-d.x,e.y-d.y)<95)) return false;
     d.b = bReal; // el sprite (nevado/musgo/etc.) según el bioma de verdad
     const margen = MARGEN_DECOR[d.tipo] || 14;
     for (let a=0; a<8; a++){
       const ang = a * Math.PI / 4;
-      if (esAgua(d.x + Math.cos(ang)*margen, d.y + Math.sin(ang)*margen))
-        return false; // la base no toca el agua
+      const mx = d.x + Math.cos(ang)*margen, my = d.y + Math.sin(ang)*margen;
+      if (esAgua(mx, my)) return false; // la base no toca el agua
+      if (GRANDES.includes(d.tipo) && alturaEn(mx,my)!==alturaEn(d.x,d.y))
+        return false; // ni colgando del borde del acantilado
     }
     return true;
   });
+  // Sin encimes: los grandes se quedan, lo que caiga encima se va
+  const puestos = [];
+  celda.decor = celda.decor
+    .slice().sort((a,b)=>(GRANDES.includes(b.tipo)?1:0)-(GRANDES.includes(a.tipo)?1:0))
+    .filter(d=>{
+      if (d.tipo==='pasto' || d.tipo==='hierbaAlta') return true;
+      const minD = GRANDES.includes(d.tipo) ? 58 : 30;
+      if (puestos.some(o=>Math.hypot(o.x-d.x,o.y-d.y)<minD)) return false;
+      puestos.push(d); return true;
+    });
   yield;
   for (const d of celda.decor){
     if (['arbolSelva','pino','arbol','cactus','pinoNieve','palmera','roca','acantilado','acacia','bambu','arbolManglar','arbolQuemado','arbusto'].includes(d.tipo))
@@ -4988,7 +5027,7 @@ function ponerIcono(c, icono, frames){
 }
 function narrarEco(texto){
   if (narracionEcoCd>0) return;
-  narracionEcoCd = 1500; // ~25 s entre crónicas de la naturaleza
+  narracionEcoCd = 5400; // ~90 s entre crónicas: que no tapen
   narrar(texto);
 }
 function idPorNombre(nombre){
@@ -7106,6 +7145,7 @@ addEventListener('keydown',e=>{
   if (e.key.toLowerCase()==='z') dormir();
   if (e.key.toLowerCase()==='e') excavar();
   if (e.key.toLowerCase()==='r') accionRefugio();
+  if (e.key.toLowerCase()==='t') accionEntrarRefugio();
   if (e.key.toLowerCase()==='i') alternarInventario();
   if (e.key.toLowerCase()==='f') interactuar();
   if (e.key.toLowerCase()==='v') alternarVuelo();
@@ -7134,7 +7174,25 @@ function boton(id,fn){ const el=document.getElementById(id);
   el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(jugando)fn();});
   el.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();},{passive:false}); }
 boton('btnF',interactuar);
-boton('btnA',atacar); boton('btnB',comer); boton('btnZ',dormir); boton('btnS',saltar); boton('btnE',excavar); boton('btnQ',ciclarAtaque); boton('btnR',accionRefugio); boton('btnI',alternarInventario); boton('btnV',alternarVuelo); boton('btnG',alternarBuceo);
+// ⛶ Modo pantalla completa: botón arriba junto al minimapa.
+// En el móvil también intenta girar a horizontal.
+async function alternarPantallaCompleta(){
+  try {
+    if (document.fullscreenElement){ await document.exitFullscreen(); return; }
+    await document.documentElement.requestFullscreen();
+    try { await screen.orientation.lock('landscape'); } catch(e){}
+  } catch(e){
+    narrar('⛶ Tu navegador no dejó pantalla completa aquí.');
+  }
+}
+document.getElementById('btnPantalla')?.addEventListener('click',
+  alternarPantallaCompleta);
+document.addEventListener('fullscreenchange',()=>{
+  const b = document.getElementById('btnPantalla');
+  if (b) b.textContent = document.fullscreenElement ? '🗗' : '⛶';
+  if (typeof revisarOrientacion==='function') revisarOrientacion();
+});
+boton('btnA',atacar); boton('btnB',comer); boton('btnZ',dormir); boton('btnS',saltar); boton('btnE',excavar); boton('btnQ',ciclarAtaque); boton('btnR',accionRefugio); boton('btnEntrar',accionEntrarRefugio); boton('btnI',alternarInventario); boton('btnV',alternarVuelo); boton('btnG',alternarBuceo);
 if ('ontouchstart' in window) document.body.classList.add('tactil');
 
 // Aviso de girar el teléfono (solo en vertical, se puede saltar)
@@ -7153,20 +7211,23 @@ addEventListener('resize',revisarOrientacion); revisarOrientacion();
 const cajaNarracion = document.getElementById('narracion');
 let colaNarracion = [], narrando = false;
 function narrar(texto){
-  colaNarracion.push(texto);
+  // Sin cola de textos tapando la pantalla: solo el último mensaje,
+  // corto. Los de ecología/documental casi no salen (narrarEco).
+  colaNarracion = [texto];
   if (!narrando) siguienteNarracion();
+  else { cajaNarracion.textContent = texto; }
 }
 function siguienteNarracion(){
   const texto = colaNarracion.shift();
   if (!texto){ narrando=false; cajaNarracion.style.opacity=0; return; }
   narrando = true; cajaNarracion.textContent = texto; cajaNarracion.style.opacity = 1;
-  setTimeout(siguienteNarracion, Math.max(2600, texto.length*55));
+  setTimeout(siguienteNarracion, Math.min(3400, Math.max(1500, texto.length*32)));
 }
 const cajaBioma = document.getElementById('bioma');
 let biomaTimer = null;
 function anunciarBioma(nombre){
   cajaBioma.textContent = nombre; cajaBioma.style.opacity = 1;
-  clearTimeout(biomaTimer); biomaTimer = setTimeout(()=>cajaBioma.style.opacity=0, 2600);
+  clearTimeout(biomaTimer); biomaTimer = setTimeout(()=>cajaBioma.style.opacity=0, 1500);
 }
 
 // ---------- Acciones ----------
@@ -7756,8 +7817,10 @@ function atacar(){
     return;
   }
   const [vx,vy] = DIRV[jugador.dir];
-  // 💨 Placaje y golpes físicos: te lanzas hacia adelante de verdad
-  if (['melee','dash','spin','shove'].includes(atk.kind) || atk.cat==='fisico')
+  // 💨 Placaje y golpes físicos: te lanzas hacia adelante de verdad.
+  // 👊 Golpe (sin tipo) NO: solo es el golpe, sin impulso.
+  if (atk.n!=='Golpe' &&
+      (['melee','dash','spin','shove'].includes(atk.kind) || atk.cat==='fisico'))
     jugador.embestida = {vx, vy, t:14, fuerza: atk.kind==='dash' ? 11 : 8};
   const tam = factorTamano(infoJ||{});
   const alrededor = ['nova','aura','orbit','spin','shove','vortex','stun','trail']
@@ -8140,6 +8203,21 @@ function refugioPropioCerca(radio){
   const r = jugador.refugio;
   return r && Math.hypot(r.x-jugador.x,r.y-jugador.y)<(radio||95) ? r : null;
 }
+function refugioCercaParaEntrar(){
+  if (jugador.dentroCasa) return casaActual();
+  const propio = refugioPropioCerca(130);
+  if (propio) return propio;
+  return refugios.find(r=>r.salvaje &&
+    Math.hypot(r.x-jugador.x,r.y-jugador.y)<110) || null;
+}
+// 🚪 Botón aparte para entrar/salir de refugios (tecla T)
+function accionEntrarRefugio(){
+  if (!jugando || jugador.dormido || evolucionando!==0) return;
+  if (jugador.dentroCasa){ salirCasa(); return; }
+  const r = refugioCercaParaEntrar();
+  if (r){ entrarCasa(r); return; }
+  narrar('🚪 Acércate a un refugio para entrar.');
+}
 function accionRefugio(){
   if (!jugando || jugador.dormido || evolucionando!==0) return;
   if (jugador.volando){ narrar('🪽 Tu refugio se construye en tierra (o coral nadando). Aterriza con V.'); return; }
@@ -8147,12 +8225,10 @@ function accionRefugio(){
     narrar('🏠 Estás construyendo… quédate cerca hasta terminar (o aléjate para cancelar y recuperar materiales).');
     return;
   }
-  if (jugador.dentroCasa){ salirCasa(); return; }
-  const propio = refugioPropioCerca(130);
-  if (propio){ entrarCasa(); return; } // 🏠 métete a tu casa
-  const ajeno = refugios.find(r=>r.salvaje &&
-    Math.hypot(r.x-jugador.x,r.y-jugador.y)<95);
-  if (ajeno){ entrarCasa(ajeno); return; } // 🏠 métete al refugio ajeno
+  if (jugador.dentroCasa || refugioCercaParaEntrar()){
+    narrar('🚪 Para entrar o salir del refugio usa el botón 🚪 ENTRAR (tecla T). El 🏠 es para construir.');
+    return;
+  }
   if (enCueva){ narrar('🏠 Bajo tierra ya tienes la red de cuevas. Tu refugio se construye en la superficie.'); return; }
   const info = infoEspecie(especieJugador);
   const bioma = biomaEn(jugador.x,jugador.y);
@@ -8201,7 +8277,7 @@ function defensoresDeRefugio(r){
   return [...duenos, ...manada];
 }
 function entrarCasa(refugio){
-  const r = refugio || refugioPropioCerca(130);
+  const r = normalizarRefugio(refugio || refugioPropioCerca(130));
   if (!r || jugador.dentroCasa) return false;
   jugador.dentroCasa = true; jugador.enRefugio = true;
   jugador.casaActual = r;
@@ -8382,7 +8458,8 @@ function dibujarInteriorCasa(W,H,ahora){
   }
   ctx.lineCap='butt';
   // Suelo de tierra/paja/arena
-  ctx.fillStyle = it.suelo; ctx.beginPath(); ctx.ellipse(0,30,192,118,0,0,6.29); ctx.fill();
+  ctx.fillStyle = it.suelo; ctx.beginPath();
+  ctx.ellipse(0,26,176,106,0,0,6.29); ctx.fill();
   // Piso de tu imagen según tamaño: tierra / ramas / piedra; en
   // bosque, raíces / madera / tocón / nido según tu casa
   const tipoBosqueInt = (typeof tipoBosqueCasa==='function')
@@ -8449,23 +8526,28 @@ function dibujarInteriorCasa(W,H,ahora){
     : INTERIORES_PEPENO_POS[CASAS_3_TIPOS[tamanoCasa(r)].interior];
   if (pisoCasa && imgPisoCasa && imgPisoCasa.complete &&
       imgPisoCasa.naturalWidth){
-    ctx.save(); ctx.beginPath(); ctx.ellipse(0,30,192,118,0,0,6.29); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0,26,176,106,0,0,6.29); ctx.clip();
     const prevPiso = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(imgPisoCasa, pisoCasa[0]*320, pisoCasa[1]*240,
-                  320, 240, -192, -88, 384, 236);
+    // Cubrir el piso sin estirar: recorte centrado de la imagen
+    ctx.drawImage(imgPisoCasa, pisoCasa[0]*320+14, pisoCasa[1]*240+32,
+                  292, 176, -176, -80, 352, 212);
     ctx.imageSmoothingEnabled = prevPiso;
     ctx.restore();
   }
   ctx.fillStyle = 'rgba(0,0,0,.10)';
   for (let i=0;i<26;i++){
     const px = ((i*67)%300)-150, py = 26+(((i*41)%140)-70);
-    if ((px/192)**2 + ((py-30)/118)**2 < 0.92) ctx.fillRect(px,py,9,3);
+    if ((px/176)**2 + ((py-26)/106)**2 < 0.92) ctx.fillRect(px,py,9,3);
   }
+  ctx.strokeStyle = it.pared2; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(0,26,176,106,0,0,6.29); ctx.stroke();
   const fC = factorCuartos(r);
   const conCuartos = tamanoCasa(r) >= 2;
   if (conCuartos){
-    // Piso de cada cuarto con tu imagen + paredes con pasillos
+    // Piso de cada cuarto con tu imagen + paredes con pasillos,
+    // recortado al óvalo del piso para que no se salga
+    ctx.save(); ctx.beginPath(); ctx.ellipse(0,26,176,106,0,0,6.29); ctx.clip();
     for (const c of Object.values(cuartosCasa(r))){
       const pc = tipoSabanaInt ? SABANA_INTERIORES_POS[tipoSabanaInt]
         : tipoManglarInt ? MANGLAR_INTERIORES_POS[tipoManglarInt]
@@ -8489,6 +8571,7 @@ function dibujarInteriorCasa(W,H,ahora){
         ctx.imageSmoothingEnabled = prevP;
       }
     }
+    ctx.restore();
     ctx.strokeStyle = it.pared2; ctx.lineWidth = 9; ctx.lineCap='round';
     for (const [px1, py1, px2, py2] of paredesCasa(r)){
       ctx.beginPath(); ctx.moveTo(px1, py1);
@@ -10173,8 +10256,6 @@ function contextoInteraccion(){
     const m = muebleCasaCerca();
     return m ? {tipo:'casa', icono:m.icono, texto:m.texto} : null;
   }
-  if (typeof refugioPropioCerca==='function' && refugioPropioCerca(120))
-    return {tipo:'entrarCasa', icono:'🏠', texto:'Entrar a tu casa'};
   const c = salvajeCercano(115);
   if (c) return {tipo:'salvaje', icono:'💬', texto:'Hablar', c};
   const roca = decorCercano(DECOR_ROCA, 92);
@@ -10601,6 +10682,9 @@ function actualizarInteracciones(dt){
     interCd = 12;
     const btn = document.getElementById('btnF');
     ultimoContextoInteraccion = contextoInteraccion();
+    const btnEntrar = document.getElementById('btnEntrar');
+    if (btnEntrar) btnEntrar.innerHTML = jugador.dentroCasa
+      ? '🚪<span>SALIR</span>' : '🚪<span>ENTRAR</span>';
     if (btn && ultimoContextoInteraccion)
       btn.innerHTML = ultimoContextoInteraccion.icono + '<span>' +
         ultimoContextoInteraccion.texto.toUpperCase() + '</span>';
@@ -12149,8 +12233,8 @@ function dibujarCofrePepeno(x, y, ancho, abierto){
   ctx.imageSmoothingEnabled = prev;
   return true;
 }
-const DECOR_TODO_IA = {flor:['flores',54], flores:['flores',74],
-  tronco:['tronco',86], hueso:['huesos',72], concha:['conchas',62],
+const DECOR_TODO_IA = {flor:['flores',38], flores:['flores',50],
+  hueso:['huesos',72], concha:['conchas',62],
   nenufar:['nenufar',76], junco:['juncos',64],
   cristal:['cristal',58], cristalHielo:['cristal',58]};
 const COMIDA_TODO_IA = {baya_azul:'bayas', baya_roja:'bayas', baya_dorada:'bayas',
@@ -12159,9 +12243,18 @@ const COMIDA_TODO_IA = {baya_azul:'bayas', baya_roja:'bayas', baya_dorada:'bayas
 const MATERIAL_TODO_IA = {hueso:'huesos', concha:'conchas',
   tronco:'tronco',
   oro:'gemas', gema:'gemas', cristal_mineral:'cristal', fosil_mineral:'huesos'};
-const REFUGIO_TODO_IA = {nido:'nido', iglu:'iglu', cabana:'cabana', tipi:'tipi',
-  telarana:'telarana', madriguera:'madriguera',
-  piedras:'roca', huesos:'huesos'};
+const REFUGIO_TODO_IA = {}; // fuera sprites viejos que parecían casas
+// Refugios guardados de antes con tipo viejo: se convierten al de
+// animal de su bioma, para que no se vea ninguna casa antigua.
+const REFUGIOS_VIEJOS = ['nido','iglu','cabana','tipi','telarana',
+  'arbol','huesos','piedras'];
+function normalizarRefugio(r){
+  if (r && REFUGIOS_VIEJOS.includes(r.tipo)){
+    r.tipo = tipoRefugioPara({tipos:[], nada:0}, r.bioma || 'pradera',
+                             r.tipo==='coral');
+  }
+  return r;
+}
 function dibujarDecor(d, camX, camY){
   const x=d.x-camX, y=d.y-camY;
   let s=d.s;
@@ -12623,6 +12716,7 @@ function dibujarMaterialNodo(n,camX,camY){
   ctx.textAlign='left';
 }
 function dibujarRefugio(r,camX,camY){
+  normalizarRefugio(r);
   const x=r.x-camX, y=r.y-camY, esc=0.72+r.nivel*0.1;
   ctx.fillStyle='rgba(0,0,0,.24)'; ctx.beginPath();
   ctx.ellipse(x+4,y+7,58*esc,16*esc,0,0,6.29); ctx.fill();
@@ -13344,7 +13438,7 @@ function dibujarCriatura(c,camX,camY,t){
       ctx.textAlign='left';
     }
     const distJ = Math.hypot(jugador.x-c.x, jugador.y-c.y);
-    if (distJ<210){ // nombre visible al acercarte
+    if (distJ<115){ // nombre solo muy cerca, que no tape
       ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
       const estrella = (c.info.rareza==='legendario'||c.info.rareza==='mitico') ? ' ✨'
                      : c.info.rareza==='raro' ? ' ⭐' : '';
@@ -15518,10 +15612,10 @@ function paso(ahora){
 // con joystick (izquierda), HUD (arriba izquierda) ni minimapa
 // (arriba derecha: la fila más alta queda bajo él en horizontal).
 const ORDEN_BOTONES = ['btnA','btnF','btnS','btnB','btnQ','btnI','btnZ',
-                       'btnE','btnV','btnG','btnR'];
+                       'btnE','btnV','btnG','btnR','btnEntrar'];
 const RANURAS_BOTONES = [ // [right, bottom] en orden de pulgar
   [14,80],[84,10],[84,80],[14,10],[154,10],[154,80],
-  [14,150],[84,150],[154,150],[224,10],[224,80]];
+  [14,150],[84,150],[154,150],[224,10],[224,80],[224,150]];
 function tamanoBoton(id){ return (id==='btnA' || id==='btnF') ? 68 : 62; }
 // Regla pura y comprobable: estado -> botones visibles en orden.
 function botonesVisiblesContexto(e){
@@ -15533,6 +15627,7 @@ function botonesVisiblesContexto(e){
   if (e.volando || (e.vuela && !e.enCueva)) v.add('btnV');
   if (e.buceando || e.enAgua) v.add('btnG'); // 🌊 todos se hunden en el mar
   if (e.interactuable) v.add('btnF');
+  if (e.entrar) v.add('btnEntrar');
   return ORDEN_BOTONES.filter(id=>v.has(id));
 }
 let ultimoContextoInteraccion = null;
@@ -15578,6 +15673,8 @@ function estadoBotonesJugador(){
     comida: jugando ? comidaDisponibleJugador() : false,
     refugio: jugando ? refugioDisponibleJugador() : false,
     interactuable: !!ultimoContextoInteraccion,
+    entrar: jugando && typeof refugioCercaParaEntrar==='function' &&
+      !!refugioCercaParaEntrar(),
   };
 }
 let firmaBotones = '';

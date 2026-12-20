@@ -1,5 +1,18 @@
 ## 🏠🫐🌫️ Casas de todos los biomas + bayas + neblina/mapa (2026-12-20, SIN SUBIR)
 
+## 🌍🚪⛶ Terrenos, pantalla limpia y botón ENTRAR (2026-12-20)
+
+- Fuera refugios antiguos que parecen casas (cabaña, tipi, iglú
+  genérico, nido/telaraña viejos): solo refugios de animal por
+  bioma, y los guardados viejos se convierten solos.
+- Menos flores y terreno sin saturar; sin troncos caídos de
+  decoración; todos los elementos solo en su bioma, sin agua,
+  caminos, cuevas, bordes de acantilado ni encimes.
+- El árbol derribado cae con su mismo sprite, poco a poco.
+- Menos textos tapando la pantalla; botón 🚪 ENTRAR/SALIR aparte
+  (tecla T), 🏠 solo construir; Golpe sin impulso; modo pantalla
+  completa ⛶; pisos de casas dentro de la pared.
+
 ## 🏠💢🎒 Casas de todos los biomas + HUD inventario/cofre + refugios ajenos (2026-12-20)
 
 - Casas de volcán, pantano, montaña, bambú, arrecife, manglar y sabana (4 tipos x 3 niveles + interior, solo en su bioma); isla volcánica usa las del volcán y archipiélago las de playa. Ya todos los biomas tienen refugio.
