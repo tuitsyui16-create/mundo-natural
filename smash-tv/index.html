@@ -5,6 +5,7 @@
 #juego{width:min(100vw,calc((100vh - 150px)*4/3));aspect-ratio:4/3;margin:auto;background:#000;position:relative;overflow:hidden;touch-action:none}
 #codigo{font-size:34px;font-weight:bold;color:#ffd93d;padding:8px}
 #juego:fullscreen{width:min(100vw,133.33vh);height:min(100vh,75vw);background:#000}
+.etiqueta{position:absolute;transform:translate(-50%,-100%);background:rgba(0,0,0,.55);color:#fff;font-weight:bold;padding:2px 10px;border-radius:10px;pointer-events:none;font-size:18px;z-index:5}
 </style></head><body>
 <div id="codigo">Cargando Smash Chiikawa…</div><button id="pantalla" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#ffd93d;font-weight:bold">⛶ Pantalla completa</button> <button id="empezar" style="font-size:24px;padding:10px 26px;border-radius:14px;border:0;background:#ff8fb2;font-weight:bold">🚩 EMPEZAR</button> <button id="transmitir" style="font-size:22px;padding:10px 22px;border-radius:14px;border:0;background:#8be26a;font-weight:bold">📺 Transmitir a la TV por WiFi</button><div id="lista" style="font-size:24px;padding:8px;color:#8be26a">Jugadores: nadie todavía</div><div id="juego"></div>
 <script src="https://cdn.jsdelivr.net/npm/@turbowarp/scaffolding@0.4.0/dist/scaffolding-min.js"></script>
@@ -24,12 +25,12 @@ for(let i=0;i<bin.length;i++)datos[i]=bin.charCodeAt(i);
 document.getElementById('codigo').textContent='Abriendo tu juego…';
 scaffolding.loadProject(datos.buffer).then(()=>{scaffolding.greenFlag();
 mostrarConectados();}).catch(e=>{document.getElementById('codigo').textContent='Error: '+e.message;});
-const codigo='CHIIKAWA'+Math.floor(1000+Math.random()*9000);
+const codigo='CHIIKAWA-TV-PEPE';
 const peer=new Peer(codigo);let jugadores=0;const conectados=[];
 function mostrarConectados(){
   document.getElementById('lista').textContent='Jugadores: '+
   (conectados.length?conectados.map(n=>'🎮 J'+n[0]+(n[1]?' '+n[1]:'')).join(' · '):'nadie todavía');
-  document.getElementById('codigo').textContent='📺 Código: '+codigo+
+  document.getElementById('codigo').textContent='📺 TV lista, el control se conecta solo'+
   ' · Conectados: '+(conectados.length?conectados.map(n=>'J'+n[0]+(n[1]?' '+n[1]:'')).join(', '):'nadie todavía');
 }
 peer.on('open',mostrarConectados);
@@ -58,5 +59,18 @@ document.getElementById('pantalla').onclick=async()=>{
   setTimeout(()=>scaffolding.relayout&&scaffolding.relayout(),300);
 };
 addEventListener('resize',()=>scaffolding.relayout&&scaffolding.relayout());
+const etiquetas=[0,1,2,3].map(()=>{const d=document.createElement('div');
+d.className='etiqueta';d.style.display='none';
+document.getElementById('juego').appendChild(d);return d;});
+setInterval(()=>{
+  const caja=document.getElementById('juego').getBoundingClientRect();
+  conectados.forEach(n=>{
+    const t=scaffolding.vm.runtime.targets.find(t=>t.sprite&&t.sprite.name==='Jugador '+n[0]);
+    const e=etiquetas[n[0]-1]; if(!t||!n[1]){e.style.display='none';return;}
+    e.textContent=n[1]; e.style.display='block';
+    e.style.left=((t.x+240)/480*caja.width)+'px';
+    e.style.top=((180-t.y)/360*caja.height-34)+'px';
+  });
+},120);
 addEventListener('keydown',e=>{if(e.key==='Enter')scaffolding.greenFlag();});
 </script></body></html>

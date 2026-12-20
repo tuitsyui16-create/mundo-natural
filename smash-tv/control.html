@@ -3,12 +3,15 @@
 <title>Control Smash Chiikawa</title>
 <style>body{margin:0;background:#1a1030;color:#fff;font-family:sans-serif;text-align:center;touch-action:none}
 input{font-size:24px;padding:10px;border-radius:12px;text-align:center;text-transform:uppercase}
+button{transition:transform .06s,filter .06s}button:active{transform:scale(.88);filter:brightness(1.5)}
+@media (orientation:portrait){body{transform:rotate(0)}}
 button{font-size:22px;padding:14px 22px;border-radius:16px;border:0;background:#ff8fb2;font-weight:bold}
+body{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
 .pad{display:grid;grid-template-columns:repeat(3,90px);gap:8px;justify-content:center;margin:16px}
 .pad button{height:80px;background:#3a2a6a;color:#fff}.acciones button{margin:8px;height:90px;width:130px}
 #estado{font-size:24px;padding:12px;color:#ffd93d}</style></head><body>
-<div id="estado">Escribe el código de la TV</div>
-<input id="nombre" placeholder="Tu nombre" maxlength="14"><br><br><input id="codigo" placeholder="CHIIKAWA1234"><button id="entrar">Entrar 🎮</button>
+<div id="estado">Toca Entrar y se conecta solo a la TV 📺</div>
+<input id="nombre" placeholder="Tu nombre" maxlength="14"><br><br><button id="entrar">Entrar a la TV 🎮</button>
 <div class="pad"><span></span><button data-b="2">⬆️</button><span></span>
 <button data-b="0">⬅️</button><button data-b="3">⬇️</button><button data-b="1">➡️</button></div>
 <div id="anfitrion" style="display:none"><button id="start">🚩 Empezar partida</button></div>
@@ -18,7 +21,7 @@ button{font-size:22px;padding:14px 22px;border-radius:16px;border:0;background:#
 <script>let conn=null;
 document.getElementById('entrar').onclick=()=>{const peer=new Peer();
 document.getElementById('estado').textContent='Conectando…';
-peer.on('open',()=>{conn=peer.connect(document.getElementById('codigo').value.trim().toUpperCase(),{reliable:true});
+peer.on('open',()=>{conn=peer.connect('CHIIKAWA-TV-PEPE',{reliable:true});
 conn.on('data',m=>{document.getElementById('estado').textContent='🎮 Eres el Jugador '+m.jugador+(m.anfitrion?' · tú controlas la pantalla 👑':'');
 if(m.anfitrion)document.getElementById('anfitrion').style.display='block';});
 conn.on('open',()=>{document.getElementById('estado').textContent='Conectado a la TV ✅';
