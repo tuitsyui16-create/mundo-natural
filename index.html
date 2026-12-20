@@ -2344,7 +2344,7 @@ function* generarCeldaGen(cx,cy){
   const rnd = rngCelda(cx,cy);
   const celda = {decor:[], arbustos:[], solidos:[], comidas:[], materiales:[]};
   const cercaSpawn = (x,y)=>ENTORNOS.some(e=>Math.hypot(e.x-x,e.y-y)<170);
-  for (let i=0;i<15;i++){
+  for (let i=0;i<7;i++){
     if (i%6===5) yield; // ⚡ pedazo de decor: cede el frame
     const x = cx*CELDA + rnd()*CELDA, y = cy*CELDA + rnd()*CELDA;
     if (x<0||y<0||x>MUNDO.ancho||y>MUNDO.alto) continue;
@@ -2496,7 +2496,7 @@ function* generarCeldaGen(cx,cy){
   }
   // Arbustos de bayas de la celda (densidad según bioma)
   yield;
-  for (let i=0;i<5;i++){
+  for (let i=0;i<2;i++){
     const x = cx*CELDA + 40 + rnd()*(CELDA-80), y = cy*CELDA + 40 + rnd()*(CELDA-80);
     if (x<40||y<40||x>MUNDO.ancho-40||y>MUNDO.alto-40) continue;
     const b = biomaEn(x,y); if (['mar','rio','pantano','helada','volcan','arrecife','glaciar','canon'].includes(b)) continue;
@@ -9003,16 +9003,17 @@ function pintarPisoLimpio(g,bId){
     return true;
   }
   if(!PISO_IMG||!PISO_IMG.complete||!PISO_IMG.naturalWidth) return false;
-  // tile espejado 2x2: sin costuras ni cuadrícula
-  g.save(); g.globalAlpha=.62;
-  try{ g.filter='grayscale(1) brightness(1.55) contrast(.92)'; }catch(e){}
-  g.drawImage(PISO_IMG,0,0,64,64);
-  g.save(); g.translate(128,0); g.scale(-1,1); g.drawImage(PISO_IMG,0,0,64,64); g.restore();
-  g.save(); g.translate(0,128); g.scale(1,-1); g.drawImage(PISO_IMG,0,0,64,64); g.restore();
-  g.save(); g.translate(128,128); g.scale(-1,-1); g.drawImage(PISO_IMG,0,0,64,64); g.restore();
-  g.restore();
-  g.globalCompositeOperation='multiply'; g.globalAlpha=.55;
-  g.fillStyle=b.suelo; g.fillRect(0,0,128,128);
+  // piso tal cual la imagen, a tamaño completo y bien visible
+  g.drawImage(PISO_IMG,0,0,128,128);
+  if(bId==='selva'||bId==='bosque'||bId==='manglar'||bId==='bambu'){
+    g.globalCompositeOperation='multiply'; g.globalAlpha=.5;
+    g.fillStyle=b.suelo; g.fillRect(0,0,128,128);
+  } else if(bId!=='pradera'){
+    // nieve blanca, arena, volcán, tundra…: tinte fuerte del bioma
+    g.globalAlpha=bId==='nieve'||bId==='glaciar'?.88:.72;
+    g.fillStyle=b.suelo; g.fillRect(0,0,128,128);
+    g.globalAlpha=.35; g.drawImage(PISO_IMG,0,0,128,128);
+  }
   g.globalCompositeOperation='source-over'; g.globalAlpha=1;
   return true;
 }
