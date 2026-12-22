@@ -3379,6 +3379,48 @@ function* generarCeldaGen(cx,cy){
     else if (b==='isla_volcanica' && r<0.44)
       celda.decor.push({tipo:'concha',x,y,s:0.8+rnd()*0.7,c:'#fff3d6'});
   }
+  // Bosquetes organicos (idea de Claude, corregida): nucleos irregulares
+  // del arbol propio de cada bioma. RNG aparte para no mover la semilla de
+  // recursos/arbustos, todo dentro de su celda (nada desaparece en la
+  // orilla), densidad moderada para no trabar ni encerrar al jugador.
+  {
+    const TIPO_BOSQUETE = {selva:'arbolSelva',bosque:'pino',pradera:'arbol',
+      playa:'palmera',nieve:'pinoNieve',sabana:'acacia',bambu:'bambu',
+      manglar:'arbolManglar',pantano:'arbolManglar',montana:'pino',
+      glaciar:'pinoNieve',tundra:'pinoNieve',volcan:'arbolQuemado',
+      isla_volcanica:'arbolQuemado',desierto:'cactus',canon:'cactus'};
+    const PROB_BOSQUETE = {selva:.8,bosque:.8,bambu:.75,manglar:.75,
+      pradera:.55,pantano:.55,sabana:.4,playa:.4,montana:.4,nieve:.4,
+      tundra:.3,glaciar:.3,desierto:.22,canon:.22,volcan:.22,isla_volcanica:.22};
+    const rngB = rngCelda(cx*3+11, cy*5+7);
+    const arbolesCelda = celda.decor.filter(d=>
+      ['arbol','arbolSelva','arbolManglar','pino','pinoNieve','palmera',
+       'acacia','bambu','cactus','arbolQuemado'].includes(d.tipo));
+    const grupos = (rngB()<0.35 ? 2 : 1);
+    for (let g=0; g<grupos; g++){
+      const ax=cx*CELDA+110+rngB()*(CELDA-220);
+      const ay=cy*CELDA+110+rngB()*(CELDA-220);
+      const base=biomaEn(ax,ay), tipo=TIPO_BOSQUETE[base];
+      if (!tipo || rngB()>(PROB_BOSQUETE[base]||0)) continue;
+      if (esAgua(ax,ay)||esCamino(ax,ay)||esPuente(ax,ay)||esRampa(ax,ay)) continue;
+      if (ENTORNOS.some(e=>Math.hypot(e.x-ax,e.y-ay)<170)) continue;
+      const cantidad=3+Math.floor(rngB()*3), altBase=alturaEn(ax,ay);
+      for (let k=0;k<cantidad;k++){
+        const ang=rngB()*Math.PI*2, radio=30+Math.sqrt(rngB())*95;
+        const x=ax+Math.cos(ang)*radio, y=ay+Math.sin(ang)*radio;
+        if (x<cx*CELDA+52||x>=(cx+1)*CELDA-52||
+            y<cy*CELDA+52||y>=(cy+1)*CELDA-52) continue;
+        if (biomaEn(x,y)!==base||esAgua(x,y)||esCamino(x,y)||
+            esPuente(x,y)||esRampa(x,y)||alturaEn(x,y)!==altBase||
+            alturaEn(x,y)!==alturaEn(x,y+56)) continue;
+        if (ENTORNOS.some(e=>Math.hypot(e.x-x,e.y-y)<150)) continue;
+        if (ENTRADAS_CUEVA.some(e=>Math.hypot(e.x-x,e.y-y)<130)) continue;
+        if (arbolesCelda.some(d=>Math.hypot(d.x-x,d.y-y)<62)) continue;
+        const nuevo={tipo,x,y,s:0.95+rngB()*0.5,b:base,grupoBosque:true};
+        celda.decor.push(nuevo); arbolesCelda.push(nuevo);
+      }
+    }
+  }
   // Borde de arboles redondos en filas, como la referencia: donde el bosque
   // o la selva tocan otro ambiente (y en el limite del mundo) se forma una
   // hilera densa con colision. Nunca sobre caminos, agua, spawns ni cuevas,
