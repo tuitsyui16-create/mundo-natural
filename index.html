@@ -805,7 +805,7 @@ function animVueloDe(info){
 // profunda solo si sabe nadar (aterriza nadando). Bajo tierra, no.
 function puedeAterrizarEn(x, y, id){
   if (typeof enCueva !== 'undefined' && enCueva) return false;
-  if (x < 30 || y < 40 || x > 43170 || y > 32370) return false;
+  if (x < 30 || y < 40 || x > MUNDO.ancho-30 || y > MUNDO.alto-30) return false;
   if (esAguaProfunda(x, y)) return nivelNadoId(id) > 0;
   return true;
 }
@@ -1195,7 +1195,7 @@ Object.assign(RELOADED_SUELOS, {
 /* Transición entre biomas con el patrón REAL del vecino (tile bck_*
    generado) desvanecido con degradado, en vez de un velo de color. */
 let _canvasTransicion = null;
-function dibujarTransicionTerreno(nb, tx, ty, px, py, dx, dy){
+function dibujarTransicionTerreno(nb, tx, ty, px, py, dx, dy, anillo){
   if (!_canvasTransicion){
     _canvasTransicion = document.createElement('canvas');
     _canvasTransicion.width = _canvasTransicion.height = 32;
@@ -1206,11 +1206,29 @@ function dibujarTransicionTerreno(nb, tx, ty, px, py, dx, dy){
   const sx = (((tx%4)+4)%4)*32, sy = (((ty%4)+4)%4)*32;
   tg.drawImage(patronPasto(nb), sx, sy, 32, 32, 0, 0, 32, 32);
   tg.globalCompositeOperation = 'destination-in';
-  const grad = tg.createLinearGradient(
-    dx<0?0:dx>0?32:16, dy<0?0:dy>0?32:16,
-    dx<0?32:dx>0?0:16, dy<0?32:dy>0?0:16);
-  grad.addColorStop(0, 'rgba(0,0,0,.88)');
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  // Alfa CONTINUA entre tiles: en el borde exacto la mezcla es 50/50
+  // (antes .88 de cada lado: los colores se invertían al cruzar y en
+  // las esquinas se apilaban varios fundidos = manchas/cuadros raros).
+  // Tile de borde: .50 en el borde -> .18 adentro; segundo anillo:
+  // .18 en su borde -> 0, así no hay salto en ninguna costura.
+  let grad;
+  if (dx && dy){ // esquina diagonal: fundido radial desde la esquina
+    const cxE = dx<0?0:32, cyE = dy<0?0:32;
+    grad = tg.createRadialGradient(cxE,cyE,0,cxE,cyE,40);
+    grad.addColorStop(0, 'rgba(0,0,0,.42)');
+    grad.addColorStop(.55, 'rgba(0,0,0,.16)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+  } else {
+    grad = tg.createLinearGradient(
+      dx<0?0:dx>0?32:16, dy<0?0:dy>0?32:16,
+      dx<0?32:dx>0?0:16, dy<0?32:dy>0?0:16);
+    if (anillo){ grad.addColorStop(0, 'rgba(0,0,0,.18)');
+      grad.addColorStop(.6, 'rgba(0,0,0,.07)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)'); }
+    else { grad.addColorStop(0, 'rgba(0,0,0,.50)');
+      grad.addColorStop(.6, 'rgba(0,0,0,.30)');
+      grad.addColorStop(1, 'rgba(0,0,0,.18)'); }
+  }
   tg.fillStyle = grad; tg.fillRect(0,0,32,32);
   ctx.drawImage(tc, px, py, 33, 33);
 }
@@ -1950,6 +1968,7 @@ function alturaEn(x,y){
   return h;
 }
 function esRampa(x,y){
+  [x,y] = deformarNatural(x,y); // igual que alturaEn: la rampa cae en el borde real
   for (const m of MESAS){
     if (Math.abs(x-m.x)>m.rx*1.24 || Math.abs(y-m.y)>m.ry*1.24) continue;
     const dx=x-m.x, dy=y-m.y;
@@ -1963,7 +1982,9 @@ function esRampa(x,y){
 }
 // ¿Se puede pasar de un punto a otro sin atravesar una pared de acantilado?
 function puedeCruzarAltura(x0,y0,x1,y1,escala){
-  if (alturaEn(x0,y0)===alturaEn(x1,y1)) return true;
+  const h0=alturaEn(x0,y0), h1=alturaEn(x1,y1);
+  if (h0===h1) return true;
+  if (h1<h0) return true; // bajar/saltar abajo siempre: nadie queda encerrado en un piso
   if (esCamino(x1,y1)||esCamino(x0,y0)||
       esRampa(x1,y1)||esRampa((x0+x1)/2,(y0+y1)/2)) return true;
   // 🧗 Tierra/roca trepan la pared; nunca desde/hacia agua profunda
@@ -6699,12 +6720,12 @@ function dibujarBajoAgua(camX,camY,W,H,ahora){
     }
   }
   const grad=ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,`rgba(40,160,220,${0.28*prof})`);
-  grad.addColorStop(1,`rgba(4,50,110,${0.55*prof})`);
+  grad.addColorStop(0,`rgba(40,160,220,${0.10*prof})`);
+  grad.addColorStop(1,`rgba(4,50,110,${0.24*prof})`);
   ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
   // fondo que va bajando: la arena sube en pantalla conforme desciendes
   // y queda en pendiente (más alta de un lado, como bajar la ladera del mar)
-  const sueloY=H*(1.28-Math.max(prof,bajo)*0.52);
+  const sueloY=H*(1.16-Math.max(prof,bajo)*0.54); // fondo visible al hundirte
   const pendiente = (infoP.tipo==='mar' ? 0.16 : 0.08) * Math.max(prof,bajo);
   ctx.fillStyle='#d9c28a';
   ctx.beginPath(); ctx.moveTo(0,H);
@@ -6752,7 +6773,7 @@ function dibujarBajoAgua(camX,camY,W,H,ahora){
         dibujarMarPepeno('coralChico', x+26, y+24, 52, gx*19 + gy*43);
     }
   // peces pasando
-  ctx.fillStyle='rgba(10,60,110,.55)';
+  ctx.fillStyle='rgba(10,60,110,.32)';
   for(let i=0;i<7;i++){
     const fx=((i*430+t*(46+i*9))%(W+160))-80, fy=70+((i*137)%Math.max(120,H-160))+Math.sin(t*2+i)*8;
     ctx.beginPath(); ctx.ellipse(fx,fy,15,5.5,0,0,6.29); ctx.fill();
@@ -6772,7 +6793,7 @@ function dibujarBajoAgua(camX,camY,W,H,ahora){
   ctx.globalAlpha=1;
   // tu cuerpo se hunde: el agua te tapa de abajo hacia arriba
   const tapa=Math.round(10+prof*34);
-  ctx.fillStyle=`rgba(30,130,200,${0.35+prof*0.4})`;
+  ctx.fillStyle=`rgba(30,130,200,${0.16+prof*0.20})`;
   ctx.beginPath(); ctx.ellipse(jx,jy+16-tapa/2,30,tapa/2+8,0,0,6.29); ctx.fill();
   // medidor: qué tan hondo vas
   ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
@@ -7621,9 +7642,16 @@ function dibujarVeloBuceo(W,H,ahora){
   if (!jugador.buceando || jugador.nivelBuceo<=0.03) return;
   const n = jugador.nivelBuceo;
   const grad = ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,`rgba(30,110,180,${0.10+n*0.07})`);
-  grad.addColorStop(1,`rgba(2,18,48,${0.22+n*0.16})`);
+  grad.addColorStop(0,`rgba(30,110,180,${0.04+n*0.03})`);
+  grad.addColorStop(1,`rgba(2,18,48,${0.09+n*0.07})`);
   ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  // Ventana clara a tu alrededor: el fondo, corales y Pokemon de agua
+  // se ven de verdad, no pantalla casi negra.
+  const jxV=W/2, jyV=H/2; // la camara va centrada en ti
+  const luzV=ctx.createRadialGradient(jxV,jyV,40,jxV,jyV,340);
+  luzV.addColorStop(0,'rgba(190,240,255,.20)');
+  luzV.addColorStop(1,'rgba(190,240,255,0)');
+  ctx.fillStyle=luzV; ctx.fillRect(0,0,W,H);
   ctx.save();
   ctx.globalAlpha = Math.max(0, 0.20-n*0.045);
   ctx.fillStyle='#dff4ff';
@@ -10208,7 +10236,7 @@ function abrirPanel(titulo, htmlCuerpo){
 }
 function cerrarPanel(){ document.getElementById('panelInfo').style.display = 'none'; }
 function htmlComoJugar(){
-  return `<p>Eres un Pokémon salvaje. Eliges dónde nacer y el destino decide quién eres 🎲 (sin legendarios). Sobrevive, come, evoluciona y haz amigos en un mundo gigante 43200×32400 con 12 entornos: sabana, manglar, arrecife de coral, cañón, glaciar, bosque de bambú, isla volcánica, tundra y archipiélago incluidos.</p><ul>
+  return `<p>Eres un Pokémon salvaje. Eliges dónde nacer y el destino decide quién eres 🎲 (sin legendarios). Sobrevive, come, evoluciona y haz amigos en un mundo gigante 64800×32400 con 12 entornos: sabana, manglar, arrecife de coral, cañón, glaciar, bosque de bambú, isla volcánica, tundra y archipiélago incluidos.</p><ul>
   <li>🕹️ <b>Mover:</b> WASD/flechas o joystick · <b>X/A</b> atacar · <b>Q/⚔️</b> cambiar entre tus 2 movimientos puestos (1-2; toca el chip ⚔️ para elegir cuáles 2) · <b>Espacio/S</b> saltar</li>
   <li>🍎 <b>C/B</b> comer · <b>Z</b> dormir · <b>E</b> excavar ⛏️ · <b>R/🏠</b> refugio · <b>I/🎒</b> mochila. 🎛️ En móvil solo salen los botones que tu Pokémon usa: 🪽 si vuela, 🤿 en el agua si bucea, E si excava, 🏠 con materiales completos, ✋ cerca de algo y B con comida.</li>
   <li>✋ <b>F o botón ✋</b> interactuar: acariciar ❤️, dar comida, jugar, invitar compañero, empujar rocas 🪨, sacudir árboles 🌳 (cada uno da su fruta: 🥭🍍🥥🍌🫛🎍…; a golpes con X se derriban 🪓 y retoñan 🌱), pescar 🎣, dormir junto a otros 😴</li>
@@ -10958,9 +10986,21 @@ function pintarPisoLimpio(g,bId){
       g.fillRect(0,0,128,128);
       g.restore(); return true;
     }
+    // Nieve estilo Minecraft: UNA sola textura de nieve (celda 8) teñida
+    // suave por bioma. La roca queda solo en montaña/volcán y en los
+    // pisos altos (patronTerreno roca2-6), no en todo el bioma nevado.
+    const TINTE_NIEVE={nieve:'#ffffff',glaciar:'#a8dcf2',tundra:'#ddd8c8'};
+    if (bId in TINTE_NIEVE){
+      g.save(); g.globalAlpha=.95;
+      g.drawImage(TEXTURAS_PEPENO_IMG,8*128,0,128,128,0,0,128,128);
+      g.globalCompositeOperation='multiply'; g.globalAlpha=.45;
+      g.fillStyle=TINTE_NIEVE[bId]; g.fillRect(0,0,128,128);
+      g.globalCompositeOperation='overlay'; g.globalAlpha=.30;
+      g.fillRect(0,0,128,128);
+      g.restore(); return true;
+    }
     // Roca estilo Minecraft: UNA sola textura de roca teñida por bioma
-    const TINTE_ROCA={montana:'#8a8a8a',volcan:'#4a3530',isla_volcanica:'#553a32',
-      nieve:'#c8d4e2',glaciar:'#a8d8ea',tundra:'#7d8478'};
+    const TINTE_ROCA={montana:'#8a8a8a',volcan:'#4a3530',isla_volcanica:'#553a32'};
     if (bId in TINTE_ROCA){
       g.save(); g.globalAlpha=.95;
       g.drawImage(TEXTURAS_PEPENO_IMG,10*128,0,128,128,0,0,128,128);
@@ -13429,6 +13469,10 @@ function dibujarVidaAcuatica(camX,camY,W,H,ahora){
     const ciclo = (ahora*0.14 + h*13) % 1;
     const clase = h<0.17 ? 'pez' : h<0.30 ? 'banco' : h<0.38 ? 'tortuga'
       : h<0.45 && tipo==='mar' ? 'tentaculo' : 'ave';
+    // Bajo el agua no ves gaviotas ni peces saltando en la superficie:
+    // solo el banco que nada contigo abajo.
+    if (jugador.buceando && jugador.nivelBuceo>0.35 && clase!=='banco')
+      continue;
     if (clase==='pez'){
       // Salta en arco, salpica al caer
       const salto = Math.sin(ciclo*Math.PI)*34;
@@ -14754,10 +14798,16 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
         // Agua pixel-art cacheada, animada en 2 cuadros (olas que viajan)
         const cuadroAgua = Math.floor(tAhora*1.5 + ((tx+ty)&1)) % 2;
         dibujarPatronTile(patronPasto(bId),tx,ty,px,py,cuadroAgua?16:0);
-      } else if (hAlt>=2){
-        // Montaña pixel-art por altura: roca -> escarcha -> nieve -> cima
-        dibujarPatronTile(patronTerreno('roca'+Math.min(6,hAlt)),tx,ty,px,py,0);
       } else {
+        if (hAlt>=2){
+          // Piso alto: la MISMA textura de Pepeno del bioma (roca de
+          // montaña/volcán, nieve de nieve/glaciar), aclarada por
+          // altura mas abajo. Antes era el patron viejo roca2-6 y se
+          // veia de otro juego pegado encima del piso nuevo.
+          dibujarPatronTile(patronPasto(bId),tx,ty,px,py,0);
+          if (hAlt>=4){ ctx.fillStyle='rgba(255,255,255,.35)';
+            ctx.fillRect(px,py,TILE+1,TILE+1); } // cima nevada
+        } else {
         // Pasto de la referencia: patron cacheado del ambiente, alineado al
         // mundo (sin costuras en el mapa gigante)
         dibujarPatronTile(patronPasto(bId),tx,ty,px,py,0);
@@ -14769,28 +14819,39 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
           ctx.fillRect(px,py,TILE+1,TILE+1); }
         if (luz2>0.18){ ctx.fillStyle=`rgba(230,255,220,${((luz2-0.18)*0.20).toFixed(3)})`;
           ctx.fillRect(px,py,TILE+1,TILE+1); }
-        // Mezcla suave con el ambiente vecino: degradado hacia el borde en
-        // vez de corte seco (ambos lados se cruzan, ~2 tiles de transicion)
-        // Vecinos desenrollados (sin arrays por tile: menos GC)
-        let nbM = gridBioma[idxG-colsG];
-        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG-colsG])
-          dibujarTransicionTerreno(nbM, tx, ty, px, py, 0, -1);
-        nbM = gridBioma[idxG+colsG];
-        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG+colsG])
-          dibujarTransicionTerreno(nbM, tx, ty, px, py, 0, 1);
-        nbM = gridBioma[idxG-1];
-        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG-1])
-          dibujarTransicionTerreno(nbM, tx, ty, px, py, -1, 0);
-        nbM = gridBioma[idxG+1];
-        if (nbM && nbM!==bId && !esAguaBioma(nbM) && !gridCamino[idxG+1])
-          dibujarTransicionTerreno(nbM, tx, ty, px, py, 1, 0);
-        // Segundo anillo: fundido largo para que ninguna zona se vea cortada
-        const nb2 = (j,dx,dy)=>{ const m=gridBioma[j];
-          if (m && m!==bId && !esAguaBioma(m) && !gridCamino[j]){
-            ctx.save(); ctx.globalAlpha=0.55;
-            dibujarTransicionTerreno(m, tx, ty, px, py, dx, dy); ctx.restore(); } };
-        nb2(idxG-colsG*2,0,-1); nb2(idxG+colsG*2,0,1);
-        nb2(idxG-2,-1,0); nb2(idxG+2,1,0);
+        }
+        // Mezcla suave con el ambiente vecino, tambien en esquinas:
+        // vecinos con limites de la rejilla (antes idxG+1 en el borde
+        // derecho leia el bioma del otro lado de la fila siguiente),
+        // diagonal cuando en la esquina se juntan 3-4 biomas, y segundo
+        // anillo SOLO si el tile intermedio es de mi bioma (antes un
+        // bioma de tras la esquina/camino sangraba a este tile).
+        const vecB=(dx,dy)=>{ const gx2=tx+dx, gy2=ty+dy;
+          return (gx2<tx0||gx2>tx1||gy2<ty0||gy2>ty1) ? null
+            : gridBioma[(gy2-ty0)*colsG+(gx2-tx0)]; };
+        const vecC=(dx,dy)=>{ const gx2=tx+dx, gy2=ty+dy;
+          return (gx2<tx0||gx2>tx1||gy2<ty0||gy2>ty1) ? 0
+            : gridCamino[(gy2-ty0)*colsG+(gx2-tx0)]; };
+        const sirve=m=>m && m!==bId && !esAguaBioma(m);
+        // 1) Segundo anillo (debil, primero)
+        for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){
+          const m=vecB(dx*2,dy*2);
+          if (vecB(dx,dy)===bId && sirve(m) && !vecC(dx*2,dy*2))
+            dibujarTransicionTerreno(m, tx, ty, px, py, dx, dy, 1);
+        }
+        // 2) Diagonales de esquina (solo si ese bioma no es ya el de
+        //    un lado cardinal de la esquina: ahi ya funde el cardinal)
+        for (const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+          const m=vecB(dx,dy);
+          if (sirve(m) && m!==vecB(dx,0) && m!==vecB(0,dy) && !vecC(dx,dy))
+            dibujarTransicionTerreno(m, tx, ty, px, py, dx, dy, 0);
+        }
+        // 3) Cardinales (fuertes, al final)
+        for (const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){
+          const m=vecB(dx,dy);
+          if (sirve(m) && !vecC(dx,dy))
+            dibujarTransicionTerreno(m, tx, ty, px, py, dx, dy, 0);
+        }
       }
       if (!esAguaTile && !gridCamino[idxG]){
         // Orilla degradada: arena junto al agua, lodo en el pantano,
@@ -14817,11 +14878,24 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
         if (esAguaBioma(gridBioma[idxG+colsG])) escalon(true,false);
         if (esAguaBioma(gridBioma[idxG-1])) escalon(false,true);
         if (esAguaBioma(gridBioma[idxG+1])) escalon(false,false);
+        // Esquina diagonal de agua: arena redondeada en la esquina,
+        // si no quedaba un cuadro de tierra pegado al agua en diagonal
+        for (const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+          const gx2=tx+dx, gy2=ty+dy;
+          if (gx2<tx0||gx2>tx1||gy2<ty0||gy2>ty1) continue;
+          if (!esAguaBioma(gridBioma[(gy2-ty0)*colsG+(gx2-tx0)])) continue;
+          if (esAguaBioma(gridBioma[idxG+dx]) ||
+              esAguaBioma(gridBioma[idxG+dy*colsG])) continue;
+          ctx.save(); ctx.beginPath();
+          ctx.arc(px+(dx<0?0:TILE), py+(dy<0?0:TILE), 13, 0, 6.29); ctx.clip();
+          dibujarPatronTile(patronPasto('playa'),tx,ty,px,py,0);
+          ctx.restore();
+        }
       }
       if (esAguaTile){
         const profN = gridDatos[idxG].prof;
-        if (profN>=1){ ctx.fillStyle = profN===1 ? 'rgba(10,70,140,.34)'
-          : profN===2 ? 'rgba(4,38,95,.56)' : 'rgba(1,10,40,.76)';
+        if (profN>=1){ ctx.fillStyle = profN===1 ? 'rgba(10,70,140,.16)'
+          : profN===2 ? 'rgba(4,38,95,.28)' : 'rgba(1,10,40,.40)';
           ctx.fillRect(px,py,TILE+1,TILE+1); }
         // Borde del escalón hacia abajo, como la montaña invertida
         const profVec = j=>gridDatos[j] ? gridDatos[j].prof : profN;
@@ -14923,58 +14997,59 @@ function dibujarTilesTerreno(camX,camY,W,H,ahora){
         : bId==='volcan' ? '#a98a72' : bId==='desierto'||bId==='playa' ? '#f2dcab' : '#a8d86e';
       if ((gridAltura[idxG-colsG]!==hAlt||gridAltura[idxG+colsG]!==hAlt||
                              gridAltura[idxG-1]!==hAlt||gridAltura[idxG+1]!==hAlt) && esRampa(cx,cy)){
-        // Rampa de tierra con escalones para subir
-        ctx.fillStyle='#c8a468'; ctx.fillRect(px,py,TILE+1,TILE+1);
+        // Rampa con escalones para subir, del material del bioma
+        dibujarPatronTile(patronTerreno(
+          (bId==='nieve'||bId==='glaciar'||bId==='tundra')?'caminoNieve':'camino'),
+          tx,ty,px,py,0);
         ctx.fillStyle='rgba(130,95,55,.8)';
         for (let i=0;i<3;i++) ctx.fillRect(px+2,py+5+i*10,TILE-4,4.4);
         ctx.fillStyle='rgba(255,240,200,.55)';
         for (let i=0;i<3;i++) ctx.fillRect(px+2,py+5+i*10,TILE-4,1.8);
       } else if (gridAltura[idxG-colsG]>hAlt){
-        // Cara COLOSAL del acantilado: pared alta con estratos que se
-        // levanta sobre el tile de abajo (silueta grande desde lejos)
+        // Cara del escalon: banda de pared colgando del borde, dentro
+        // del tile de abajo (no tapa el piso de arriba). Textura de
+        // Pepeno del bioma de arriba, alineada a la rejilla del mundo
+        // para que no se corra ni se corte entre columnas/chunks.
         const saltoAlt = gridAltura[idxG-colsG]-hAlt;
-        const altoCara = Math.min(96, 30 + 26*saltoAlt + (gridAltura[idxG-colsG]>=4?22:0));
-        const yCara = py + TILE - altoCara;
-        // Cara generada con el patrón de roca real por altura
+        const altoCara = Math.min(30, 10 + 8*saltoAlt);
+        const bArriba = gridBioma[idxG-colsG];
         ctx.save(); ctx.beginPath();
-        ctx.rect(px,yCara,TILE+1,altoCara); ctx.clip();
-        for (let fy=yCara-TILE; fy<py+TILE; fy+=TILE)
-          dibujarPatronTile(
-            patronTerreno('roca'+Math.min(6,gridAltura[idxG-colsG])),
-            tx, Math.floor(fy/TILE), px, fy, 0);
-        ctx.fillStyle=caraRoca; ctx.globalAlpha=.38;
-        ctx.fillRect(px,yCara,TILE+1,altoCara); ctx.globalAlpha=1;
-        ctx.restore();
-        ctx.fillStyle=bordeClaro; ctx.fillRect(px,yCara,TILE+1,5);
-        for (let ey=yCara+13; ey<py+TILE-5; ey+=13){ // estratos de roca
-          ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(px,ey,TILE+1,3);
-          ctx.fillStyle='rgba(255,255,255,.14)'; ctx.fillRect(px,ey+3,TILE+1,2);
+        ctx.rect(px,py,TILE+1,altoCara); ctx.clip();
+        dibujarPatronTile(patronPasto(bArriba),tx,ty,px,py,0);
+        ctx.fillStyle=caraRoca; ctx.globalAlpha=.45;
+        ctx.fillRect(px,py,TILE+1,altoCara); ctx.globalAlpha=1;
+        for (let ey=py+9; ey<py+altoCara-3; ey+=9){ // estratos
+          ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(px,ey,TILE+1,2.6);
+          ctx.fillStyle='rgba(255,255,255,.13)'; ctx.fillRect(px,ey+2.6,TILE+1,1.8);
         }
-        ctx.fillStyle='rgba(0,0,0,.30)'; ctx.fillRect(px,py+TILE-5,TILE+1,5);
-        // ✨ Oclusión ambiental: la base de la pared oscurece el suelo
-        ctx.fillStyle='rgba(10,24,12,.20)'; ctx.fillRect(px,py+TILE,TILE+1,7);
-        ctx.fillStyle='rgba(10,24,12,.10)'; ctx.fillRect(px,py+TILE+7,TILE+1,7);
-        ctx.fillStyle='rgba(255,255,255,.16)';
-        ctx.fillRect(px+6+(h*53)%18,yCara+8,4,altoCara-16);
-        ctx.fillStyle='rgba(0,0,0,.35)'; // grietas escalonadas pixel-art
-        for (let gi=0;gi<2;gi++){
-          let gx2 = px+5+((h*71+gi*17)%22);
-          for (let gy2=yCara+8; gy2<py+TILE-8; gy2+=8){
-            ctx.fillRect(gx2,gy2,3,8); gx2 += ((gy2>>3)%2?2:-2); } }
+        ctx.restore();
+        ctx.fillStyle=bordeClaro; ctx.fillRect(px,py,TILE+1,4); // labio del piso
+        ctx.fillStyle='rgba(0,0,0,.30)'; ctx.fillRect(px,py+altoCara-4,TILE+1,4);
+        // Oclusion ambiental al pie de la pared
+        ctx.fillStyle='rgba(10,24,12,.18)'; ctx.fillRect(px,py+altoCara,TILE+1,6);
+        ctx.fillStyle='rgba(10,24,12,.08)'; ctx.fillRect(px,py+altoCara+6,TILE+1,6);
         if (gridAltura[idxG-colsG]>=4){ // nieve pegada a la pared alta
           ctx.fillStyle='rgba(255,255,255,.75)';
-          ctx.fillRect(px+3+(h*71)%20,yCara+6,9,4);
-          ctx.fillRect(px+14+(h*37)%12,yCara+20,7,3.4);
+          ctx.fillRect(px+3+(h*71)%20,py+5,9,3.4);
         }
       }
       if (gridAltura[idxG+colsG]<hAlt){ // borde claro arriba + sombra de la caída
         ctx.fillStyle=bordeClaro; ctx.fillRect(px,py+TILE-6,TILE+1,3.4);
         ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(px,py+TILE-2.6,TILE+1,2.6);
       }
-      if (gridAltura[idxG-1]>hAlt){ ctx.fillStyle=caraRoca; ctx.fillRect(px,py,7,TILE+1);
-        ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px+7,py,3,TILE+1); }
-      if (gridAltura[idxG+1]>hAlt){ ctx.fillStyle=caraRoca; ctx.fillRect(px+TILE-7,py,7,TILE+1);
-        ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px+TILE-10,py,3,TILE+1); }
+      for (const lado of [-1,1]){
+        if (!(gridAltura[idxG+lado]>hAlt)) continue;
+        const fx = lado<0 ? px : px+TILE-10;
+        ctx.save(); ctx.beginPath(); ctx.rect(fx,py,10,TILE+1); ctx.clip();
+        dibujarPatronTile(patronPasto(gridBioma[idxG+lado]),tx,ty,px,py,0);
+        ctx.fillStyle=caraRoca; ctx.globalAlpha=.45;
+        ctx.fillRect(fx,py,10,TILE+1); ctx.globalAlpha=1;
+        ctx.restore();
+        ctx.fillStyle='rgba(0,0,0,.22)';
+        ctx.fillRect(lado<0?px+10:px+TILE-13,py,3,TILE+1);
+        ctx.fillStyle=bordeClaro;
+        ctx.fillRect(lado<0?px:px+TILE-3,py,3,TILE+1);
+      }
     }
   }
 }
@@ -15182,18 +15257,18 @@ function paso(ahora){
         const aguaDestino = esAguaProfunda(nx,ny);
         if (jugador.volando && jugador.alturaVuelo>16){
           // 🪽 Por el aire: cruzas mar, ríos, acantilados, árboles y cimas
-          if (ny>32060 || nx>43020){ if (avisoAgua<=0){ avisoAgua=420;
+          if (ny>MUNDO.alto-340 || nx>MUNDO.ancho-180){ if (avisoAgua<=0){ avisoAgua=420;
             narrar('🌊🪽 El viento del mar abierto te devuelve a la costa. Mejor no alejarse tanto volando.'); } }
           else { jugador.x=nx; jugador.y=ny; }
         }
-        else if (ny>32060 || nx>43020){ // límite del mar abierto (mapa 43200x32400)
+        else if (ny>MUNDO.alto-340 || nx>MUNDO.ancho-180){ // límite del mar abierto (borde del mundo actual)
           if (avisoAgua<=0){ avisoAgua=420;
             narrar('La corriente del mar abierto es demasiado fuerte. Mejor quédate cerca de la costa. 🌊'); }
         }
         else {
           const solidosJugador = solidosCerca(nx,ny);
           const libre=(x,y)=>{
-            if (y>32060 || x>43020) return false;
+            if (y>MUNDO.alto-340 || x>MUNDO.ancho-180) return false;
             if (esAguaProfunda(x,y)) return true; // todos se pueden meter al agua // evolucionaste en el agua: chapotea a la orilla
             return puedeCruzarAltura(jugador.x,jugador.y,x,y,puedeEscalarId(especieJugador) && !jugador.nadando) &&
               !solidosJugador.some(s=>!(s.d && typeof arbolCaido==='function' && arbolCaido(s.d)) &&
@@ -15676,7 +15751,15 @@ function paso(ahora){
       if (tx>camX-80&&tx<camX+W+80&&ty>camY-90&&ty<camY+H+50)
         visibles.push({y:ty+4,f:()=>dibujarMadriguera({x:tx,y:ty},camX,camY)});
   }
-  for (const c of criaturasActivas()) if (c.x>camX-60&&c.x<camX+W+60&&c.y>camY-80&&c.y<camY+H+210) visibles.push({y:c.y+(c.alturaVuelo||0)*0.85,f:()=>dibujarCriatura(c,camX,camY,ahora/16.7)});
+  for (const c of criaturasActivas()) if (c.x>camX-60&&c.x<camX+W+60&&c.y>camY-80&&c.y<camY+H+210) visibles.push({y:c.y+(c.alturaVuelo||0)*0.85,f:()=>{
+      // Buceando: lo de la superficie (gaviotas, peces de arriba, tierra)
+      // casi no se ve; los Pokemon de abajo se ven plenos.
+      const atenuar = jugador.buceando && jugador.nivelBuceo>0.35 &&
+        !c.buceandoSalvaje && !enCueva;
+      if (atenuar){ ctx.save(); ctx.globalAlpha=0.16; }
+      dibujarCriatura(c,camX,camY,ahora/16.7);
+      if (atenuar) ctx.restore();
+    }});
   for (const r of remotos.values())
     if (r.zona===zonaActual() && r.x>camX-70&&r.x<camX+W+70&&r.y>camY-110&&r.y<camY+H+50)
       visibles.push({y:r.y+(r.alturaVuelo||0)*0.85, f:()=>dibujarJugador(camX,camY,r)});
