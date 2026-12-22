@@ -376,17 +376,17 @@
 <script src="datos_extra4.js?v=manglar2"></script>
 <script src="datos_extra5.js?v=manglar2"></script>
 <script src="datos_extra6.js?v=manglar2"></script>
-<script src="datos_extra7.js?v=minerales"></script>
-<script src="datos_sprites_1.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
-<script src="datos_sprites_2.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
-<script src="datos_sprites_3.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
-<script src="datos_sprites_4.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_4.js')"></script>
-<script src="datos_sprites_5.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_5.js')"></script>
-<script src="datos_sprites_6.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_6.js')"></script>
-<script src="datos_sprites_7.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_7.js')"></script>
-<script src="datos_sprites_8.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_8.js')"></script>
-<script src="datos_sprites_9.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_9.js')"></script>
-<script src="datos_sprites_10.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_10.js')"></script>
+<script src="datos_extra7.js?v=objetos-minerales"></script>
+<script src="datos_sprites_1.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
+<script src="datos_sprites_2.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
+<script src="datos_sprites_3.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
+<script src="datos_sprites_4.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_4.js')"></script>
+<script src="datos_sprites_5.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_5.js')"></script>
+<script src="datos_sprites_6.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_6.js')"></script>
+<script src="datos_sprites_7.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_7.js')"></script>
+<script src="datos_sprites_8.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_8.js')"></script>
+<script src="datos_sprites_9.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_9.js')"></script>
+<script src="datos_sprites_10.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_10.js')"></script>
 <script>
 (function(){
   var pct=3, sprites=0;
@@ -674,7 +674,7 @@ let DATOS = null;              // datos por especie (expandidos al cargar)
 let especieJugador = 1;        // Bulbasaur por defecto
 const POOLS = {};              // bioma de la base -> [ids]
 const cacheHojas = new Map();  // id -> {img, listo, uso}
-const MAX_HOJAS_CACHE = 40;
+const MAX_HOJAS_CACHE = 90;
 let imgMiniaturas = null;
 const ALF91 = Array.from({length:94},(_,i)=>i+33).filter(c=>![34,60,92].includes(c)).map(c=>String.fromCharCode(c)).join('');
 const MAPA91 = {}; for (let i=0;i<91;i++) MAPA91[ALF91[i]] = i;
@@ -739,7 +739,7 @@ function cargarDatosPokemon(){
 cargarDatosPokemon();
 
 // Si falta algún datos_sprites_*.js, aviso amable sin romper el juego:
-// los Pokémon sin hoja se dibujan como sombra con "?" (cargarHoja -> null).
+// los Pokémon sin hoja se dibujan con su miniatura real, nunca '?'.
 (function avisarSpritesFaltantes(){
   const faltan = window.__spritesFaltantes || [];
   const cargadas = Object.keys(HOJAS_EMBEBIDAS).length;
@@ -751,7 +751,7 @@ cargarDatosPokemon();
     'font:14px system-ui,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.5)';
   d.textContent = '⚠️ Faltan archivos de sprites' +
     (faltan.length ? ' (' + faltan.join(', ') + ')' : '') +
-    ': algunos Pokémon se verán como sombra. Sube todos los ' +
+    ': algunos Pokémon se verán con su miniatura. Sube todos los ' +
     'datos_sprites_*.js junto al index.html. Toca para cerrar.';
   d.onclick = () => d.remove();
   document.body.appendChild(d);
@@ -1305,22 +1305,59 @@ function puntoAguaDesde(x,y,distMax){
   return esAguaProfunda(x,y) ? {x:x+40,y} : puntoOrillaDesde(x,y);
 }
 function cargarHoja(id){
+  id = +id;
   let h = cacheHojas.get(id);
-  if (h){ h.uso = performance.now(); return h; }
+  if (h){
+    h.uso = performance.now();
+    if (!h.listo && h.img.complete && h.img.naturalWidth) h.listo = true;
+    return h;
+  }
   const info = infoEspecie(id);
   if (!info || !HOJAS_EMBEBIDAS[id]) return null;
   const img = new Image();
-  h = {img, listo:false, uso:performance.now()};
+  h = {img, listo:false, uso:performance.now(), intentos:0, url:null};
+  const intentar = ()=>{
+    h.intentos++;
+    try {
+      if (h.url) URL.revokeObjectURL(h.url);
+      h.url = URL.createObjectURL(new Blob(
+        [decodificar91(HOJAS_EMBEBIDAS[id])],{type:'image/webp'}));
+      img.src = h.url; // decodifica solo ahora
+    } catch(e){ if (h.intentos < 3) setTimeout(intentar, 400); }
+  };
   img.decoding = 'async'; // ⚡ no bloquea el hilo al aparecer
   img.onload = ()=>{ h.listo = true; };
-  img.src = URL.createObjectURL(new Blob([decodificar91(HOJAS_EMBEBIDAS[id])],{type:'image/webp'})); // decodifica solo ahora
+  img.onerror = ()=>{ // nunca quedarse en placeholder: reintenta
+    h.listo = false;
+    if (h.intentos < 3) setTimeout(intentar, 400 * h.intentos);
+  };
+  intentar();
   cacheHojas.set(id,h);
   if (cacheHojas.size > MAX_HOJAS_CACHE){
     let viejo=null, tViejo=Infinity;
     for (const [k,v] of cacheHojas) if (k!==especieJugador && v.uso<tViejo){ tViejo=v.uso; viejo=k; }
-    if (viejo!==null) cacheHojas.delete(viejo);
+    if (viejo!==null){
+      const v = cacheHojas.get(viejo);
+      if (v && v.url) URL.revokeObjectURL(v.url);
+      cacheHojas.delete(viejo);
+    }
   }
   return h;
+}
+// Miniatura real de la especie (atlas de 988) como respaldo mientras
+// carga su hoja PMD o si un archivo de sprites no llegó: nunca '?'.
+function dibujarMiniaturaEspecie(id,x,y,alto){
+  if (!DATOS || !DATOS.mini || !imgMiniaturas ||
+      !imgMiniaturas.complete || !imgMiniaturas.naturalWidth) return false;
+  const i = DATOS.mini.orden.indexOf(+id);
+  if (i < 0) return false;
+  const celda = DATOS.mini.celda, cols = DATOS.mini.cols;
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(imgMiniaturas,(i%cols)*celda,Math.floor(i/cols)*celda,
+    celda,celda,Math.round(x-alto/2),Math.round(y-alto),alto,alto);
+  ctx.imageSmoothingEnabled = prev;
+  return true;
 }
 function dursDe(id, anim){
   const info = infoEspecie(id);
@@ -1440,11 +1477,11 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
     ctx.filter = 'none';
     return y - base*escala;
   }
-  // Placeholder mientras carga la hoja: sombra + silueta con ?
-  ctx.fillStyle='rgba(20,40,20,.55)';
-  ctx.beginPath(); ctx.ellipse(x,y-22,20,22,0,0,6.29); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.font='bold 20px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('?', x, y-15); ctx.textAlign='left';
+  // Mientras carga la hoja (o si un archivo de sprites falló):
+  // su miniatura real, nunca un '?'. Sin miniatura, solo la sombra.
+  ctx.fillStyle='rgba(20,40,20,.30)';
+  ctx.beginPath(); ctx.ellipse(x,y-2,20,7,0,0,6.29); ctx.fill();
+  if (dibujarMiniaturaEspecie(id,x,y,64)) return y-64;
   return y-48;
 }
 
@@ -2181,22 +2218,27 @@ const COMIDA_DE_DIETA = {
 };
 // Nodos de comida que crecen en cada ambiente (superficie)
 const COMIDAS_POR_BIOMA = {
- selva:['platano','fruta','nectar','miel','raiz'],
- bosque:['nuez','fruta','miel','nectar','hongo'],
- pradera:['semilla','hierba','fruta','nectar','raiz'],
- playa:['coco','fruta','alga'],
- desierto:['tuna','raiz','semilla'],
- nieve:['hielo','nieve','nuez'],
- volcan:['carbon','mineral'],
+ selva:['platano','fruta','nectar','miel','raiz','mango','pina','insecto','hongo'],
+ bosque:['nuez','fruta','miel','nectar','hongo','pinon','insecto'],
+ pradera:['semilla','hierba','fruta','nectar','raiz','insecto','energia'],
+ playa:['coco','fruta','alga','basura'],
+ desierto:['tuna','raiz','semilla','energia'],
+ nieve:['hielo','nieve','nuez','baya_helada'],
+ volcan:['carbon','mineral','cristal'],
  rio:['alga','pez','pez_grande'],
  mar:['alga','pez','pez_grande'],
- pantano:['alga','pez','hongo','raiz'],
- helada:['hielo','pez','alga'],
- montana:['nuez','mineral','hierba'],
- sabana:['semilla','fruta','hierba','raiz'], manglar:['platano','coco','alga','pez'],
- arrecife:['alga','pez','pez_grande'], canon:['tuna','raiz','mineral'],
- glaciar:['hielo','nieve'], bambu:['raiz','fruta','platano','hongo'],
- isla_volcanica:['coco','carbon','fruta'], tundra:['hielo','nieve','nuez'],
+ pantano:['alga','hongo','raiz','hongo_dorado'],
+ helada:['hielo','pez','alga','nieve'],
+ montana:['nuez','mineral','hierba','pinon'],
+ sabana:['semilla','fruta','hierba','raiz','vaina','insecto','energia'],
+ manglar:['platano','coco','alga','fruta_manglar'],
+ arrecife:['alga','pez','pez_grande'], canon:['tuna','raiz','mineral','carbon'],
+ glaciar:['hielo','nieve','baya_helada'],
+ bambu:['raiz','fruta','platano','hongo','brote_bambu'],
+ isla_volcanica:['coco','carbon','fruta','mineral'],
+ tundra:['hielo','nieve','nuez','baya_helada'],
+ lago:['alga','pez','pez_grande'], oasis:['alga','tuna','fruta'],
+ agua_pantano:['alga','pez','hongo'], agua_manglar:['alga','pez','fruta_manglar'],
 };
 function esComidaDeDieta(tipo, dieta){
   const c = COMIDAS[tipo]; if (!c) return false;
@@ -2400,8 +2442,10 @@ function dibujarVetaCueva(m,camX,camY){
       ctx.moveTo(x+(dx-2)*s,y+dy*s); ctx.lineTo(x+dx*s,y+(dy-h)*s);
       ctx.lineTo(x+(dx+2)*s,y+dy*s); ctx.closePath(); ctx.fill();
     }
-    ctx.font='15px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(def.icono,x,y-52*s);
+    if (!dibujarVetaSprite(m.tipoMineral,m.semilla,m.cantidad,x,y+6*s,86*s)){
+      ctx.font='15px sans-serif'; ctx.textAlign='center';
+      ctx.fillText(def.icono,x,y-52*s); ctx.textAlign='left';
+    }
     if (Math.hypot(m.x-jugador.x,m.y-jugador.y)<118){
       ctx.font='bold 12px sans-serif';
       ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.lineWidth=3;
@@ -2436,18 +2480,18 @@ const MATERIALES_POR_BIOMA = {
  bosque:['rama','tronco','hoja','piedra','seda','lodo'],
  pradera:['rama','hoja','piedra','lodo','tronco'],
  playa:['concha','rama','piedra','hoja'],
- desierto:['piedra','hueso','rama','lodo'],
+ desierto:['piedra','hueso','rama','lodo','fosil_mineral'],
  nieve:['hielo_mat','rama','piedra','tronco'],
- volcan:['piedra','hueso','tronco'],
+ volcan:['piedra','hueso','tronco','carbon_mena','hierro','cobre','oro'],
  rio:['lodo','piedra','rama','concha'],
  mar:['coral','concha','piedra'],
  pantano:['lodo','hoja','rama','seda'],
  helada:['hielo_mat','piedra','concha'],
- montana:['piedra','rama','tronco','hueso'],
+ montana:['piedra','rama','tronco','hueso','carbon_mena','hierro','cobre'],
  cueva:['piedra','seda','hueso','lodo'],
  sabana:['rama','hueso','piedra','hoja'], manglar:['lodo','hoja','rama','concha'],
- arrecife:['coral','concha','piedra'], canon:['piedra','hueso','lodo','rama'],
- glaciar:['hielo_mat','piedra','rama'], bambu:['rama','hoja','tronco','seda'],
+ arrecife:['coral','concha','piedra'], canon:['piedra','hueso','lodo','rama','fosil_mineral','cobre'],
+ glaciar:['hielo_mat','piedra','rama','cristal_mineral','gema'], bambu:['rama','hoja','tronco','seda'],
  isla_volcanica:['piedra','concha','tronco','hueso'],
  tundra:['hielo_mat','rama','piedra','hueso'],
 };
@@ -3072,22 +3116,22 @@ function* generarCeldaGen(cx,cy){
       else if (b==='selva' && r<0.30) celda.decor.push({tipo:'arbolSelva',x,y,s:0.95+rnd()*0.7});
       else if (b==='bosque' && r<0.34) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6});
             else if (b==='pradera' && r<0.20) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
-      else if (b==='desierto' && r<0.07) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
-      else if (b==='nieve' && r<0.12) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6});
-      else if (b==='volcan' && r<0.055) celda.decor.push({tipo:'arbolQuemado',x,y,s:0.9+rnd()*0.5,b});
-      else if (b==='volcan' && r<0.11) celda.decor.push({tipo:'roca',x,y,s:0.7+rnd()*0.9,b});
-      else if (b==='volcan' && r<0.145) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
-      else if (b==='playa' && r<0.06) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
-      else if (b==='sabana' && r<0.10) celda.decor.push({tipo:'acacia',x,y,s:0.95+rnd()*0.55});
+      else if (b==='desierto' && r<0.10) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
+      else if (b==='nieve' && r<0.16) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6});
+      else if (b==='volcan' && r<0.09) celda.decor.push({tipo:'arbolQuemado',x,y,s:0.9+rnd()*0.5,b});
+      else if (b==='volcan' && r<0.145) celda.decor.push({tipo:'roca',x,y,s:0.7+rnd()*0.9,b});
+      else if (b==='volcan' && r<0.18) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
+      else if (b==='playa' && r<0.12) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
+      else if (b==='sabana' && r<0.16) celda.decor.push({tipo:'acacia',x,y,s:0.95+rnd()*0.55});
       else if (b==='bambu' && r<0.36) celda.decor.push({tipo:'bambu',x,y,s:0.9+rnd()*0.6});
             else if (b==='manglar' && r<0.40) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
       else if (b==='canon' && r<0.13) celda.decor.push({tipo:'acantilado',x,y,s:0.9+rnd()*0.9,b});
-      else if (b==='canon' && r<0.17) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
+      else if (b==='canon' && r<0.20) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
       else if (b==='pantano' && r<0.20) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
-            else if (b==='montana' && r<0.11) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6,b});
-            else if (b==='glaciar' && r<0.09) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6,b});
+            else if (b==='montana' && r<0.15) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6,b});
+            else if (b==='glaciar' && r<0.13) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6,b});
       else if (b==='glaciar' && r<0.20) celda.decor.push({tipo:'cristalHielo',x,y,s:0.8+rnd()*1.0});
-      else if (b==='tundra' && r<0.11) celda.decor.push({tipo:'pinoNieve',x,y,s:0.85+rnd()*0.5});
+      else if (b==='tundra' && r<0.15) celda.decor.push({tipo:'pinoNieve',x,y,s:0.85+rnd()*0.5});
             else if (b==='isla_volcanica' && r<0.135) celda.decor.push({tipo:'arbolQuemado',x,y,s:0.85+rnd()*0.5,b});
       else if (b==='isla_volcanica' && r<0.17) celda.decor.push({tipo:'roca',x,y,s:0.7+rnd()*0.9,b});
       else if (b==='isla_volcanica' && r<0.20) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
@@ -3291,9 +3335,9 @@ function* generarCeldaGen(cx,cy){
   for (let i=0;i<2;i++){
     const x = cx*CELDA + 40 + rnd()*(CELDA-80), y = cy*CELDA + 40 + rnd()*(CELDA-80);
     if (x<40||y<40||x>MUNDO.ancho-40||y>MUNDO.alto-40) continue;
-    const b = biomaEn(x,y); if (['mar','rio','pantano','helada','volcan','arrecife','glaciar','canon'].includes(b)) continue;
+    const b = biomaEn(x,y); if (['mar','rio','helada','volcan','arrecife','glaciar','canon'].includes(b)) continue;
     if (alturaEn(x,y)>=2 && rnd()>0.12) continue; // arriba casi no hay comida
-    const prob = cercaOasis(x,y) ? .85 : ({selva:.95,bosque:.8,pradera:.85,playa:.4,desierto:.3,nieve:.35,sabana:.55,bambu:.8,manglar:.7,tundra:.3,isla_volcanica:.45}[b]||.5);
+    const prob = cercaOasis(x,y) ? .85 : ({selva:.95,bosque:.8,pradera:.85,playa:.4,desierto:.3,nieve:.35,sabana:.55,bambu:.8,manglar:.7,pantano:.55,tundra:.3,isla_volcanica:.45}[b]||.5);
     if (rnd()>=prob) continue;
     const claveArb = clave+','+i;
     let arb = estadosArbustos.get(claveArb);
@@ -3311,14 +3355,13 @@ function* generarCeldaGen(cx,cy){
     const x = cx*CELDA + 36 + rnd()*(CELDA-72), y = cy*CELDA + 36 + rnd()*(CELDA-72);
     if (x<36||y<36||x>MUNDO.ancho-36||y>MUNDO.alto-36) continue;
     const b = biomaEn(x,y);
-    // Solo comidas con sprite (bayas de Pepeno / TODO_IA):
-    // las de emoji ya no salen como recurso en el mundo.
+    // Todas con sprite ya: salen en su bioma. Fruta/plátano/coco
+    // no como nodo suelto (sin racimo ni cocos): caen del árbol.
     const tipos = (COMIDAS_POR_BIOMA[b]||[]).filter(tp=>
-      ['baya_azul','baya_roja','baya_dorada','nuez','semilla','nectar',
-       'miel','fruta_manglar','brote_bambu','vaina','pinon',
-       'baya_helada','tuna'].includes(tp)); // sin racimo ni cocos
+      !['fruta','platano','coco'].includes(tp) &&
+      (!b.startsWith('agua_') || ['alga','pez','pez_grande'].includes(tp)));
     if (!tipos.length) continue;
-    const enAguaNodo = ['rio','mar','pantano','helada','arrecife'].includes(b);
+    const enAguaNodo = ['rio','mar','pantano','helada','arrecife','lago','oasis','agua_pantano','agua_manglar'].includes(b);
     const prob = enAguaNodo ? 0.30 : b==='selva'||b==='bosque'||b==='pradera' ? 0.55
                : b==='volcan' ? 0.38 : 0.42;
     if (rnd()>=prob) continue;
@@ -3337,11 +3380,9 @@ function* generarCeldaGen(cx,cy){
     const x = cx*CELDA + 36 + rnd()*(CELDA-72), y = cy*CELDA + 36 + rnd()*(CELDA-72);
     if (x<36||y<36||x>MUNDO.ancho-36||y>MUNDO.alto-36) continue;
     const b = biomaEn(x,y);
-    // Solo materiales con sprite en el suelo; los de emoji
-    // (rama, hoja, piedra, lodo, seda, coral…) ya no salen
-    // como recurso suelto: se sacan de árboles/piedras/etc.
-    const tipos = (MATERIALES_POR_BIOMA[b]||[]).filter(tp=>
-      ['hueso','concha','oro','gema','fosil_mineral'].includes(tp));
+    // Todos con sprite ya (rama, hoja, piedra, lodo, seda, coral…):
+    // salen como recurso en su bioma y también de árboles/piedras.
+    const tipos = (MATERIALES_POR_BIOMA[b]||[]).slice();
     if (!tipos.length) continue;
     const enAguaNodo = ['rio','mar','pantano','helada','arrecife'].includes(b);
     if (rnd() >= (enAguaNodo ? 0.34 : 0.52)) continue;
@@ -3365,7 +3406,7 @@ function* generarCeldaGen(cx,cy){
   for (const lista of [celda.comidas, celda.materiales])
     for (let i=lista.length-1; i>=0; i--){
       const o = lista[i];
-      if (!['rio','mar','pantano','helada','arrecife'].includes(biomaEn(o.x,o.y)) &&
+      if (!['rio','mar','pantano','helada','arrecife','lago','oasis','agua_pantano','agua_manglar'].includes(biomaEn(o.x,o.y)) &&
           (esAgua(o.x,o.y) || esPuente(o.x,o.y))) lista.splice(i,1);
     }
   cacheCeldas.set(clave,celda);
@@ -9060,8 +9101,14 @@ function soltarObjeto(clase, tipo){
   narrar('🎒 Los ítems no se tiran: se quedan contigo o en tu cofre.');
 }
 // Foto del ítem en su casilla (sprite real) + cuántos tienes.
-// Sin sprite todavía: su emoji, hasta que Pepeno mande plantilla.
+// Todos con sprite ya; el emoji queda solo de respaldo si no cargó.
 function fotoItemHTML(clase, tipo){
+  const idxNuevo=(typeof OBJETOS_NUEVOS!=='undefined' &&
+    OBJETOS_NUEVOS[clase]) ? OBJETOS_NUEVOS[clase][tipo] : undefined;
+  if (idxNuevo!==undefined && window.__OBJETOS_PEPENO_ATLAS){
+    return `<span class="fotoItem" style="background-image:url(${window.__OBJETOS_PEPENO_ATLAS});`+
+      `background-size:800% 500%;background-position:${(idxNuevo%8)/7*100}% ${Math.floor(idxNuevo/8)/4*100}%"></span>`;
+  }
   if (clase==='comida' && typeof BAYA_POR_FRUTA!=='undefined' &&
       BAYA_POR_FRUTA[tipo]!==undefined && window.__BAYAS_PEPENO_ATLAS){
     const idx = BAYA_POR_FRUTA[tipo];
@@ -11203,6 +11250,53 @@ function dibujarItemSuelo(cx,cy,x,y,ancho){
   ctx.imageSmoothingEnabled=prevI;
   return true;
 }
+
+// 🎒 Objetos con sprite propio (antes emoji / no salían en el mundo):
+// comidas, materiales y especiales que faltaban + minerales de veta.
+// Atlas 8 columnas, celdas 128, en datos_extra7.js.
+const OBJETOS_NUEVOS = {
+ comida:{raiz:0,hierba:1,hongo:2,hongo_dorado:3,insecto:4,basura:5,
+   energia:6,alga:7,pez:8,pez_grande:9,hielo:10,nieve:11,carbon:12,
+   cristal:29,mineral:30},
+ material:{rama:13,hoja:14,piedra:15,lodo:16,seda:17,hielo_mat:18,
+   coral:19,cobre:24,hierro:25,carbon_mena:26,oro:27,cristal_mineral:28,
+   gema:31,fosil_mineral:32},
+ objeto:{pluma:20,escama:21,perla:22,piedra_evolutiva:23},
+};
+const OBJETOS_NUEVOS_IMG=(typeof Image!=='undefined')
+  ? Object.assign(new Image(),{src:window.__OBJETOS_PEPENO_ATLAS||""}) : null;
+// Dibuja centrado en x con la base en y. false si no hay sprite/atlas.
+function dibujarObjetoNuevo(clase,tipo,x,y,ancho){
+  const idx=(OBJETOS_NUEVOS[clase]||{})[tipo];
+  if (idx===undefined || !OBJETOS_NUEVOS_IMG ||
+      !OBJETOS_NUEVOS_IMG.complete || !OBJETOS_NUEVOS_IMG.naturalWidth)
+    return false;
+  const prev=ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(OBJETOS_NUEVOS_IMG,(idx%8)*128+4,Math.floor(idx/8)*128+4,
+    120,120,x-ancho/2,y-ancho,ancho,ancho);
+  ctx.imageSmoothingEnabled=prev; return true;
+}
+// ⛏️ Vetas con sprite del atlas de minerales (15 columnas, celdas 128):
+// [fila, columna base, variantes] por tipo de mineral.
+const VETA_SPRITE={cobre:[0,0,3],hierro:[0,3,3],carbon:[0,6,2],
+  mineral:[1,5,2],cristal:[1,3,2],oro:[0,12,3],gema:[1,10,2],
+  fosil:[1,7,1],piedra_evolutiva:[1,3,2]};
+const MINERALES_IMG=(typeof Image!=='undefined')
+  ? Object.assign(new Image(),{src:window.__MINERALES_ATLAS||""}) : null;
+function dibujarVetaSprite(tipoMineral,semilla,cantidad,x,y,ancho){
+  const v=VETA_SPRITE[tipoMineral];
+  if (!v || !MINERALES_IMG || !MINERALES_IMG.complete ||
+      !MINERALES_IMG.naturalWidth) return false;
+  const h=Math.abs(Math.sin((semilla||0)*12.9898)*43758.5453)%1;
+  const col=v[1]+Math.min(v[2]-1,Math.floor(h*v[2])+
+    (cantidad!==undefined && cantidad<=1 ? v[2]-1 : 0))%v[2];
+  const prev=ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.drawImage(MINERALES_IMG,col*128+4,v[0]*128+4,120,120,
+    x-ancho/2,y-ancho,ancho,ancho);
+  ctx.imageSmoothingEnabled=prev; return true;
+}
 function pintarPisoLimpio(g,bId){
   const b=BIOMAS[bId]||(bId==='cueva'?{suelo:'#3a3632'}:null); if(!b) return false;
   const esAgua=['mar','rio','pantano','helada','arrecife','agua_manglar','agua_pantano','lago','oasis'].includes(bId);
@@ -13099,11 +13193,12 @@ function dibujarMadriguera(m,camX,camY){
 function dibujarMaterialNodo(n,camX,camY){
   if (n.cantidad<=0) return;
   const x=n.x-camX, y=n.y-camY, m=MATERIALES[n.tipo];
-  if ((n.tipo==='rama' || n.tipo==='hoja') &&
-      dibujarArbustoPepeno({x:n.x,y:n.y,b:n.b,tipo:n.tipo==='hoja'?'helecho':'arbusto'}, x, y+12, 54)){
-    if (n.cantidad>1){ ctx.font='15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(m?m.icono:'🪵', x+24, y-6); ctx.textAlign='left'; }
-    return; }
+  ctx.fillStyle='rgba(0,0,0,.16)'; ctx.beginPath();
+  ctx.ellipse(x+2,y+4,20,7,0,0,6.29); ctx.fill();
+  if (dibujarObjetoNuevo('material',n.tipo,x,y+12,56)){
+    if (n.cantidad>1) dibujarObjetoNuevo('material',n.tipo,x+26,y+10,32);
+    return;
+  }
   if ((n.tipo==='rama' || n.tipo==='hoja') &&
       dibujarArbustoPepeno({x:n.x,y:n.y,b:n.b,tipo:n.tipo==='hoja'?'helecho':'arbusto'}, x, y+12, 54)){
     if (n.cantidad>1){ ctx.font='15px sans-serif'; ctx.textAlign='center';
@@ -13113,10 +13208,6 @@ function dibujarMaterialNodo(n,camX,camY){
       dibujarPiedraPepeno({x:n.x,y:n.y,b:n.b,tipo:'roca'}, x, y+14, 72)){
     if (n.cantidad>1){ ctx.font='15px sans-serif'; ctx.textAlign='center';
       ctx.fillText(m?m.icono:'🪨', x+26, y-8); ctx.textAlign='left'; }
-    return; }
-  if (n.tipo==='coral' && dibujarCoralPepeno(x, y+14, 76, n.x + n.y)){
-    if (n.cantidad>1){ ctx.font='15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(m?m.icono:'🪸', x+26, y-8); ctx.textAlign='left'; }
     return; }
   if (n.tipo==='coral' && dibujarCoralPepeno(x, y+14, 76, n.x + n.y)){
     if (n.cantidad>1){ ctx.font='15px sans-serif'; ctx.textAlign='center';
@@ -13640,9 +13731,16 @@ function dibujarArbusto(a,camX,camY){
 function dibujarComidaNodo(n,camX,camY){
   if (n.cantidad<=0) return;
   const x=n.x-camX, y=n.y-camY, c=COMIDAS[n.tipo];
-  if (dibujarBayaPepeno(n.tipo, n.x+n.y, x, y-12, 34)){
-    if (n.cantidad>1){ ctx.font='14px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(c?c.icono:'🍎', x+24, y-8); ctx.textAlign='left'; }
+  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath();
+  ctx.ellipse(x+2,y+4,20,7,0,0,6.29); ctx.fill();
+  if (dibujarObjetoNuevo('comida',n.tipo,x,y+10,52)){
+    if (n.cantidad>1) dibujarObjetoNuevo('comida',n.tipo,x+24,y+8,30);
+    return;
+  }
+  if (typeof BAYA_POR_FRUTA!=='undefined' &&
+      BAYA_POR_FRUTA[n.tipo]!==undefined &&
+      dibujarBayaPepeno(n.tipo, n.x+n.y, x, y-12, 34)){
+    if (n.cantidad>1) dibujarBayaPepeno(n.tipo, n.x+n.y+7, x+24, y-6, 24);
     return;
   }
   ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x+2,y+4,20,7,0,0,6.29); ctx.fill();
@@ -16090,11 +16188,14 @@ function paso(ahora){
     for (const r of refugios) if (r.x>camX-110&&r.x<camX+W+110&&r.y>camY-170&&r.y<camY+H+60)
       visibles.push({y:r.y+6,f:()=>dibujarRefugio(r,camX,camY)});
     for (const o of objetosSuelo) if (o.x>camX-50&&o.x<camX+W+50&&o.y>camY-60&&o.y<camY+H+40)
-      visibles.push({y:o.y,f:()=>{ ctx.font='20px sans-serif'; ctx.textAlign='center';
+      visibles.push({y:o.y,f:()=>{
         ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath();
         ctx.ellipse(o.x-camX,o.y-camY+4,15,5,0,0,6.29); ctx.fill();
-        ctx.fillText(iconoDeObjeto(o.clase,o.tipo), o.x-camX, o.y-camY-4);
-        ctx.textAlign='left'; }});
+        if (!dibujarObjetoNuevo(o.clase,o.tipo,o.x-camX,o.y-camY+8,40)){
+          ctx.font='20px sans-serif'; ctx.textAlign='center';
+          ctx.fillText(iconoDeObjeto(o.clase,o.tipo), o.x-camX, o.y-camY-4);
+          ctx.textAlign='left';
+        } }});
     if (jugador.construyendo){ const c=jugador.construyendo;
       visibles.push({y:c.y+6,f:()=>{ const x=c.x-camX, y=c.y-camY;
         ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath();
