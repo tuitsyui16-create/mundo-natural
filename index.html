@@ -379,7 +379,7 @@
 <script src="datos_extra4.js?v=manglar2"></script>
 <script src="datos_extra5.js?v=manglar2"></script>
 <script src="datos_extra6.js?v=manglar2"></script>
-<script src="datos_extra7.js?v=orillas-sin-emojis2"></script>
+<script src="datos_extra7.js?v=mas-cosas"></script>
 <script src="datos_sprites_1.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
 <script src="datos_sprites_2.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
 <script src="datos_sprites_3.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
@@ -2216,6 +2216,9 @@ const COMIDAS = {
  insecto:    {n:'insectos',      icono:'🦗', hambre:28, hp:6,  xp:4, dietas:['insectos','presas']},
  energia:    {n:'energía del sol',icono:'☀️', hambre:26, hp:14, xp:8, dietas:['energia','plantas']},
  basura:     {n:'restos',        icono:'🗑️', hambre:30, hp:2,  xp:2, dietas:['basura','presas']},
+ guiso_bayas:{n:'guiso de bayas',icono:'🍲', hambre:72, hp:48, xp:10, dietas:['bayas','plantas','nectar','hongos','insectos']},
+ sopa_hongos:{n:'sopa de hongos',icono:'🍲', hambre:78, hp:58, xp:12, dietas:['hongos','plantas','bayas','minerales']},
+ pescado_asado:{n:'pescado asado',icono:'🍲', hambre:80, hp:52, xp:12, vel:1.15, dietas:['peces','presas','insectos','basura']},
 };
 // Qué comida busca cada dieta de la base Pokédex
 const COMIDA_DE_DIETA = {
@@ -2732,7 +2735,7 @@ function tipoRefugioPara(info, bioma, enAgua){
 // Nivel 2 cuesta ~1.6x y nivel 3 ~2.4x el base (mejora, no reconstruir)
 function costoRefugio(tipo, nivel){
   const base = (REFUGIOS[tipo]||REFUGIOS.nido).costo;
-  const f = nivel<=1 ? 1 : nivel===2 ? 1.6 : 2.4;
+  const f = nivel<=1 ? 1 : nivel===2 ? 1.6 : nivel===3 ? 2.4 : 3.4;
   const out = {};
   for (const [m,n] of Object.entries(base)) out[m] = Math.max(1, Math.round(n*f));
   return out;
@@ -2786,7 +2789,7 @@ function cabeEnStack(bolsa, tipo, n, espaciosUsados, capacidad){
   return espaciosUsados - antes + despues <= capacidad;
 }
 function curaDormirRefugio(nivel){ return 0.10 + (nivel||1)*0.045; }
-function defensaRefugio(nivel){ return 0.45 + (nivel||1)*0.18; } // daño que bloquea
+function defensaRefugio(nivel){ return Math.min(0.92, 0.45 + (nivel||1)*0.18); } // daño que bloquea
 function hpMaxRefugio(nivel){ return 60 + (nivel||1)*55; }
 
 /*==ARBOLES-CASAS-INICIO==*/
@@ -2900,9 +2903,11 @@ const CASAS_3_TIPOS = {
      muebles:['cama','cofre','fogata','entrada']},
   3:{n:'casa grande nivel 3', icono:'🏰', esc:1.58,
      interior:'piedra', muebles:['cama','cofre','fogata','entrada']},
+ 4:{n:'casa nivel 4 con huerto y cocina', icono:'🏰', esc:1.95,
+     interior:'piedra', muebles:['cama','cofre','fogata','entrada','huerto','cocina']},
 };
 function tamanoCasa(r){
-  return Math.max(1, Math.min(3, (r && (r.tamano || r.nivel)) || 1));
+  return Math.max(1, Math.min(4, (r && (r.tamano || r.nivel)) || 1));
 }
 function costoEscalado(costo, f){
   const out = {};
@@ -2927,6 +2932,8 @@ function opcionesCasa(info, bioma, enAgua){
        costoRefugio(mediana,1), 1.7)},
     {tamano:3, tipo:grande,  costo:costoEscalado(
        costoRefugio(grande,1), 2.6)},
+    {tamano:4, tipo:grande,  costo:costoEscalado(
+       costoRefugio(grande,1), 3.6)},
   ];
 }
 // La mejor casa que alcanzas a pagar con tus materiales
@@ -8269,6 +8276,7 @@ function derrotarSalvaje(c){
       narrar(eventoDocActivo.def.fin); }
   }
   ganarXP(c.tipo.xp);
+  if (c.jefe && typeof derrotarJefe==='function') derrotarJefe(c);
   soltarCargaSalvaje(c);
   if (c.info && (c.info.tipos||[]).includes('volador') && Math.random()<0.4)
     objetosSuelo.push({x:c.x+14,y:c.y+12,clase:'objeto',tipo:'pluma'});
@@ -8895,7 +8903,7 @@ function accionRefugio(){
   if (!opCasa){
     const sencilla = eleccionCasa.opciones[0];
     const falta = faltantesCosto(sencilla.costo, jugador.materiales);
-    narrar(`🏠 Hay 3 tipos de casa: sencilla 🕳️, mediana de ramas 🌿 y grande de piedras 🪨. Para la sencilla (${REFUGIOS[sencilla.tipo].n}) recolecta: ${textoProgresoCosto(sencilla.costo, jugador.materiales)}. Te falta ${textoCosto(falta)} — ${textoDondeSale(falta)}. Con más materiales sale la mediana o la grande.`);
+    narrar(`🏠 Hay 4 tipos de casa: sencilla, mediana de ramas, grande y nivel 4 con huerto y cocina. Para la sencilla (${REFUGIOS[sencilla.tipo].n}) recolecta: ${textoProgresoCosto(sencilla.costo, jugador.materiales)}. Te falta ${textoCosto(falta)} — ${textoDondeSale(falta)}. Con más materiales sale la mediana o la grande.`);
     return;
   }
   const costo = opCasa.costo;
@@ -8948,7 +8956,9 @@ function entrarCasa(refugio){
     guardarPartida('auto');
     return true;
   }
-  narrar(tamanoCasa(r)>=3
+  narrar(tamanoCasa(r)>=4
+    ? `Entras a tu casa nivel 4 (${REFUGIOS[r.tipo].n}): cama, cofre, fogata, huerto que crece y cocina con recetas que curan más. F junto a cada cosa, SALIR o tecla T para salir.`
+    : tamanoCasa(r)>=3
     ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un solo cuarto grande con fogata 🔥, cama 💤, comida 🍎 y cofre 🧰. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, 🚪 SALIR o tecla T para salir.`
     : tamanoCasa(r)>=2
     ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un solo cuarto mediano con fogata 🔥, cama 💤, cofre y comida 🧰🍎. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, 🚪 SALIR o tecla T para salir.`
@@ -9043,6 +9053,8 @@ function muebleCasaCerca(){
     {id:'cofre', x:119, y:-52, icono:'🧰', texto:'Abrir tu cofre'},
     {id:'fogata', x:0, y:14, icono:'🔥', texto:'Calentarte junto a la fogata'},
     {id:'entrada', x:0, y:100, icono:'🚪', texto:'Salir de casa'},
+    {id:'huerto', x:-119, y:52, icono:'🌱', texto:'Tu huerto: plantar / cosechar'},
+    {id:'cocina', x:119, y:52, icono:'🔥', texto:'Cocinar una receta'},
   ] : tamanoCasa(casaActual())>=2 ? [
     {id:'cama', x:-111*fC, y:-40*fC, icono:'💤', texto:'Dormir en tu cama'},
     {id:'cofre', x:111*fC, y:-40*fC, icono:'🧰', texto:'Abrir tu cofre'},
@@ -9079,6 +9091,8 @@ function interactuarEnCasa(){
   if (m.id==='entrada'){ salirCasa(); return; }
   if (m.id==='cofre'){ abrirInventario(); return; }
   if (m.id==='cama'){ if (!jugador.dormido) dormir(); return; }
+  if (m.id==='huerto'){ interactuarHuerto(); return; }
+  if (m.id==='cocina'){ cocinar(); return; }
   jugador.hp = Math.min(jugador.maxhp, jugador.hp + 6);
   jugador.hambre = Math.min(100, jugador.hambre + 3);
   efectosEco.push({x:jugador.x,y:jugador.y-40,t:90,icono:'🔥'});
@@ -9263,6 +9277,15 @@ function dibujarInteriorCasa(W,H,ahora){
     if (!dibujarCofrePepeno(cofreX, cofreY+16, 74, cofreAbierto))
       dibujarIconoCanvas('🧰',cofreX,cofreY-12,44);
   }
+  if (tamanoCasa(r)>=4 && !r.salvaje){
+    dibujarMasCosasSprite('huerto', -119, 86, 92);
+    dibujarMasCosasSprite('cocina', 119, 86, 92);
+    ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle='#fff';
+    ctx.fillText(etapaHuerto(r)===3 ? 'huerto listo' :
+      etapaHuerto(r)>0 ? 'huerto creciendo' : 'huerto', -119, 100);
+    ctx.fillText('cocina', 119, 100);
+  }
   // Sin iconos fantasma incrustados en el piso: solo cama/cofre/fogata
   ctx.fillStyle='rgba(20,12,6,.85)'; ctx.beginPath();
   ctx.ellipse(0, 104, 34, 20, 0, Math.PI, 0); ctx.fill();
@@ -9330,20 +9353,22 @@ function terminarConstruccion(){
   refugios.push(r); jugador.refugio = r;
   ganarXP(18);
   efectosEco.push({x:r.x,y:r.y-44,t:110,icono:'🏠'});
-  narrar(`🏠✨ ¡Tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}) está lista, hecha con tus patas! Pulsa 🚪 ENTRAR o tecla T junto a él para meterte adentro: cama para dormir, cofre y rincón de comida, a salvo de depredadores y clima. Mejora hasta nivel 3 desde la mochila 🎒. (+18 XP)`);
+  narrar(`🏠✨ ¡Tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}) está lista, hecha con tus patas! Pulsa 🚪 ENTRAR o tecla T junto a él para meterte adentro: cama para dormir, cofre y rincón de comida, a salvo de depredadores y clima. Mejora hasta nivel 4 desde la mochila: huerto que crece y cocina con recetas. (+18 XP)`);
 }
 function mejorarRefugio(){
   const r = refugioPropioCerca(140); if (!r) return;
-  if (r.nivel>=3){ narrar('🏠 Tu refugio ya es nivel 3, lo máximo. ¡Una fortaleza natural!'); return; }
+  if (r.nivel>=4){ narrar('Tu refugio ya es nivel 4, lo máximo: huerto y cocina incluidos.'); return; }
   const costo = costoRefugio(r.tipo, r.nivel+1);
   const falta = faltantesCosto(costo, jugador.materiales);
   if (Object.keys(falta).length){
     narrar(`🏠 Mejorar a nivel ${r.nivel+1}: ${textoProgresoCosto(costo, jugador.materiales)}. Te falta ${textoCosto(falta)} — ${textoDondeSale(falta)}.`); return;
   }
   pagarCosto(costo, jugador.materiales);
-  r.nivel++; r.hpMax = hpMaxRefugio(r.nivel); r.hp = r.hpMax;
+  r.nivel++; r.tamano = r.nivel; r.hpMax = hpMaxRefugio(r.nivel); r.hp = r.hpMax;
   ganarXP(12);
-  narrar(`🏠⬆️ ¡Refugio nivel ${r.nivel}! Más defensa, cofre más grande (${capacidadCofre(r.nivel)}) y duermes curándote más. (+12 XP)`);
+  narrar(r.nivel>=4
+    ? '¡Casa nivel 4! Ahora tienes huerto que crece y cocina con recetas que curan más. Entra y usa F junto a cada uno. (+12 XP)'
+    : `¡Refugio nivel ${r.nivel}! Más defensa, cofre más grande (${capacidadCofre(r.nivel)}) y duermes curándote más. (+12 XP)`);
   renderInventario();
 }
 function repararRefugio(){
@@ -9442,6 +9467,9 @@ function soltarObjeto(clase, tipo){
 // Foto del ítem en su casilla (sprite real) + cuántos tienes.
 // Todos con sprite ya; el emoji queda solo de respaldo si no cargó.
 function fotoItemHTML(clase, tipo){
+  if (clase==='comida' && ['guiso_bayas','sopa_hongos','pescado_asado'].includes(tipo) &&
+      window.__MAS_COSAS_ATLAS)
+    return `<span class="fotoItem" style="background-image:url(${window.__MAS_COSAS_ATLAS});background-size:400% 100%;background-position:33.333% 0%"></span>`;
   const idxNuevo=(typeof OBJETOS_NUEVOS!=='undefined' &&
     OBJETOS_NUEVOS[clase]) ? OBJETOS_NUEVOS[clase][tipo] : undefined;
   if (idxNuevo!==undefined && window.__OBJETOS_PEPENO_ATLAS){
@@ -9510,11 +9538,11 @@ function renderInventario(){
   const r = refugioPropioCerca(140);
   const zonaR = document.getElementById('invRefugio');
   if (r){
-    const costoMejora = r.nivel<3 ? textoCosto(costoRefugio(r.tipo,r.nivel+1)) : 'nivel máximo';
+    const costoMejora = r.nivel<4 ? textoCosto(costoRefugio(r.tipo,r.nivel+1)) : 'nivel máximo';
     zonaR.innerHTML = `<span class="iconoUI" data-icono-ui="refugio"></span> <b>Tu ${REFUGIOS[r.tipo].n}</b> nivel ${r.nivel} · `+
       `resistencia ${Math.ceil(r.hp)}/${r.hpMax} · cofre ${totalCofre(r)}/${capacidadCofre(r.nivel)}<br>`+
       `Dormir aquí cura más y te protege de clima y desastres.`+
-      (r.nivel<3 ? `<br>Mejorar a nivel ${r.nivel+1}: ${costoMejora}` : '')+
+      (r.nivel<4 ? `<br>Mejorar a nivel ${r.nivel+1}: ${costoMejora}` : '')+
       (r.hp<r.hpMax ? `<br>Reparar: ${textoCosto(costoReparar(r.tipo,r.nivel))}` : '')+
       `<br><button data-accion="${jugador.dentroCasa?'salirCasa':'entrarCasa'}">${jugador.dentroCasa?'🌿 Salir de casa':'🏠 Entrar a casa'}</button>`+
       `<button data-accion="mejorar">⬆️ Mejorar</button>`+
@@ -10180,6 +10208,7 @@ function empezar(entorno, especie){
   evolucionando=0; destinoEvoJugador=null;
   document.getElementById('evolucion').style.display='none';
   marcadores=[]; albumEventos=[]; amistadPorEspecie={}; rocasMovidas=[];
+  especiesAlbum={}; paginasAlbumReclamadas=[]; jefeTerritorio=null; jefeCd=5400;
   if (typeof resetExploracion==='function') resetExploracion(entorno.x, entorno.y);
   biomasVisitados=new Set(); subzonasVisitadas=new Set();
   camarasVisitadas.clear();
@@ -10358,7 +10387,11 @@ function validarGuardado(d){
     const r = d.refugio;
     d.refugio = {x:numSeguro(r.x,60,MUNDO.ancho-60,0), y:numSeguro(r.y,60,32340,0),
       tipo:String(r.tipo||'nido').slice(0,20),
-      nivel:Math.floor(numSeguro(r.nivel,1,3,1)),
+      nivel:Math.floor(numSeguro(r.nivel,1,4,1)),
+      tamano:Math.floor(numSeguro(r.tamano||r.nivel,1,4,1)),
+      huerto:(r.huerto&&typeof r.huerto==='object')
+        ? {etapa:Math.floor(numSeguro(r.huerto.etapa,0,3,0)),
+           t:numSeguro(r.huerto.t,0,100000,0)} : {etapa:0,t:0},
       hp:numSeguro(r.hp,1,5000,100), hpMax:numSeguro(r.hpMax,10,5000,115),
       cofre:{comidas:dictSeguro(r.cofre&&r.cofre.comidas,
                typeof COMIDAS!=='undefined'?COMIDAS:null),
@@ -10388,6 +10421,11 @@ function validarGuardado(d){
     /^[A-Za-z0-9+/=]{1,2000}$/.test(s) ? s : '';
   d.explorado = {sup: limpiaExplora(exploraOrig.sup),
                  sub: limpiaExplora(exploraOrig.sub)};
+  d.albumEspecies = Array.isArray(d.albumEspecies)
+    ? d.albumEspecies.filter(x=>Number.isInteger(x)&&x>0&&x<2000).slice(0,1100) : [];
+  d.albumPaginas = Array.isArray(d.albumPaginas)
+    ? d.albumPaginas.filter(x=>Number.isInteger(x)&&x>0&&x<40).slice(0,40) : [];
+  d.companeroEspecie = Math.floor(numSeguro(d.companeroEspecie,0,2000,0));
   d.comidas = Math.floor(numSeguro(d.comidas,0,99999,0));
   d.descansos = Math.floor(numSeguro(d.descansos,0,99999,0));
   d.guardadoEn = String(d.guardadoEn||'').slice(0,30);
@@ -10424,7 +10462,12 @@ function serializarPartida(){
     ataquesAprendidos: (jugador.ataquesAprendidos||[]).slice(),
     refugio: r ? {x:Math.round(r.x), y:Math.round(r.y), tipo:r.tipo, bioma:r.bioma,
       nivel:r.nivel, tamano:r.tamano||r.nivel||1, hp:Math.round(r.hp), hpMax:r.hpMax,
+      huerto:r.huerto ? {...r.huerto} : {etapa:0,t:0},
       cofre:{comidas:{...r.cofre.comidas}, materiales:{...r.cofre.materiales}}} : null,
+    albumEspecies:Object.keys(especiesAlbum).map(Number),
+    albumPaginas:[...paginasAlbumReclamadas],
+    companeroEspecie:(companero&&companero.c&&companero.c.especie &&
+      companero.hasta===Infinity) ? companero.c.especie : 0,
     madriguera: jugador.madriguera
       ? {x:Math.round(jugador.madriguera.x), y:Math.round(jugador.madriguera.y)} : null,
     tiempoDia, clima: climaActual,
@@ -10504,6 +10547,8 @@ function aplicarGuardado(g){
   amistadPorEspecie = {...g.amistades};
   rocasMovidas = g.rocas.map(r=>({...r}));
   companero = null; pesca = null; bonusDescanso = false;
+  especiesAlbum = {}; for (const id of (g.albumEspecies||[])) especiesAlbum[id]=1;
+  paginasAlbumReclamadas = [...(g.albumPaginas||[])];
   if (g.refugio){
     const r = {...g.refugio, dueno:nombreLocal, propia:true, salvaje:false,
       cofre:{comidas:{...g.refugio.cofre.comidas},
@@ -10547,6 +10592,14 @@ function aplicarGuardado(g){
   }
   if (typeof restaurarExploracion==='function')
     restaurarExploracion(g.explorado, g);
+  if (g.companeroEspecie && infoEspecie(g.companeroEspecie)){
+    const cc = crearSalvaje(jugador.x+70, jugador.y+30,
+      enCueva ? 'cueva' : biomaEn(jugador.x,jugador.y), g.companeroEspecie);
+    cc.companero = true; cc.agres = 0; cc.estadoEco = 'companero';
+    cc.duracion = 99999;
+    criaturasActivas().push(cc);
+    companero = {c:cc, hasta:Infinity};
+  }
   actualizarChipAtaque();
   narrar(`💾 ¡Hola de nuevo, ${nombreLocal}! Sigues tu historia como ${info?info.n:'Pokémon'} nivel ${jugador.nivel}, justo donde la dejaste. 🌿`);
 }
@@ -10874,10 +10927,12 @@ function escHTML(t){ return String(t==null?'':t)
 function htmlAlbum(){
   const album = jugando || ranuraActual ? albumEventos
     : (leerRanuras().find(Boolean)||{}).album || [];
+  const especiesHtml = (typeof htmlAlbumEspecies==='function')
+    ? htmlAlbumEspecies() : '';
   if (!album.length)
-    return `<p style="text-align:center">🎬 Todavía no has presenciado ningún evento documental.<br>Sigue la ✨ del minimapa cuando aparezca: duelos de gigantes, tesoros disputados, rescates y migraciones te esperan en todos los biomas.</p>`;
-  const iconoModo = {ayudado:'🌟 ayudaste', robado:'💎 robaste el tesoro', mirado:'👀 lo miraste'};
-  return album.slice().reverse().map(a=>
+    return especiesHtml + `<p style="text-align:center">Todavía no has presenciado ningún evento documental. Sigue la marca del minimapa cuando aparezca.</p>`;
+  const iconoModo = {ayudado:'ayudaste', robado:'robaste el tesoro', mirado:'lo miraste'};
+  return especiesHtml + album.slice().reverse().map(a=>
     `<div class="albumItem">${a.especie?`<div class="mini" style="${miniaturaCSS(a.especie)}"></div>`:'<div class="mini" style="font-size:34px;text-align:center;line-height:56px">🎬</div>'}`+
     `<div><b>${escHTML(a.titulo)}</b><small>${escHTML(a.bioma||'')} · ${escHTML(iconoModo[a.modo]||a.modo)} · ${fechaBonita(a.fecha)}</small></div></div>`
   ).join('');
@@ -11110,11 +11165,15 @@ function accionSalvaje(c, acc){
   else if (acc==='companero'){
     if (amistadDe(c)<3){ narrar(`🐾 ${nombre} aún no confía tanto: llega a 3 ❤️ acariciando, jugando o dándole comida.`); return; }
     if (companero && companero.c!==c) despedirCompanero(false);
-    companero = {c, hasta:performance.now()+180000};
+    const paraSiempre = amistadDe(c)>=5;
+    companero = {c, hasta: paraSiempre ? Infinity
+      : performance.now()+180000};
     c.companero = true; c.agres = 0; c.estadoEco = 'companero'; c.duracion = 99999;
     c.objetivo = null; c.presa = null; c.huyeDe = null;
     ponerIcono(c,'🐾',260);
-    narrar(`🐾 ¡${nombre} te acompañará unos minutos! Te sigue a todas partes; acarícialo para que se quede más.`);
+    narrar(paraSiempre
+      ? `¡${nombre} es tu compañero para siempre! Te sigue, te defiende en pelea y te trae comida. Se guarda con tu partida.`
+      : `¡${nombre} te acompañará unos minutos y te defenderá! Con 5 corazones se queda para siempre.`);
   }
 }
 function despedirCompanero(anunciar){
@@ -14437,6 +14496,288 @@ function dibujarJugador(camX,camY,p){
 
 /*==EVENTOS-TARDIOS-INICIO==*/
 // ---------- 💎🗺️ Eventos de avance tardío + Pokémon que hacen más cosas ----------
+// ---------- Más cosas de avance (Pepeno) ----------
+// Casa nivel 4 con huerto y cocina, jefe de territorio por bioma,
+// álbum de especies con siluetas/pistas/recompensa por página,
+// compañero que ayuda y clima que cambia los objetos que aparecen.
+// Arte nuevo generado primero en imagen, una por una, al estilo del
+// juego: huerto, cocina, corona de jefe y álbum (__MAS_COSAS_ATLAS).
+const MAS_COSAS_IMG = (typeof Image!=='undefined')
+  ? Object.assign(new Image(),{src:window.__MAS_COSAS_ATLAS||''}) : null;
+const SPRITE_MAS_COSAS = {huerto:0, cocina:1, corona:2, album:3};
+function dibujarMasCosasSprite(nombre,x,y,ancho){
+  const idx = SPRITE_MAS_COSAS[nombre];
+  if (idx===undefined || !MAS_COSAS_IMG || !MAS_COSAS_IMG.complete ||
+      !MAS_COSAS_IMG.naturalWidth) return false;
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false; // pixel-art nítido
+  ctx.drawImage(MAS_COSAS_IMG, idx*256+4, 4, 248, 248,
+    x-ancho/2, y-ancho, ancho, ancho);
+  ctx.imageSmoothingEnabled = prev; return true;
+}
+// --- Huerto de la casa nivel 4: plantar, crece, cosechar ---
+function estadoHuerto(r){
+  if (!r) return {etapa:0,t:0};
+  if (!r.huerto || typeof r.huerto!=='object') r.huerto = {etapa:0,t:0};
+  return r.huerto;
+}
+function etapaHuerto(r){ return estadoHuerto(r).etapa||0; }
+function interactuarHuerto(){
+  const r = casaActual(); if (!r) return false;
+  if (tamanoCasa(r)<4){ narrar('El huerto es de la casa nivel 4. Mejora tu refugio desde la mochila.'); return false; }
+  const h = estadoHuerto(r);
+  if (h.etapa===0){
+    const semilla = (jugador.comidasInv.semilla>0) ? 'semilla'
+      : (jugador.comidasInv.baya_azul>0 || jugador.bayas>0) ? 'baya_azul' : null;
+    if (!semilla){ narrar('Para plantar en tu huerto necesitas semillas o una baya azul en la mochila.'); return false; }
+    quitarComidaInventario(semilla);
+    h.etapa = 1; h.t = 0;
+    efectosEco.push({x:jugador.x,y:jugador.y-34,t:90,icono:'🌱'});
+    narrar('Plantaste tu huerto. Crece solo con el tiempo, y más rápido si llueve. Vuelve cuando esté lleno de bayas.');
+    return true;
+  }
+  if (h.etapa<3){
+    narrar(h.etapa===1 ? 'Tu huerto apenas brota. Déjalo crecer un rato.'
+                       : 'Tu huerto ya tiene hojas y bayas verdes. Un poco más y cosechas.');
+    return false;
+  }
+  h.etapa = 0; h.t = 0;
+  darComida('baya_roja',3); darComida('semilla',1); ganarXP(8);
+  efectosEco.push({x:jugador.x,y:jugador.y-34,t:100,icono:'🍒',texto:'+8 XP'});
+  narrar('¡Cosecha de tu huerto! 3 bayas rojas y semillas para volver a plantar. (+8 XP)');
+  return true;
+}
+// --- Cocina de la casa nivel 4: recetas que curan más ---
+const RECETAS = [
+  {resultado:'guiso_bayas', ingredientes:{baya_azul:2, hierba:1}},
+  {resultado:'sopa_hongos', ingredientes:{hongo:2, hierba:1}},
+  {resultado:'pescado_asado', ingredientes:{pez:1, hierba:1}},
+];
+function puedeCocinar(receta, inv){
+  return Object.entries(receta.ingredientes)
+    .every(([t,n])=>((inv||jugador.comidasInv)[t]||0) >= n ||
+      (t==='baya_azul' && ((inv||jugador.comidasInv)[t]||0)+jugador.bayas >= n) ||
+      (t==='hongo' && ((inv||jugador.comidasInv)[t]||0)+jugador.hongos >= n));
+}
+function cocinar(){
+  const r = casaActual();
+  if (!r || tamanoCasa(r)<4){ narrar('La cocina es de la casa nivel 4. Mejora tu refugio desde la mochila.'); return false; }
+  const receta = RECETAS.find(x=>puedeCocinar(x));
+  if (!receta){
+    narrar('Recetas: guiso de bayas (2 bayas azules + hierbas), sopa de hongos (2 hongos + hierbas) y pescado asado (1 pez + hierbas). Curan mucho más que comerlo crudo.');
+    return false;
+  }
+  for (const [t,n] of Object.entries(receta.ingredientes))
+    for (let i=0;i<n;i++) quitarComidaInventario(t);
+  darComida(receta.resultado,1); ganarXP(6);
+  efectosEco.push({x:jugador.x,y:jugador.y-34,t:100,icono:'🔥',texto:'+6 XP'});
+  narrar('Cocinaste ' + COMIDAS[receta.resultado].n + ': cura ' +
+    COMIDAS[receta.resultado].hp + ' PS y llena ' +
+    COMIDAS[receta.resultado].hambre + ' de hambre. (+6 XP)');
+  return true;
+}
+// --- Jefe de territorio por bioma: sí pelea y da botín ---
+let jefeTerritorio = null, jefeCd = 5400; // primer jefe a los ~90 s
+function botinJefe(nivel){
+  return [['material','oro',2],['material','gema',1],
+          ['comida','baya_dorada',1]];
+}
+function intentarJefeTerritorio(){
+  if (jefeTerritorio && jefeTerritorio.hp>0) return jefeTerritorio;
+  jefeTerritorio = null;
+  if (!jugando || enCueva || jugador.dentroCasa || (jugador.nivel||1)<6)
+    return null;
+  if (enZonaSeguraNacimiento(jugador.x,jugador.y)) return null;
+  const c = criaturasActivas().find(x=>x.hp>0 && x.especie && !x.cria &&
+    !x.companero && ((x.agres||0)>=1 || esDepredadorEco(x)) &&
+    Math.hypot(x.x-jugador.x,x.y-jugador.y)>420 &&
+    Math.hypot(x.x-jugador.x,x.y-jugador.y)<1100);
+  if (!c) return null;
+  c.jefe = true; c.agres = 3;
+  c.nivel = Math.max(c.nivel||1, (jugador.nivel||1)+4);
+  c.maxhp = Math.round(c.maxhp*1.8); c.hp = c.maxhp;
+  c.ataques = ataquesDe(c.info, c.nivel, c.especie);
+  c.estadoEco = 'enfado'; c.faseEnfado = 'persigue'; c.duracion = 3600;
+  jefeTerritorio = c;
+  const bioma = (BIOMAS[biomaEn(c.x,c.y)]||{}).nombre || 'este bioma';
+  narrar('¡El jefe de territorio de ' + sinEmojis(bioma) + ' es ' +
+    nombreDe(c) + ' Nv.' + c.nivel + '! Lleva corona de huesos, pelea de verdad y guarda un botín. Acércate si te atreves.');
+  return c;
+}
+function derrotarJefe(c){
+  if (!c || !c.jefe) return false;
+  c.jefe = false; if (jefeTerritorio===c) jefeTerritorio = null;
+  jefeCd = 14400; // otro jefe en ~4 minutos
+  const nombres = [];
+  for (const [clase,t,n] of botinJefe(jugador.nivel)){
+    const ok = clase==='comida' ? darComida(t,n) : darMaterial(t,n);
+    if (!ok) for (let i=0;i<n;i++)
+      objetosSuelo.push({x:c.x+(Math.random()-0.5)*60,y:c.y+16,clase,tipo:t});
+    nombres.push(nombreDeObjeto(clase,t)+' ×'+n);
+  }
+  ganarXP(25);
+  narrar('¡Derrotaste al jefe de territorio ' + nombreDe(c) + '! Botín: ' +
+    nombres.join(', ') + ' (+25 XP extra).');
+  return true;
+}
+// --- Álbum de especies: siluetas, pistas y recompensa por página ---
+let especiesAlbum = {};            // id -> 1 vista de cerca
+let paginasAlbumReclamadas = [];   // páginas ya premiadas
+const ALBUM_POR_PAGINA = 60;
+function paginaAlbumDe(id){ return Math.floor((id-1)/ALBUM_POR_PAGINA)+1; }
+function idsPaginaAlbum(pagina){
+  const ids = [];
+  if (!DATOS || !DATOS.pokemon) return ids;
+  for (let id=(pagina-1)*ALBUM_POR_PAGINA+1;
+       id<=pagina*ALBUM_POR_PAGINA; id++)
+    if (DATOS.pokemon[id]) ids.push(id);
+  return ids;
+}
+function registrarEspecieAlbum(id){
+  if (!id || especiesAlbum[id]) return false;
+  especiesAlbum[id] = 1;
+  const pagina = paginaAlbumDe(id);
+  const ids = idsPaginaAlbum(pagina);
+  if (ids.length && ids.every(x=>especiesAlbum[x]) &&
+      !paginasAlbumReclamadas.includes(pagina)){
+    paginasAlbumReclamadas.push(pagina);
+    darComida('baya_dorada',2); darMaterial('gema',1); ganarXP(40);
+    narrar('¡Página ' + pagina + ' del álbum completa! Recompensa: 2 bayas doradas, 1 gema y +40 XP.');
+  }
+  return true;
+}
+function htmlAlbumEspecies(){
+  if (!DATOS || !DATOS.pokemon) return '';
+  const total = Object.keys(DATOS.pokemon).length;
+  const vistas = Object.keys(especiesAlbum).length;
+  const paginas = Math.ceil(1025/ALBUM_POR_PAGINA);
+  let paginaActual = paginas;
+  for (let p=1;p<=paginas;p++){
+    const ids = idsPaginaAlbum(p);
+    if (ids.some(id=>!especiesAlbum[id])){ paginaActual = p; break; }
+  }
+  const ids = idsPaginaAlbum(paginaActual);
+  const celdas = ids.map(id=>{
+    const info = DATOS.pokemon[id];
+    if (especiesAlbum[id])
+      return '<div class="albumItem"><div class="mini" style="' +
+        miniaturaCSS(id) + '"></div><div><b>' + escHTML(info.n) +
+        '</b><small>' + escHTML(sinEmojis((BIOMAS[info.b]||{}).nombre||info.b||'')) +
+        '</small></div></div>';
+    return '<div class="albumItem"><div class="mini" style="' +
+      miniaturaCSS(id) + 'filter:brightness(0);opacity:.35"></div><div><b>???</b>' +
+      '<small>Pista: vive en ' +
+      escHTML(sinEmojis((BIOMAS[info.b]||{}).nombre||info.b||'algún bioma')) +
+      (info.sub ? ' · ' + escHTML(info.sub) : '') + '</small></div></div>';
+  }).join('');
+  return '<p style="text-align:center"><b>Álbum de especies: ' + vistas +
+    '/' + total + '</b> · Página ' + paginaActual + ' de ' + paginas +
+    ' (completarla da bayas doradas, gema y XP). Acércate a un Pokémon para registrarlo.</p>' + celdas;
+}
+// --- Compañero que ayuda tras la amistad ---
+let companeroAyudaCd = 0, companeroTraeCd = 3600;
+function companeroAyuda(dt){
+  if (!companero || !companero.c || companero.c.hp<=0) return;
+  const c = companero.c;
+  companeroAyudaCd -= dt; companeroTraeCd -= dt;
+  const enemigo = criaturasActivas().find(x=>x.hp>0 && x!==c &&
+    x.estadoEco==='enfado' &&
+    Math.hypot(x.x-jugador.x,x.y-jugador.y)<340);
+  if (enemigo && companeroAyudaCd<=0){
+    companeroAyudaCd = 100;
+    const dano = Math.max(3, Math.round((c.tipo.dano||10)*0.7));
+    enemigo.hp -= dano; enemigo.flash = 8;
+    efectosEco.push({x:enemigo.x,y:enemigo.y-36,t:80,icono:'💢',texto:'-'+dano});
+    if (enemigo.hp<=0) derrotarSalvaje(enemigo);
+    else narrar(nombreDe(c) + ' te defiende y golpea a ' + nombreDe(enemigo) + '.');
+    return;
+  }
+  if (companeroTraeCd<=0){
+    companeroTraeCd = 5400;
+    const info = infoEspecie(especieJugador);
+    const tipo = (COMIDA_DE_DIETA[info?info.comida:'bayas']||['baya_azul'])[0];
+    if (darComida(tipo,1)){
+      efectosEco.push({x:c.x,y:c.y-34,t:90,icono:COMIDAS[tipo].icono});
+      narrar(nombreDe(c) + ' te trae ' + COMIDAS[tipo].n + ' y te lo deja en la mochila.');
+    }
+  }
+}
+// --- El clima cambia los objetos que aparecen ---
+const OBJETOS_DE_CLIMA = {
+  lluvia:[['comida','hongo'],['comida','hierba'],['comida','raiz']],
+  tormenta:[['material','rama'],['comida','hongo']],
+  niebla:[['comida','nectar'],['comida','hongo_dorado']],
+  nevada:[['comida','hielo'],['comida','baya_helada']],
+  arena:[['material','hueso'],['comida','tuna']],
+  calor:[['comida','energia'],['comida','tuna']],
+  viento:[['objeto','pluma'],['comida','semilla']],
+  sol:[['comida','energia'],['comida','nectar']],
+};
+function objetoDeClima(clima, rnd){
+  const lista = OBJETOS_DE_CLIMA[clima];
+  if (!lista) return null;
+  return lista[Math.floor((rnd||Math.random)()*lista.length)];
+}
+let climaObjetoCd = 1800;
+function climaDejaObjetos(dt){
+  climaObjetoCd -= dt;
+  if (climaObjetoCd>0) return;
+  climaObjetoCd = 2700 + Math.random()*2700;
+  if (!jugando || enCueva || jugador.dentroCasa) return;
+  const par = objetoDeClima(climaActual);
+  if (!par) return;
+  for (let i=0;i<24;i++){
+    const ang = Math.random()*6.28, dist = 260+Math.random()*420;
+    const x = jugador.x+Math.cos(ang)*dist, y = jugador.y+Math.sin(ang)*dist;
+    if (x<90||y<90||x>MUNDO.ancho-90||y>MUNDO.alto-90) continue;
+    if (esAguaProfunda(x,y) || esCamino(x,y)) continue;
+    objetosSuelo.push({x,y,clase:par[0],tipo:par[1]});
+    narrar('Con este clima apareció ' + nombreDeObjeto(par[0],par[1]) +
+      ' cerca de ti. Búscalo en el suelo.');
+    return;
+  }
+}
+// --- Actualización y dibujo de todo lo nuevo ---
+function actualizarMasCosas(dt){
+  if (!jugando) return;
+  const r = jugador.refugio;
+  if (r && tamanoCasa(r)>=4){
+    const h = estadoHuerto(r);
+    if (h.etapa>=1 && h.etapa<3){
+      h.t += dt * (climaActual==='lluvia' ? 2 : 1);
+      h.etapa = h.t>=3600 ? 3 : h.t>=1800 ? 2 : 1;
+    }
+  }
+  if (jefeTerritorio && (jefeTerritorio.hp<=0 ||
+      !criaturasActivas().includes(jefeTerritorio))){
+    if (jefeTerritorio.hp>0) jefeTerritorio.jefe = false;
+    jefeTerritorio = null; jefeCd = Math.max(jefeCd, 3600);
+  }
+  jefeCd -= dt;
+  if (jefeCd<=0){ jefeCd = 3600; intentarJefeTerritorio(); }
+  if (especieJugador) registrarEspecieAlbum(especieJugador);
+  for (const c of criaturasActivas())
+    if (c.especie && c.hp>0 &&
+        Math.hypot(c.x-jugador.x,c.y-jugador.y)<430)
+      registrarEspecieAlbum(c.especie);
+  companeroAyuda(dt);
+  climaDejaObjetos(dt);
+}
+function dibujarMasCosas(camX,camY){
+  if (jefeTerritorio && jefeTerritorio.hp>0){
+    const c = jefeTerritorio, x = c.x-camX, y = c.y-camY;
+    dibujarMasCosasSprite('corona', x, y-58, 62);
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd76b';
+    ctx.fillText('Jefe de territorio · ' + nombreDe(c) + ' Nv.' + c.nivel,
+      x, y-122);
+    ctx.textAlign = 'left';
+  }
+  if (companero && companero.c && companero.c.hp>0)
+    dibujarIconoCanvas('❤️', companero.c.x-camX,
+      companero.c.y-camY-52, 22);
+}
+
 // Pepeno: «encuentra más cosas que hacer cuando se avanza mucho y agrega
 // más eventos tipo la cueva de gemas o encontrar tesoros, agrega que los
 // pokes hagan mas cosas». Todo activado por defecto, sin círculos: el arte
@@ -16591,6 +16932,7 @@ function paso(ahora){
     actualizarEcologia(dt, criaturasActivas());
     actualizarEventosDoc(dt); // 🎬 eventos documentales por bioma
     actualizarEventosTardios(dt); // 💎 tesoros/gemas/eventos tardíos
+    actualizarMasCosas(dt); // casa 4, jefe, álbum, compañero, clima-objetos
     actualizarInteracciones(dt); // ✋ amistad/compañero/pesca/guardado auto
     if (ahora-ultimoHUD>(modoAhorro?200:80)){ ultimoHUD=ahora; actualizarHUD(); }
     enviarEstado(ahora);
@@ -16895,6 +17237,7 @@ function paso(ahora){
   dibujarVeloBuceo(W,H,ahora); // 🤿 azul de profundidad + rayos + lucecitas
   dibujarEventoDoc(camX,camY,W,H,ahora); // 🎬 escenario/indicador del evento
   dibujarEventoTardio(camX,camY,W,H,ahora); // 💎 tesoro/gemas/nido/meteorito
+  dibujarMasCosas(camX,camY); // corona del jefe y compañero
   if (jugando && !pausaAbierta &&
       typeof actualizarExploracion==='function') actualizarExploracion();
   if (ahora-ultimoMinimapa>(modoAhorro?500:120)){ ultimoMinimapa=ahora; dibujarMinimapa(); }
