@@ -2957,7 +2957,7 @@ function* generarCeldaGen(cx,cy){
   const clave = cx+','+cy;
   const rnd = rngCelda(cx,cy);
   const celda = {decor:[], arbustos:[], solidos:[], comidas:[], materiales:[]};
-  const cercaSpawn = (x,y)=>ENTORNOS.some(e=>Math.hypot(e.x-x,e.y-y)<170);
+  const cercaSpawn = (x,y)=>ENTORNOS.some(e=>Math.hypot(e.x-x,e.y-y)<90);
   for (let i=0;i<7;i++){
     if (i%6===5) yield; // ⚡ pedazo de decor: cede el frame
     const x = cx*CELDA + rnd()*CELDA, y = cy*CELDA + rnd()*CELDA;
@@ -2987,10 +2987,10 @@ function* generarCeldaGen(cx,cy){
     }
     if (!enCamino && !cercaSpawn(x,y)){
       if (cercaOasis(x,y) && r<0.34) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
-      else if (b==='selva' && r<0.17) celda.decor.push({tipo:'arbolSelva',x,y,s:0.95+rnd()*0.7});
-      else if (b==='bosque' && r<0.16) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6});
-      else if (b==='bosque' && r<0.20) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
-      else if (b==='pradera' && r<0.12) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
+      else if (b==='selva' && r<0.30) celda.decor.push({tipo:'arbolSelva',x,y,s:0.95+rnd()*0.7});
+      else if (b==='bosque' && r<0.26) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6});
+      else if (b==='bosque' && r<0.34) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
+      else if (b==='pradera' && r<0.20) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
       else if (b==='desierto' && r<0.07) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
       else if (b==='nieve' && r<0.12) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6});
       else if (b==='volcan' && r<0.055) celda.decor.push({tipo:'arbolQuemado',x,y,s:0.9+rnd()*0.5,b});
@@ -2998,9 +2998,9 @@ function* generarCeldaGen(cx,cy){
       else if (b==='volcan' && r<0.145) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
       else if (b==='playa' && r<0.06) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
       else if (b==='sabana' && r<0.10) celda.decor.push({tipo:'acacia',x,y,s:0.95+rnd()*0.55});
-      else if (b==='bambu' && r<0.24) celda.decor.push({tipo:'bambu',x,y,s:0.9+rnd()*0.6});
+      else if (b==='bambu' && r<0.36) celda.decor.push({tipo:'bambu',x,y,s:0.9+rnd()*0.6});
       else if (b==='manglar' && r<0.10) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
-      else if (b==='manglar' && r<0.20) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
+      else if (b==='manglar' && r<0.30) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
       else if (b==='canon' && r<0.13) celda.decor.push({tipo:'acantilado',x,y,s:0.9+rnd()*0.9,b});
       else if (b==='canon' && r<0.17) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
       else if (b==='pantano' && r<0.12) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
@@ -11383,11 +11383,7 @@ function spriteArbolIA(d){
   const h = Math.abs(Math.sin(d.x*12.9898 + d.y*78.233) * 43758.5453) % 1;
   const elige = lista => lista[Math.floor(h * lista.length) % lista.length];
   switch (d.tipo){
-    case 'arbol': return h < 0.10 ? elige(['lamFruta0','lamFruta1']) : h < 0.17 ? 'anciano'
-      : h < 0.24 ? elige(['lamFrondoso0','lamFrondoso3'])
-      : d.b === 'bosque' && h < 0.55 ? 'frondosoBosque'
-      : h < 0.82 ? elige(['lamFrondoso0','lamFrondoso1','lamFrondoso2','lamFrondoso3','lamFrondoso4','lamFrondoso5','lamFrondoso6','lamFrondoso7'])
-      : h < 0.90 ? 'frondosoClaro' : 'frondoso';
+    case 'arbol': return d.b==='bosque' ? 'frondosoBosque' : elige(['lamFrondoso0','lamFrondoso1','lamFrondoso2','lamFrondoso3']);
     case 'arbolSelva': return d.b === 'manglar' ? elige(['manglar','manglar1','manglar2'])
       : elige(['lamSelva0','lamSelva1','lamSelva2','selva']);
     case 'arbolManglar': return elige(['manglar','manglar1','manglar2']);
@@ -11424,7 +11420,7 @@ function dibujarArbolIA(d, s){
     ctx.beginPath(); ctx.ellipse(5*s, 4*s, ancho*0.40, 12*s, 0, 0, 6.29); ctx.fill();
   }
   const prev = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='high';
   const volteado = (Math.abs(Math.sin(d.x*3.7 + d.y*9.1)) % 1) < 0.5;
   const estA = (typeof arbolesEstado!=='undefined') &&
                arbolesEstado.get(claveArbol);
