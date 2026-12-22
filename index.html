@@ -235,6 +235,17 @@
   .ranura button.sec{background:rgba(0,0,0,.45);font-size:12px;padding:7px 10px}
   .ranura button.peligro{background:rgba(150,35,25,.75)}
   .ranura button:active{transform:scale(.95)}
+  #hpRelleno{transition:none}
+  #confirmarJuego{position:absolute;inset:0;z-index:40;display:none;align-items:center;
+    justify-content:center;background:rgba(4,14,6,.72);padding:16px}
+  #confirmarJuego .caja{width:min(460px,94vw);background:rgba(10,28,12,.98);
+    border:3px solid #ffd93d;border-radius:20px;padding:20px;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #confirmarJuego p{font-size:17px;font-weight:800;line-height:1.45;margin-bottom:16px}
+  #confirmarJuego button{padding:11px 22px;border-radius:22px;border:2px solid #fff;
+    font-weight:900;font-size:15px;cursor:pointer;margin:0 5px}
+  #confirmarSi{background:#b3382a;color:#fff}
+  #confirmarNo{background:#2e7d32;color:#fff}
   #carga{z-index:18;display:none;flex-direction:column;align-items:center;justify-content:center;
     padding:16px;text-align:center;background:linear-gradient(180deg,#1d4d1a,#0c2a0e)}
   #carga h1{font-size:clamp(24px,5vw,40px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.4)}
@@ -481,6 +492,12 @@
     <button class="btnMenu" id="btnRanurasVolver" style="margin-top:14px">⬅️ Volver al menú</button>
     <input type="file" id="importarArchivo" accept=".json,application/json" style="display:none">
   </div>
+
+  <div id="confirmarJuego"><div class="caja">
+    <p id="confirmarTexto"></p>
+    <button id="confirmarSi">Sí, seguro</button>
+    <button id="confirmarNo">No, volver</button>
+  </div></div>
 
   <div id="carga">
     <h1>🌿 Mundo Natural</h1>
@@ -4317,7 +4334,7 @@ function lanzarEfectoAtaque(atk,x0,y0,x1,y1){
         }
       } else {
         empujarEfectoAtaque({modo:'sprite',forma:f,pal:vis.pal,
-          x:(x0+x1)/2,y:(oy0+oy1)/2,vida:18,escala:4,
+          x:(x0+x1)/2,y:(oy0+oy1)/2,vida:26,escala:5,
           angulo:f==='claw'?ang-Math.PI/4:ang});
       }
       if (atk.kind!=='melee')
@@ -7583,14 +7600,16 @@ function actualizarBuceo(dt){
     actualizarSombraDepredador(dt);
     return;
   }
-  // Bajar/subir suave entre niveles
-  const pasoB = dt*0.0065; // bajar despacio, con tiempo de reaccionar
+  // Bajar despacio; subir rapido para que G se sienta de verdad
   if (jugador.nivelBuceo < jugador.buceoObjetivo)
-    jugador.nivelBuceo = Math.min(jugador.buceoObjetivo, jugador.nivelBuceo+pasoB);
+    jugador.nivelBuceo = Math.min(jugador.buceoObjetivo,
+      jugador.nivelBuceo + dt*0.0065);
   else if (jugador.nivelBuceo > jugador.buceoObjetivo)
-    jugador.nivelBuceo = Math.max(jugador.buceoObjetivo, jugador.nivelBuceo-pasoB);
+    jugador.nivelBuceo = Math.max(jugador.buceoObjetivo,
+      jugador.nivelBuceo - dt*0.04);
   if (jugador.buceoObjetivo===0 && jugador.nivelBuceo<=0.02){
     emergerBuceo(null);
+    narrar('🫧 ¡Ya estás en la superficie! Respiras hondo unos segundos antes de que el mar te baje otra vez.');
     if (jugador.buceoManual) jugador.buceoGracia = 240; // ~4 s para respirar
     salpicaduraAgua(jugador.x, jugador.y, 12);
     efectosEco.push({x:jugador.x,y:jugador.y-10,t:80,icono:'🫧'});
@@ -7921,6 +7940,33 @@ function reaccionarAtaqueJugador(c){
         o.estadoEco!=='enfado'){
       o.estadoEco='huye'; o.huyeDe={x:jugador.x,y:jugador.y}; o.duracion=240; }
 }
+let audioAtaque = null;
+function sonidoAtaque(clase){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioAtaque) audioAtaque = new AC();
+    if (audioAtaque.state==='suspended') audioAtaque.resume();
+    const t = audioAtaque.currentTime;
+    const osc = audioAtaque.createOscillator();
+    const gan = audioAtaque.createGain();
+    osc.connect(gan); gan.connect(audioAtaque.destination);
+    if (clase==='golpe'){ osc.type='triangle';
+      osc.frequency.setValueAtTime(220,t);
+      osc.frequency.exponentialRampToValueAtTime(70,t+0.12);
+      gan.gain.setValueAtTime(0.16,t); }
+    else if (clase==='inmune'){ osc.type='square';
+      osc.frequency.setValueAtTime(180,t);
+      osc.frequency.setValueAtTime(140,t+0.07);
+      gan.gain.setValueAtTime(0.06,t); }
+    else { osc.type='sine'; // aire / fallo: silbido corto
+      osc.frequency.setValueAtTime(700,t);
+      osc.frequency.exponentialRampToValueAtTime(280,t+0.11);
+      gan.gain.setValueAtTime(0.07,t); }
+    gan.gain.exponentialRampToValueAtTime(0.001,t+0.14);
+    osc.start(t); osc.stop(t+0.15);
+  } catch(e){}
+}
 function atacar(){
   if (jugador.accion>0 || jugador.ataqueCd>0 || evolucionando!==0) return;
   asegurarEfectos(jugador);
@@ -7936,6 +7982,7 @@ function atacar(){
   }
   if (!peleoPrimeraVez){ peleoPrimeraVez=true;
     narrar(`Tu primer ataque: ¡${atk.n}! En la naturaleza, o te defiendes… o eres la cena de otro. Cambia de ataque con Q.`); }
+  sonidoAtaque('aire');
   // Mejora/cura sobre ti mismo (Danza Espada, Agilidad, Fortaleza, Acua Aro…)
   if (atk.cat==='estado'){
     lanzarEfectoAtaque(atk,jugador.x,jugador.y,jugador.x,jugador.y);
@@ -7961,27 +8008,42 @@ function atacar(){
     : ['projectile','homing','bounce','chain','boomerang','meteor','turret','mine']
         .includes(atk.kind) ? 235
     : atk.kind==='cone' ? 140
-    : 82+32*tam; // melee/dash corto frontal
+    : 106+32*tam; // melee/dash frontal (llega a ~110px, sin aimbot)
   const cosMin = ['beam','charge','quake'].includes(atk.kind) ? 0.80
     : atk.kind==='cone' ? 0.42 : 0.18;
+  // Dentro de casa ajena se pelea en coordenadas del interior
+  // (casaIx/casaIy) contra los defensores; afuera, en el mundo.
+  const enCasa = jugador.dentroCasa;
+  const ox = enCasa ? jugador.casaIx : jugador.x;
+  const oy = enCasa ? jugador.casaIy : jugador.y;
+  const posDe = c => enCasa
+    ? [c.casaIx||0, c.casaIy||40] : [c.x, c.y];
+  const candidatos = enCasa
+    ? defensoresDeRefugio(casaActual()) : criaturasActivas();
   let objetivos = [];
-  for (const c of criaturasActivas()){
+  for (const c of candidatos){
     if (c.hp<=0) continue;
-    const dx=c.x-jugador.x, dy=c.y-jugador.y, d=Math.hypot(dx,dy);
+    const [cx,cy] = posDe(c);
+    const dx=cx-ox, dy=cy-oy, d=Math.hypot(dx,dy);
     if (d>alcance) continue;
-    if (!alrededor && d>34 && (dx*vx+dy*vy) <= d*cosMin) continue;
+    if (!alrededor && d>54 && (dx*vx+dy*vy) <= d*cosMin) continue; // pegado a un lado sí cuenta
     objetivos.push({c,d});
   }
   // Prioridad: quien te está atacando, luego el más cercano enfrente.
   // Si el objetivo está pegado pero a un lado, giras hacia él (apuntado suave).
+  for (const o of objetivos){
+    const [ocx,ocy] = posDe(o.c);
+    const dd = Math.max(1,o.d);
+    o.puntaje = o.d - 46*Math.max(0,((ocx-ox)*vx+(ocy-oy)*vy)/dd);
+  }
   objetivos.sort((a,b)=>{
     const pa=(a.c.estadoEco==='enfado'||a.c.estado==='persigue')?0:1;
     const pb=(b.c.estadoEco==='enfado'||b.c.estado==='persigue')?0:1;
-    return pa-pb || a.d-b.d;
+    return pa-pb || a.puntaje-b.puntaje;
   });
   if (objetivos.length && !alrededor){
-    const o=objetivos[0].c;
-    jugador.dir = direccionDe(o.x-jugador.x, o.y-jugador.y);
+    const [ocx,ocy] = posDe(objetivos[0].c);
+    jugador.dir = direccionDe(ocx-ox, ocy-oy);
     [vx,vy] = DIRV[jugador.dir];
   }
   // Disparo simple: al más cercano. Rebote/cadena/meteoros: a varios.
@@ -7997,9 +8059,13 @@ function atacar(){
       {id:especieJugador,info:infoJ,nivel:jugador.nivel,efectos:jugador.efectos,habilidad:jugador.habilidad,hp:jugador.hp,maxhp:jugador.maxhp},
       {id:c.especie,info:c.info,nivel:c.nivel||5,efectos:c.efectos,habilidad:c.habilidad,hp:c.hp,maxhp:c.maxhp}, atk);
     if (mejorEf===null || r.efectividad>mejorEf) mejorEf = r.efectividad;
-    efectosEco.push({x:c.x,y:c.y-38,t:80,icono:EMOJI_TIPO[atk.tipo]||'💥',
-      texto:r.fallo?'¡Falló!':r.efectividad===0?'0':('-'+r.dano)});
-    if (r.fallo || r.dano<=0) continue;
+    c.barraHasta = performance.now() + 6000; // barra visible al recibir
+    const [fx,fy] = posDe(c);
+    efectosEco.push({x:fx,y:fy-42,t:115,interior:!!enCasa,
+      icono:r.fallo?'💨':r.efectividad===0?'🛡️':(EMOJI_TIPO[atk.tipo]||'💥'),
+      texto:r.fallo?'¡Falló!':r.efectividad===0?'¡Inmune! 0':('-'+r.dano)});
+    if (r.fallo || r.dano<=0){ sonidoAtaque('inmune'); continue; }
+    sonidoAtaque('golpe');
     let danoFinal = r.dano;
     if (c.habilidad===5 && c.hp>=c.maxhp && danoFinal>=c.hp){ // Robustez
       danoFinal = c.hp-1;
@@ -8008,7 +8074,10 @@ function atacar(){
     if (r.absorbe){ c.hp = Math.min(c.maxhp, c.hp+Math.round(c.maxhp*0.2));
       narrar(`🧬 ¡${nombreHabilidad(c.habilidad)}! Absorbió tu ataque y se curó.`); }
     danoTotal += danoFinal;
-    c.hp -= danoFinal; c.flash=8; c.x += vx*22; c.y += vy*22;
+    c.hp -= danoFinal; c.flash=8;
+    if (enCasa){ c.casaIx = Math.max(-140,Math.min(140,(c.casaIx||0)+vx*22));
+      c.casaIy = Math.max(-60,Math.min(90,(c.casaIy||40)+vy*22)); }
+    else { c.x += vx*22; c.y += vy*22; }
     const txtContacto = reaccionContactoHabilidad(c.habilidad, jugador);
     if (txtContacto) narrar(txtContacto);
     c.animAccion='hurt'; c.accion=16; c.anim='hurt'; c.cuadro=0; c.tick=0;
@@ -8025,15 +8094,16 @@ function atacar(){
   }
   if (!objetivos.length){
     lanzarEfectoAtaque(atk,jugador.x,jugador.y,
-      jugador.x+vx*Math.min(alcance,150),jugador.y+vy*Math.min(alcance,150));
-    efectosEco.push({x:jugador.x+vx*Math.min(alcance,120),
-      y:jugador.y+vy*Math.min(alcance,120)-18,t:55,icono:'💨',texto:'sin blanco'});
+      jugador.x+vx*92,jugador.y+vy*92);
+    efectosEco.push({x:jugador.x+vx*72,
+      y:jugador.y+vy*72-18,t:70,icono:'💨',texto:'sin blanco'});
   }
-  if (!objetivos.length && !enCueva){
-    // Sin salvaje enfrente: tu ataque cosecha el material cercano
+  if (!objetivos.length && !enCueva && !jugador.dentroCasa){
+    // Sin salvaje enfrente: tu ataque cosecha lo cercano en tu direccion
     const antes = totalMaterialesInv();
     jugador.recolectaCd = 0; recolectarMaterialCerca();
     if (totalMaterialesInv()>antes) return;
+    if (golpearArbustoCerca(vx,vy)) return;
     if (typeof golpearArbolCerca==='function' && golpearArbolCerca(vx,vy)) return;
   }
   if (objetivos.length && eficaciaCd<=0 && mejorEf!==null){
@@ -8558,6 +8628,7 @@ function actualizarDefensoresCasa(dt){
       jugador.flash = 12;
       ponerIcono(c,'💢',120);
       narrar(`💢 ¡${nombreDe(c)} te ataca dentro de su refugio! (-${dano} PS) Sal por la entrada si no quieres pelear.`);
+      if (jugador.hp<=0){ desmayarse(); return; }
     }
   }
 }
@@ -8611,6 +8682,18 @@ function muebleCasaCerca(){
   return mejor;
 }
 function interactuarEnCasa(){
+  for (const e of efectosEco){ if (!e.interior) continue;
+    const subida=(115-e.t)*0.35;
+    ctx.font='20px sans-serif'; ctx.textAlign='center';
+    ctx.globalAlpha=Math.min(1,e.t/40);
+    ctx.fillText(e.icono,e.x,e.y-subida);
+    if (e.texto){ ctx.font='900 19px sans-serif'; ctx.lineWidth=5;
+      ctx.strokeStyle='rgba(20,12,4,.88)'; ctx.lineJoin='round';
+      ctx.strokeText(e.texto,e.x,e.y-subida+21);
+      ctx.fillStyle=e.texto.startsWith('-')?'#ffdf6b':'#ffffff';
+      ctx.fillText(e.texto,e.x,e.y-subida+21); }
+    ctx.globalAlpha=1; ctx.textAlign='left';
+  }
   const m = muebleCasaCerca();
   if (!m){ narrar('🏠 Acércate a tu cama 💤, tu cofre 🧰, la fogata 🔥 o la entrada para salir.'); return; }
   if (m.id==='entrada'){ salirCasa(); return; }
@@ -8823,7 +8906,15 @@ function dibujarInteriorCasa(W,H,ahora){
       ctx.fillText('💢', (c.casaIx||0)+22, arribaD+4);
       ctx.font='bold 11px sans-serif';
       ctx.fillStyle='#fff';
-      ctx.fillText(nombreDe(c)+' Nv.'+(c.nivel||5), c.casaIx||0, arribaD-8);
+      ctx.fillText(nombreDe(c)+' Nv.'+(c.nivel||5), c.casaIx||0, arribaD-16);
+      if (c.hp<c.maxhp || performance.now()<(c.barraHasta||0)){
+        const bx=(c.casaIx||0)-25;
+        ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(bx,arribaD-12,50,8);
+        ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1;
+        ctx.strokeRect(bx,arribaD-12,50,8);
+        ctx.fillStyle= c.hp/c.maxhp>0.35 ? '#5fd35f' : '#e64545';
+        ctx.fillRect(bx+1,arribaD-11,48*Math.max(0,Math.min(1,c.hp/c.maxhp)),6);
+      }
       ctx.textAlign='left';
     }
   }
@@ -8841,7 +8932,7 @@ function dibujarInteriorCasa(W,H,ahora){
   ctx.fillStyle='rgba(0,0,0,.55)'; ctx.beginPath();
   ctx.roundRect(cx-170,10,340,26,13); ctx.fill();
   ctx.fillStyle='#fff';
-  ctx.fillText(`🏠 Dentro de tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} ★${r.nivel}`, cx, 28);
+  ctx.fillText(r.salvaje ? `🏠 Dentro del refugio de ${r.dueno} ★${r.nivel}` : `🏠 Dentro de tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} ★${r.nivel}`, cx, 28);
   ctx.textAlign='left';
 }
 
@@ -10205,15 +10296,32 @@ function renderRanuras(){
     grid.appendChild(d);
   });
 }
+let confirmarAccion = null;
+function confirmarEnJuego(texto, alSi){
+  const caja = document.getElementById('confirmarJuego');
+  if (!caja){ if (alSi) alSi(); return; }
+  document.getElementById('confirmarTexto').textContent = texto;
+  confirmarAccion = alSi || null;
+  caja.style.display = 'flex';
+  const si = document.getElementById('confirmarSi');
+  const no = document.getElementById('confirmarNo');
+  si.onclick = ()=>{ caja.style.display='none';
+    const f = confirmarAccion; confirmarAccion = null; if (f) f(); };
+  no.onclick = ()=>{ caja.style.display='none'; confirmarAccion = null; };
+}
 function accionRanura(n, g, acc){
   if (acc==='continuar' && g){ ranuraActual = n; continuarPartida(g); }
   else if (acc==='nueva'){
-    if (g && !confirm(`¿Reemplazar la partida de ${g.nombre} (nivel ${g.nivel}) en la ranura ${n}? Esa historia se borra para siempre.`)) return;
-    ranuraActual = n; mostrarPantalla('inicio');
+    const empezar = ()=>{ ranuraActual = n; mostrarPantalla('inicio'); };
+    if (g) confirmarEnJuego(
+      `¿Reemplazar la partida de ${g.nombre} (nivel ${g.nivel}) en la ranura ${n}? Esa historia se borra para siempre.`,
+      empezar);
+    else empezar();
   }
   else if (acc==='borrar' && g){
-    if (!confirm(`¿Borrar para siempre la partida de ${g.nombre} (nivel ${g.nivel})?`)) return;
-    borrarRanura(n); renderRanuras();
+    confirmarEnJuego(
+      `¿Borrar para siempre la partida de ${g.nombre} (nivel ${g.nivel})?`,
+      ()=>{ borrarRanura(n); renderRanuras(); });
   }
   else if (acc==='exportar' && g) exportarPartida(g, n);
   else if (acc==='importar'){
@@ -10236,11 +10344,14 @@ function importarPartida(archivo, n){
   lector.onload = ()=>{
     let datos = null;
     try { datos = validarGuardado(JSON.parse(lector.result)); } catch(e){}
-    if (!datos){ alert('Ese archivo no es una partida válida de Mundo Natural 🌿'); return; }
+    if (!datos){ toastGuardado('⚠️ Ese archivo no es una partida válida de Mundo Natural 🌿'); return; }
     const actual = leerRanura(n);
-    if (actual && !confirm(`La ranura ${n} tiene a ${actual.nombre} (nivel ${actual.nivel}). ¿Reemplazarla con ${datos.nombre} (nivel ${datos.nivel})?`)) return;
-    if (escribirRanura(n, datos)){ renderRanuras();
-      toastGuardado('📥 ¡Partida importada en la ranura ' + n + '!'); }
+    const meter = ()=>{ if (escribirRanura(n, datos)){ renderRanuras();
+      toastGuardado('📥 ¡Partida importada en la ranura ' + n + '!'); } };
+    if (actual) confirmarEnJuego(
+      `La ranura ${n} tiene a ${actual.nombre} (nivel ${actual.nivel}). ¿Reemplazarla con ${datos.nombre} (nivel ${datos.nivel})?`,
+      meter);
+    else meter();
   };
   lector.readAsText(archivo);
 }
@@ -10665,9 +10776,45 @@ function empujarRoca(d){
 }
 
 const arbolesGolpeados = new Map(); // clave -> performance.now() del golpe
+function golpearArbustoCerca(vx, vy){
+  if (enCueva || jugador.dentroCasa) return false;
+  let mejor=null, mp=1e9;
+  for (const a of arbustosCerca(jugador.x,jugador.y,104)){
+    const dx=a.x-jugador.x, dy=a.y-jugador.y, d=Math.hypot(dx,dy);
+    if (d>54 && (dx*vx+dy*vy) <= d*0.1) continue; // en tu direccion
+    const puntaje = d - 40*Math.max(0,(dx*vx+dy*vy)/Math.max(1,d));
+    if (puntaje<mp){ mp=puntaje; mejor=a; }
+  }
+  if (!mejor) return false;
+  for (let i=0;i<5;i++) efectosEco.push({x:mejor.x+(Math.random()-0.5)*44,
+    y:mejor.y-24-Math.random()*26,t:60,icono:'🍃'});
+  sonidoAtaque('golpe');
+  if (mejor.bayas>0){
+    const tipo = mejor.tipoComida||'baya_azul';
+    mejor.bayas--; estadosArbustos.set(mejor.clave,mejor);
+    if (darComida(tipo)){
+      efectosEco.push({x:mejor.x,y:mejor.y-44,t:95,icono:COMIDAS[tipo].icono});
+      narrar(`🫐 Golpeas el arbusto y cae ${COMIDAS[tipo].n} ${COMIDAS[tipo].icono} a tu mochila.`);
+    } else narrar('🎒 Golpeas el arbusto y cae una baya… pero tu mochila está llena.');
+  } else {
+    narrar('🌿 Golpeas el arbusto: se sacude, pero ya no tiene bayas. Vuelve cuando crezcan 🫐.');
+  }
+  return true;
+}
 function golpearArbolCerca(vx, vy){
   if (enCueva || jugador.dentroCasa) return false;
-  const d = decorCercano(DECOR_ARBOL, 104);
+  // El arbol de enfrente, no otro pegado detras (conteo consistente)
+  let d = null, mpA = 1e9;
+  for (const celda of celdasEnRect(jugador.x-112,jugador.y-112,
+                                   jugador.x+112,jugador.y+112))
+    for (const dd of celda.decor){
+      if (!DECOR_ARBOL.includes(dd.tipo) || arbolCaido(dd)) continue;
+      const dx=dd.x-jugador.x, dy=dd.y-jugador.y, dist=Math.hypot(dx,dy);
+      if (dist>112) continue;
+      if (dist>56 && (dx*vx+dy*vy) <= dist*0.1) continue;
+      const puntaje = dist - 44*Math.max(0,(dx*vx+dy*vy)/Math.max(1,dist));
+      if (puntaje<mpA){ mpA=puntaje; d=dd; }
+    }
   if (!d || arbolCaido(d)) return false;
   const clave = claveArbol(d);
   arbolesGolpeados.set(clave, performance.now());
@@ -13760,10 +13907,12 @@ function dibujarCriatura(c,camX,camY,t){
       ctx.fillStyle='#fff'; ctx.fillText(etiqueta, x, arriba-10);
       ctx.textAlign='left';
     }
-    if (c.hp<c.maxhp){
-      ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(x-20,arriba-6,40,6);
+    if (c.hp<c.maxhp || performance.now()<(c.barraHasta||0)){
+      ctx.fillStyle='rgba(0,0,0,.65)'; ctx.fillRect(x-25,arriba-7,50,8);
+      ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=1;
+      ctx.strokeRect(x-25,arriba-7,50,8);
       ctx.fillStyle= c.hp/c.maxhp>0.35 ? '#5fd35f' : '#e64545';
-      ctx.fillRect(x-19,arriba-5,38*Math.max(0,c.hp/c.maxhp),4);
+      ctx.fillRect(x-24,arriba-6,48*Math.max(0,Math.min(1,c.hp/c.maxhp)),6);
     }
     return;
   }
@@ -15976,7 +16125,7 @@ function paso(ahora){
   visibles.push({y:jugador.y+(jugador.alturaVuelo||0)*0.85, f:()=>dibujarJugador(camX,camY)});
   visibles.sort((a,b)=>a.y-b.y).forEach(v=>v.f());
   dibujarEfectosAtaque(camX,camY); // ✨ proyectiles/rayos/golpes pixel-art
-  for (const e of efectosEco){ // estrellitas de caza/juego y daño flotante
+  for (const e of efectosEco){ if (e.interior) continue; // estrellitas y daño flotante
     const subida = (110-e.t)*0.35;
     const pop = e.texto ? 1 + Math.max(0,(e.t-78))/90 : 1; // ✨ rebote inicial
     ctx.font=`${Math.round(22*pop)}px sans-serif`; ctx.textAlign='center';
@@ -16161,7 +16310,7 @@ function actualizarHUD(){
                       : pct>25 ? 'linear-gradient(#ffd93d,#e0a81f)'
                       : 'linear-gradient(#ff8a7a,#d63a2b)';
   document.getElementById('hpTexto').textContent =
-    `${Math.ceil(Math.max(0,jugador.hp))} / ${jugador.maxhp}`;
+    `${Math.round(Math.max(0,jugador.hp))} / ${jugador.maxhp}`;
   document.getElementById('hambreRelleno').style.width = jugador.hambre+'%';
   document.getElementById('hambreTexto').textContent = '🍎 '+Math.floor(jugador.hambre);
   document.getElementById('xpRelleno').style.width =
