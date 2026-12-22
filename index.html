@@ -352,6 +352,7 @@
 <script src="datos_extra4.js?v=manglar2"></script>
 <script src="datos_extra5.js?v=manglar2"></script>
 <script src="datos_extra6.js?v=manglar2"></script>
+<script src="datos_extra7.js?v=minerales"></script>
 <script src="datos_sprites_1.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
 <script src="datos_sprites_2.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
 <script src="datos_sprites_3.js" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
@@ -1804,6 +1805,8 @@ const BIOMAS = {
          mata:'#6e8a42', mata2:'#a8b84e', punto:'#f2e2bc', mataCada:3},
   tundra:{nombre:'🦌 Tundra del Este', suelo:'#b8c4a4', suelo2:'#c2cdb0', detalle:'#8aa87e',
          mata:'#6e8a5e', mata2:'#a8c49a', punto:'#ffffff', mataCada:3},
+  montana:{nombre:'⛰️ Montaña', suelo:'#9a8a76', suelo2:'#a89a84', detalle:'#6e5f4c',
+         mata:'#5e6e4a', mata2:'#7a8a5a', punto:'#d8cbb2', mataCada:3},
 };
 // Subzonas dentro de los biomas grandes: descubrirlas da XP y narración
 const SUBZONAS = [
@@ -3017,7 +3020,6 @@ function* generarCeldaGen(cx,cy){
     const r = rnd(), enCamino = esCamino(x,y);
     if (ENTRADAS_CUEVA.some(e=>Math.hypot(e.x-x,e.y-y)<105)) continue;
     if (alturaEn(x,y)!==alturaEn(x,y+56) && !enCamino){ // borde del acantilado libre
-      if (r<0.3) celda.decor.push({tipo:'pasto',x,y,s:0.7+rnd()*0.7,b});
       continue;
     }
     if (!enCamino && !cercaSpawn(x,y)){
@@ -3025,31 +3027,36 @@ function* generarCeldaGen(cx,cy){
       else if (b==='selva' && r<0.17) celda.decor.push({tipo:'arbolSelva',x,y,s:0.95+rnd()*0.7});
       else if (b==='bosque' && r<0.16) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6});
       else if (b==='bosque' && r<0.20) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
-      else if (b==='pradera' && r<0.07) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
+      else if (b==='pradera' && r<0.12) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
       else if (b==='desierto' && r<0.07) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
       else if (b==='nieve' && r<0.12) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6});
       else if (b==='volcan' && r<0.055) celda.decor.push({tipo:'arbolQuemado',x,y,s:0.9+rnd()*0.5,b});
       else if (b==='volcan' && r<0.11) celda.decor.push({tipo:'roca',x,y,s:0.7+rnd()*0.9,b});
       else if (b==='volcan' && r<0.145) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
       else if (b==='playa' && r<0.06) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
-      else if (b==='sabana' && r<0.055) celda.decor.push({tipo:'acacia',x,y,s:0.95+rnd()*0.55});
+      else if (b==='sabana' && r<0.10) celda.decor.push({tipo:'acacia',x,y,s:0.95+rnd()*0.55});
       else if (b==='bambu' && r<0.24) celda.decor.push({tipo:'bambu',x,y,s:0.9+rnd()*0.6});
       else if (b==='manglar' && r<0.10) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
       else if (b==='manglar' && r<0.20) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
       else if (b==='canon' && r<0.13) celda.decor.push({tipo:'acantilado',x,y,s:0.9+rnd()*0.9,b});
       else if (b==='canon' && r<0.17) celda.decor.push({tipo:'cactus',x,y,s:0.8+rnd()*0.6});
-      else if (b==='glaciar' && r<0.14) celda.decor.push({tipo:'cristalHielo',x,y,s:0.8+rnd()*1.0});
-      else if (b==='tundra' && r<0.07) celda.decor.push({tipo:'pinoNieve',x,y,s:0.85+rnd()*0.5});
+      else if (b==='pantano' && r<0.12) celda.decor.push({tipo:'arbolManglar',x,y,s:0.9+rnd()*0.6,b});
+      else if (b==='pantano' && r<0.17) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
+      else if (b==='montana' && r<0.11) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6,b});
+      else if (b==='montana' && r<0.17) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6,b});
+      else if (b==='glaciar' && r<0.09) celda.decor.push({tipo:'pinoNieve',x,y,s:0.9+rnd()*0.6,b});
+      else if (b==='glaciar' && r<0.20) celda.decor.push({tipo:'cristalHielo',x,y,s:0.8+rnd()*1.0});
+      else if (b==='tundra' && r<0.11) celda.decor.push({tipo:'pinoNieve',x,y,s:0.85+rnd()*0.5});
       else if (b==='isla_volcanica' && r<0.09) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
       else if (b==='isla_volcanica' && r<0.135) celda.decor.push({tipo:'arbolQuemado',x,y,s:0.85+rnd()*0.5,b});
       else if (b==='isla_volcanica' && r<0.17) celda.decor.push({tipo:'roca',x,y,s:0.7+rnd()*0.9,b});
       else if (b==='isla_volcanica' && r<0.20) celda.decor.push({tipo:'lava',x,y,s:0.8+rnd()});
       else if ((b==='nieve'||b==='volcan'||b==='desierto') && r<0.16) celda.decor.push({tipo:'acantilado',x,y,s:0.9+rnd()*0.8,b});
-      else if (r<0.175) celda.decor.push({tipo:'pasto',x,y,s:0.7+rnd()*0.6,b}); // sin troncos caídos de decor
+      else if (r<0.175) {} // sin capa de pasto
       else if (r<0.19) celda.decor.push({tipo:'piedra',x,y,s:0.6+rnd()*0.7,b});
-      else if (b==='pradera' && r>=0.262 && r<0.268) celda.decor.push({tipo:'flor',x,y,s:0.62,c:['#ff7eb6','#ffd93d','#ffffff','#c39bff'][i%4]});
-      else if (r<0.315) celda.decor.push({tipo:'pasto',x,y,s:0.65+rnd()*0.6,b});
-    } else if (r<0.25) celda.decor.push({tipo:'pasto',x,y,s:0.7+rnd()*0.7,b});
+      else if (false) {} // sin flores sueltas
+      else if (r<0.315) {} // sin capa de pasto
+    }
   }
   // Parche de hierba alta (se mueve al pasar, como en GBA)
   if (rnd()<0.26){
@@ -7433,6 +7440,7 @@ function alternarBuceo(){
 }
 function subirBuceo(){
   if (!jugador.buceando) return;
+  jugador.buceoManual = true; // subir a mano sí se respeta (no te re-hunde)
   if (jugador.buceoObjetivo<=1){ jugador.buceoObjetivo = 0;
     narrar('🤿 Emerges a la superficie y respiras hondo. 🫧'); }
   else { jugador.buceoObjetivo--;
@@ -7479,11 +7487,16 @@ function actualizarBuceo(dt){
   }
   // 🌊 Descenso automático: en mar/arrecife, conforme te alejas de la
   // orilla y el agua se hace honda, te vas hundiendo hacia el fondo
-  // (corales, algas y Pokémon de agua a la vista). Si emergiste a mano
-  // con G/🤿 te quedas en superficie hasta volver a lo bajito.
+  // (corales, algas y Pokémon de agua a la vista). Emerger a mano con
+  // G/🤿 sí funciona: respiras unos segundos en la superficie y, si
+  // sigues en lo hondo, el mar te vuelve a bajar solo.
   const profAuto = profundidadAguaEn(jugador.x, jugador.y);
-  if (profAuto.nivel<=0) jugador.buceoManual = false;
-  if (!jugador.buceando && enAguaJ && profAuto.nivel>=1){ // siempre bajas, sin presionar nada
+  if (profAuto.nivel<=0){ jugador.buceoManual = false; jugador.buceoGracia = 0; }
+  if (!jugador.buceando && jugador.buceoManual && profAuto.nivel>=1){
+    jugador.buceoGracia = (jugador.buceoGracia || 0) - dt;
+    if (jugador.buceoGracia<=0) jugador.buceoManual = false; // a bajar otra vez
+  }
+  if (!jugador.buceando && !jugador.buceoManual && enAguaJ && profAuto.nivel>=1){ // siempre bajas, sin presionar nada
     jugador.buceando = true;
     jugador.buceoObjetivo = profAuto.nivel; // hasta el fondo, de verdad
     jugador.anim = 'swim';
@@ -7497,7 +7510,8 @@ function actualizarBuceo(dt){
     // El fondo manda: si el agua se hace más honda bajas más, si se
     // hace bajita subes con él y en la orilla emerges solo.
     if (profAuto.nivel<=0){ jugador.buceoObjetivo = 0; }
-    else jugador.buceoObjetivo = Math.max(jugador.buceoObjetivo, profAuto.nivel); // no subes solo
+    else if (!jugador.buceoManual)
+      jugador.buceoObjetivo = Math.max(jugador.buceoObjetivo, profAuto.nivel); // no subes solo
   }
   if (!jugador.buceando){
     jugador.nivelBuceo = 0;
@@ -7521,6 +7535,7 @@ function actualizarBuceo(dt){
     jugador.nivelBuceo = Math.max(jugador.buceoObjetivo, jugador.nivelBuceo-pasoB);
   if (jugador.buceoObjetivo===0 && jugador.nivelBuceo<=0.02){
     emergerBuceo(null);
+    if (jugador.buceoManual) jugador.buceoGracia = 240; // ~4 s para respirar
     salpicaduraAgua(jugador.x, jugador.y, 12);
     efectosEco.push({x:jugador.x,y:jugador.y-10,t:80,icono:'🫧'});
     return;
@@ -9705,7 +9720,7 @@ function validarGuardado(d){
   d.especie = especie;
   d.nombre = String(d.nombre||'Pokémon').slice(0,16) || 'Pokémon';
   d.servidor = String(d.servidor||'').slice(0,200);
-  d.x = numSeguro(d.x, 60, 43140, 11475); d.y = numSeguro(d.y, 60, 32340, 14625);
+  d.x = numSeguro(d.x, 60, MUNDO.ancho-60, 11475); d.y = numSeguro(d.y, 60, 32340, 14625);
   d.zona = d.zona==='subterraneo' ? 'subterraneo' : 'superficie';
   d.nivel = Math.floor(numSeguro(d.nivel, 1, 100, 1));
   d.xp = numSeguro(d.xp, 0, 100000, 0);
@@ -9725,7 +9740,7 @@ function validarGuardado(d){
   d.ataqueSel = Math.floor(numSeguro(d.ataqueSel,0,1,0));
   d.habilidad = Math.floor(numSeguro(d.habilidad,0,319,0));
   d.marcadores = Array.isArray(d.marcadores) ? d.marcadores.slice(0,12).map(m=>({
-    x:numSeguro(m.x,0,43200,0), y:numSeguro(m.y,0,32400,0),
+    x:numSeguro(m.x,0,MUNDO.ancho,0), y:numSeguro(m.y,0,32400,0),
     zona:m.zona==='subterraneo'?'subterraneo':'superficie',
     nombre:String(m.nombre||'📍 Lugar').slice(0,40)})) : [];
   d.album = Array.isArray(d.album) ? d.album.slice(0,80).map(a=>({
@@ -9739,11 +9754,11 @@ function validarGuardado(d){
     for (const [k,v] of Object.entries(amistadesOrig))
       if (/^\d+$/.test(k)) d.amistades[k] = numSeguro(v,0,99,0);
   d.rocas = Array.isArray(d.rocas) ? d.rocas.slice(0,60).map(r=>({
-    x:numSeguro(r.x,0,43200,0), y:numSeguro(r.y,0,32400,0),
+    x:numSeguro(r.x,0,MUNDO.ancho,0), y:numSeguro(r.y,0,32400,0),
     dx:numSeguro(r.dx,-200,200,0), dy:numSeguro(r.dy,-200,200,0)})) : [];
   if (d.refugio && typeof d.refugio==='object'){
     const r = d.refugio;
-    d.refugio = {x:numSeguro(r.x,60,43140,0), y:numSeguro(r.y,60,32340,0),
+    d.refugio = {x:numSeguro(r.x,60,MUNDO.ancho-60,0), y:numSeguro(r.y,60,32340,0),
       tipo:String(r.tipo||'nido').slice(0,20),
       nivel:Math.floor(numSeguro(r.nivel,1,3,1)),
       hp:numSeguro(r.hp,1,5000,100), hpMax:numSeguro(r.hpMax,10,5000,115),
@@ -9756,7 +9771,7 @@ function validarGuardado(d){
   } else d.refugio = null;
   d.dentroCasa = !!d.dentroCasa && !!d.refugio;
   d.madriguera = (d.madriguera && typeof d.madriguera==='object')
-    ? {x:numSeguro(d.madriguera.x,60,43140,0), y:numSeguro(d.madriguera.y,60,32340,0)}
+    ? {x:numSeguro(d.madriguera.x,60,MUNDO.ancho-60,0), y:numSeguro(d.madriguera.y,60,32340,0)}
     : null;
   d.biomasVisitados = Array.isArray(d.biomasVisitados)
     ? d.biomasVisitados.filter(b=>typeof b==='string').slice(0,40) : [];
@@ -10194,10 +10209,14 @@ async function empezarConCarga(entorno, especie, guardado){
     await new Promise(r=>setTimeout(r,320));
   } catch(e) {
     console.error(e);
-    // Nunca regreses al menú al continuar: entra igual en el entorno
-    try { guardadoPendiente = null; empezar(entorno, especie); }
+    // Nunca regreses al menú al continuar ni pierdas tu partida:
+    // primero reintenta conservando el guardado; solo si eso también
+    // revienta, entra de cero en el entorno.
+    try { guardadoPendiente = guardado || null; empezar(entorno, especie); }
     catch(e2){ console.error(e2);
-      if (!jugando) mostrarPantalla('menuPrincipal'); }
+      try { guardadoPendiente = null; empezar(entorno, especie); }
+      catch(e3){ console.error(e3);
+        if (!jugando) mostrarPantalla('menuPrincipal'); } }
   } finally {
     clearInterval(tipTimer); cargando = false;
     document.getElementById('carga').style.display = 'none';
@@ -10877,13 +10896,7 @@ function rngSemilla(sem){
   return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
 }
 
-/* Piso nuevo desde la imagen de Pepeno: pasto limpio sin cuadrícula,
-   teñido por bioma (selva oscura, nieve blanca, arena, volcán…). */
-const PISO_IMG=(typeof Image!=='undefined')?Object.assign(new Image(),{src:'data:image/webp;base64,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'}):null;
-if(PISO_IMG) PISO_IMG.onload=()=>{
-  for(const k in PATRONES_PASTO) delete PATRONES_PASTO[k];
-  if(typeof cacheChunks!=='undefined') cacheChunks.clear();
-};
+/* Piso: texturas nuevas de Pepeno, lo viejo fuera. */
 /*==TERRENO-COLORIDO-INICIO==*/
 /* Terreno más bonito y colorido (Pepeno): colores vivos estilo Pokémon,
    manchas de luz/sombra suaves sin cuadrícula y detalle por bioma
@@ -10912,14 +10925,36 @@ const ACENTOS_TERRENO = {
   mar:['#ffffff','#bff3ff'],
   rio:['#ffffff','#d8fbff'],
 };
+const TEXTURAS_PEPENO_IMG=(typeof Image!=='undefined')?Object.assign(new Image(),{src:window.__TEXTURAS_PEPENO_ATLAS||""}):null;
+const ITEMS_SUELO_IMG=(typeof Image!=='undefined')?Object.assign(new Image(),{src:window.__ITEMS_SUELO_ATLAS||""}):null;
+function dibujarItemSuelo(cx,cy,x,y,ancho){
+  if(!ITEMS_SUELO_IMG||!ITEMS_SUELO_IMG.complete||!ITEMS_SUELO_IMG.naturalWidth) return false;
+  ctx.drawImage(ITEMS_SUELO_IMG,cx*128,cy*128,128,128,x-ancho/2,y-ancho,ancho,ancho);
+  return true;
+}
 function pintarPisoLimpio(g,bId){
   const b=BIOMAS[bId]; if(!b) return false;
   const esAgua=['mar','rio','pantano','helada','arrecife'].includes(bId);
   const rnd=rngSemilla(bId.length*104729 + bId.charCodeAt(0)*31337);
   // Base viva con degradado suave (sin cuadrícula, sin damero)
   g.fillStyle=b.suelo; g.fillRect(0,0,128,128); // base sólida: sin costuras
-  // Textura del piso de Pepeno encima, suave, para que no se vea plano
-  // sin capa de textura encima: terreno limpio
+  // Texturas de Pepeno (pasto/tierra/agua) encima, suaves
+  if (typeof TEXTURAS_PEPENO_IMG!=='undefined' && TEXTURAS_PEPENO_IMG.complete && TEXTURAS_PEPENO_IMG.naturalWidth){
+    const verde=['pradera','bosque','selva','bambu','sabana','tundra','pantano'];
+    const tierraB=['desierto','canon','montana','volcan','isla_volcanica','manglar','playa','archipielago'];
+    let celda=-1, alfa=.5;
+    if (verde.includes(bId)){ celda=bId==='selva'?4:bId==='bosque'?1:['nieve','tundra','glaciar'].includes(bId)?8:bId==='pantano'?9:bId==='bambu'?11:bId==='sabana'?12:0; alfa=.55; }
+    else if (tierraB.includes(bId)){ celda=(bId==='desierto'||bId==='canon')?5:(bId==='playa'||bId==='archipielago')?6:(bId==='volcan'||bId==='islaVolcanica')?7:bId==='montana'?10:bId==='manglar'?14:bId==='cueva'?15:2; alfa=.5; }
+    else if (esAgua){ celda=3; alfa=.35; }
+    if (celda>=0){ g.save(); g.globalAlpha=alfa;
+      // tamaño natural: la textura se repite en 2x2 espejado, sin verse
+      // ni gigante ni miniatura ni con costura de cuadro
+      for(const [dx,dy,sx,sy] of [[0,0,1,1],[128,0,-1,1],[0,128,1,-1],[128,128,-1,-1]]){
+        g.save(); g.translate(dx,dy); g.scale(sx,sy);
+        g.drawImage(TEXTURAS_PEPENO_IMG,celda*128,0,128,128,0,0,64,64); g.restore();
+      }
+      g.restore(); }
+  }
   // Manchas de luz y sombra envueltas (wrap) para que el patrón no
   // tenga costuras al repetirse entre chunks
   const mancha=(x,y,r,color)=>{
@@ -12294,7 +12329,7 @@ function dibujarCofrePepeno(x, y, ancho, abierto){
   ctx.imageSmoothingEnabled = prev;
   return true;
 }
-const DECOR_TODO_IA = {flor:['flores',28], flores:['flores',36],
+const DECOR_TODO_IA = {
   hueso:['huesos',72], concha:['conchas',62],
   nenufar:['nenufar',76], junco:['juncos',64],
   cristal:['cristal',58], cristalHielo:['cristal',58]};
@@ -12343,12 +12378,9 @@ function dibujarDecor(d, camX, camY){
     ctx.restore(); return; }
   if (d.tipo==='coralDecor' && dibujarCoralPepeno(0, 8*s, 92*s, d.x + d.y)){
     ctx.restore(); return; }
-  if ((d.tipo==='arbusto' || d.tipo==='helecho') &&
-      dibujarArbustoPepeno(d, 0, 6*s, (d.tipo==='helecho'?46:58)*s)){
+  if (d.tipo==='arbusto' && dibujarArbustoPepeno(d, 0, 6*s, 58*s)){
     ctx.restore(); return; }
-  if ((d.tipo==='arbusto' || d.tipo==='helecho') &&
-      dibujarArbustoPepeno(d, 0, 6*s, (d.tipo==='helecho'?46:58)*s)){
-    ctx.restore(); return; }
+  if (d.tipo==='helecho' && dibujarItemSuelo(4,1,0,6*s,42*s)){ ctx.restore(); return; }
   const _decIA = DECOR_TODO_IA[d.tipo];
   if (_decIA && dibujarTodoIA(_decIA[0],0,6*s,_decIA[1]*s)){ ctx.restore(); return; }
   if (d.tipo==='pasto'){
@@ -15356,7 +15388,7 @@ function paso(ahora){
     // Bioma actual (fuera de la cueva)
     const b = enCueva ? biomaActual : biomaEn(jugador.x,jugador.y);
     if (!enCueva && b!==biomaActual){
-      biomaActual=b; anunciarBioma(BIOMAS[b].nombre);
+      biomaActual=b; anunciarBioma((BIOMAS[b]||{}).nombre||'📍 Lugar bonito');
       if (!biomasVisitados.has(b)){
         biomasVisitados.add(b); ganarXP(6);
         const frases = {
@@ -16088,7 +16120,7 @@ function crearFondoMinimapa(){
       : profM===1 ? '#2b7fb8'
       : h>=6 ? '#ffffff' : h===5 ? '#eef6fd' : h===4 ? '#c3d2de'
       : h===3 ? '#b5a48d' : h===2 ? '#9a8a76'
-      : esCamino(wx,wy) ? '#dcbd85' : h===1 ? BIOMAS[biomaEn(wx,wy)].suelo2 : BIOMAS[biomaEn(wx,wy)].suelo;
+      : esCamino(wx,wy) ? '#dcbd85' : h===1 ? (BIOMAS[biomaEn(wx,wy)]||BIOMAS.pradera).suelo2 : (BIOMAS[biomaEn(wx,wy)]||BIOMAS.pradera).suelo;
     g.fillRect(gx,gy,3,3);
   }
   const ex=336/MUNDO.ancho, ey=252/MUNDO.alto;
