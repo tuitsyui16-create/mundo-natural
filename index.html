@@ -376,7 +376,7 @@
 <script src="datos_extra4.js?v=manglar2"></script>
 <script src="datos_extra5.js?v=manglar2"></script>
 <script src="datos_extra6.js?v=manglar2"></script>
-<script src="datos_extra7.js?v=eventos-tesoros3"></script>
+<script src="datos_extra7.js?v=sin-bloques"></script>
 <script src="datos_sprites_1.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
 <script src="datos_sprites_2.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
 <script src="datos_sprites_3.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
@@ -7164,10 +7164,9 @@ function dibujarClima(camX,camY,W,H,ahora){
           const fx=dx+Math.cos(a)*rr, fy=dy+Math.sin(a)*rr*0.72;
           if (fx<-40||fx>W+40||fy<-60||fy>H+40) continue;
           const fl=0.7+Math.sin(t*9+i*2.1)*0.3;
-          ctx.fillStyle='rgba(255,110,30,.75)';
-          ctx.beginPath(); ctx.ellipse(fx,fy-16*fl,13,24*fl,0,0,6.29); ctx.fill();
-          ctx.fillStyle='rgba(255,205,70,.9)';
-          ctx.beginPath(); ctx.ellipse(fx,fy-10*fl,7,14*fl,0,0,6.29); ctx.fill();
+          if (!dibujarSinBloques('lava',fx,fy+14,54*fl)){
+            ctx.fillStyle='rgba(255,110,30,.75)';
+            ctx.beginPath(); ctx.ellipse(fx,fy-16*fl,13,24*fl,0,0,6.29); ctx.fill(); }
         }
         ctx.fillStyle='rgba(60,50,45,.28)'; ctx.fillRect(0,0,W,H);
       } else if (d.id==='erupcion'){
@@ -7189,15 +7188,16 @@ function dibujarClima(camX,camY,W,H,ahora){
         }
         ctx.fillStyle='rgba(70,60,55,.30)'; ctx.fillRect(0,0,W,H);
       } else if (d.id==='inundacion'){
-        ctx.fillStyle='rgba(60,150,225,.34)';
-        ctx.beginPath(); ctx.ellipse(dx,dy,d.radio,d.radio*0.74,0,0,6.29); ctx.fill();
+        ctx.save(); ctx.globalAlpha=.55; ctx.beginPath();
+        ctx.ellipse(dx,dy,d.radio,d.radio*0.74,0,0,6.29); ctx.clip();
+        ctx.drawImage(patronTerreno('charcoAgua'),dx-d.radio,dy-d.radio*0.74,d.radio*2,d.radio*1.48);
+        ctx.restore();
         ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=3;
         for (let i=0;i<7;i++){
           const rr=d.radio*(0.25+i*0.11)+Math.sin(t*2.4+i)*9;
           ctx.beginPath(); ctx.ellipse(dx,dy,rr,rr*0.74,0,0,6.29); ctx.stroke(); }
       } else if (d.id==='avalancha'){
-        ctx.fillStyle='rgba(240,248,255,.5)';
-        ctx.beginPath(); ctx.ellipse(dx,dy,d.radio*0.9,d.radio*0.62,0,0,6.29); ctx.fill();
+        dibujarSinBloques('hieloFlotante',dx,dy+d.radio*0.35,d.radio*1.5);
         for (let i=0;i<36;i++){
           const fx=dx+(hashP(i)-0.5)*d.radio*1.7;
           const fy=dy-((t*260+i*83)%(d.radio*1.1))+d.radio*0.5;
@@ -12997,6 +12997,21 @@ function normalizarRefugio(r){
   }
   return r;
 }
+
+// ---- Sin bloques: sprites generados en imagen al estilo del juego ----
+const SIN_BLOQUES_ATLAS = window.__SIN_BLOQUES_ATLAS || "";
+const SIN_BLOQUES_IMG = (typeof Image !== 'undefined')
+  ? Object.assign(new Image(), {src: SIN_BLOQUES_ATLAS}) : null;
+const SIN_BLOQUES_META = {"lava": [0, 0, 240, 224], "cristalHielo": [1, 0, 225, 240], "estalagmita": [2, 0, 123, 240], "hongoCueva": [3, 0, 240, 221], "pastoAlto": [0, 1, 225, 240], "duna": [1, 1, 240, 165], "ceniza": [2, 1, 240, 132], "huellas": [3, 1, 240, 240], "acantilado": [0, 2, 231, 240], "flor": [1, 2, 149, 240], "hieloFlotante": [2, 2, 240, 225], "grietaHielo": [3, 2, 240, 228]};
+function dibujarSinBloques(nombre,x,y,ancho){
+  const m=SIN_BLOQUES_META[nombre];
+  if (!m || !SIN_BLOQUES_IMG || !SIN_BLOQUES_IMG.complete || !SIN_BLOQUES_IMG.naturalWidth) return false;
+  const alto=ancho*m[3]/m[2], prev=ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(SIN_BLOQUES_IMG,m[0]*256+(256-m[2])/2,m[1]*256+252-m[3],m[2],m[3],x-ancho/2,y-alto,ancho,alto);
+  ctx.imageSmoothingEnabled=prev; return true;
+}
+
 function dibujarDecor(d, camX, camY){
   const x=d.x-camX, y=d.y-camY;
   let s=d.s;
@@ -13030,6 +13045,15 @@ function dibujarDecor(d, camX, camY){
   if (d.tipo==='helecho' && dibujarItemSuelo(4,1,0,6*s,42*s)){ ctx.restore(); return; }
   const _decIA = DECOR_TODO_IA[d.tipo];
   if (_decIA && dibujarTodoIA(_decIA[0],0,6*s,_decIA[1]*s)){ ctx.restore(); return; }
+  const _sinBloques = {pasto:['pastoAlto',34],hierbaAlta:['pastoAlto',52],
+    acantilado:['acantilado',104],flor:['flor',30],flores:['flor',54],
+    hongosDecor:['hongoCueva',62],duna:['duna',104],ceniza:['ceniza',72],
+    huellas:['huellas',64],cristalHielo:['cristalHielo',72],
+    hieloFlotante:['hieloFlotante',64],grietaHielo:['grietaHielo',84],
+    lava:['lava',88],grietaLava:['lava',96]}[d.tipo];
+  if (_sinBloques && dibujarSinBloques(_sinBloques[0],0,8*s,_sinBloques[1]*s)){
+    ctx.restore(); return; }
+  if (d.tipo==='tronco' && dibujarTodoIA('tronco',0,8*s,84*s)){ ctx.restore(); return; }
   if (d.tipo==='pasto'){
     ctx.strokeStyle = ['nieve','tundra','glaciar'].includes(d.b) ? '#cfe2f2' : ['desierto','playa','canon','sabana'].includes(d.b) ? '#d9b36c' : d.b==='volcan' ? '#5a4a42' : '#2c5c26';
     ctx.lineWidth=2; ctx.beginPath();
@@ -13759,10 +13783,14 @@ function dibujarDecorCueva(d,camX,camY){
   const pal=paletaFondoCueva(d.tipoFondo||tipoFondoCuevaEn(d.x,d.y));
   if (['cristalGigante','hongosBrillantes','estalactitas','fosil','tesoroIA'].includes(d.tipo) &&
       dibujarSpriteCuevaIA(d.tipo,x,y+4,(d.tipo==='fosil'?104:88)*s)) return;
+  if (['estalagmita','columna','estalactita'].includes(d.tipo) &&
+      dibujarSinBloques('estalagmita',x,y+6,86*s)) return;
+  if (d.tipo==='cristal' && dibujarSinBloques('cristalHielo',x,y+6,66*s)) return;
+  if ((d.tipo==='grieta'||d.tipo==='piedritas') &&
+      dibujarSinBloques('grietaHielo',x,y+10,84*s)) return;
   if (d.tipo==='charco'){
-    ctx.fillStyle='#17344d'; ctx.beginPath(); ctx.ellipse(x,y,46*s,18*s,0,0,6.29); ctx.fill();
-    ctx.fillStyle='rgba(150,220,255,.55)'; ctx.beginPath();
-    ctx.ellipse(x-11*s,y-5*s,22*s,6*s,0,0,6.29); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x,y,46*s,18*s,0,0,6.29); ctx.clip();
+    ctx.drawImage(patronTerreno('cuevaAgua'),x-52*s,y-24*s,104*s,48*s); ctx.restore();
     const onda=(performance.now()*0.0012+(d.semilla||0))%1;
     ctx.strokeStyle=`rgba(190,235,255,${0.55*(1-onda)})`; ctx.lineWidth=2;
     ctx.beginPath(); ctx.ellipse(x,y,10*s+onda*30*s,4*s+onda*11*s,0,0,6.29); ctx.stroke();
@@ -13831,6 +13859,7 @@ function dibujarDecorCueva(d,camX,camY){
 function dibujarHongo(h,camX,camY){
   if (h.cantidad<=0) return;
   const x=h.x-camX, y=h.y-camY, brillo=0.75+Math.sin(performance.now()*0.005+h.x)*0.25;
+  if (dibujarSinBloques('hongoCueva',x,y+8,h.dorado?72:60)) return;
   ctx.fillStyle=`rgba(140,255,190,${0.20*brillo})`;
   ctx.beginPath(); ctx.arc(x,y-12,30,0,6.29); ctx.fill();
   ctx.fillStyle='#f2e6cf'; ctx.fillRect(x-4,y-14,8,14);
@@ -13934,6 +13963,7 @@ function dibujarArbusto(a,camX,camY){
     }
     return;
   }
+  if (dibujarTodoIA('arbustoBaya',x,y+10,64)) return;
   ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x+3,y+4,26,9,0,0,6.29); ctx.fill();
   ctx.fillStyle='#2e7d32'; ctx.beginPath(); ctx.arc(x,y-14,24,0,6.29); ctx.fill();
   ctx.fillStyle='#43a047'; ctx.beginPath(); ctx.arc(x-13,y-22,16,0,6.29); ctx.arc(x+14,y-20,15,0,6.29); ctx.fill();
@@ -13976,9 +14006,7 @@ function dibujarComidaNodo(n,camX,camY){
     ctx.fillStyle = n.tipo==='hielo'||n.tipo==='nieve' ? '#cfe9f7' : '#5c5348';
     ctx.beginPath(); ctx.ellipse(x,y,20,11,0,Math.PI,0); ctx.fill();
   } else {
-    ctx.fillStyle='#2e7d32'; ctx.beginPath(); ctx.arc(x,y-8,16,0,6.29); ctx.fill();
-    ctx.fillStyle='#43a047'; ctx.beginPath(); ctx.arc(x-9,y-14,10,0,6.29);
-    ctx.arc(x+10,y-13,9,0,6.29); ctx.fill();
+    dibujarSinBloques('pastoAlto',x,y+10,44);
   }
   ctx.font='19px sans-serif'; ctx.textAlign='center';
   const rebote = Math.sin(performance.now()*0.004+n.x*0.01)*2;
