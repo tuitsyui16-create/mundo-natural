@@ -2461,13 +2461,12 @@ function dibujarVetaCueva(m,camX,camY){
       ctx.lineTo(x+(dx+2)*s,y+dy*s); ctx.closePath(); ctx.fill();
     }
     if (!dibujarVetaSprite(m.tipoMineral,m.semilla,m.cantidad,x,y+6*s,86*s)){
-      ctx.font='15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText(def.icono,x,y-52*s); ctx.textAlign='left';
+      dibujarIconoCanvas(def.icono,x,y-52*s,26*s);
     }
     if (Math.hypot(m.x-jugador.x,m.y-jugador.y)<118){
       ctx.font='bold 12px sans-serif';
       ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.lineWidth=3;
-      const txt=`⛏️ E · ${def.n} ×${m.cantidad}`;
+      const txt=`E · ${def.n} ×${m.cantidad}`;
       ctx.strokeText(txt,x,y-66*s); ctx.fillStyle='#fff3d6';
       ctx.fillText(txt,x,y-66*s);
     }
@@ -3489,7 +3488,7 @@ function* generarCeldaGen(cx,cy){
     const o = celda.arbustos[i];
     if (esAgua(o.x,o.y) || esPuente(o.x,o.y)){
       celda.arbustos.splice(i,1);
-      celda.solidos = celda.solidos.filter(s=>!(s.x===o.x && s.y===o.y && s.r===10));
+      celda.solidos = celda.solidos.filter(s=>!(s.x===o.x && s.y===o.y && s.r===12));
     }
   }
   // Cada nodo solo en su bioma y en tierra/agua correcta: conchas y
@@ -5884,7 +5883,7 @@ function actualizarEcologia(dt, lista){
       const d=distancia(c,o); if (d<amenazaD){ amenazaD=d; amenaza=o; }
     }
     if (!c.eventoDoc && amenaza && esPresaValida(amenaza,c) &&
-        !['huye','peleaRival','defiende','refugio','escondido'].includes(c.estadoEco)){
+        !['huye','peleaRival','defiende','refugio','escondido','cargaCria'].includes(c.estadoEco)){
       if (c.excava && !enCueva && !c.enAgua && amenazaD<210){
         // ⛏️ Se mete bajo tierra: el cazador pierde su rastro
         c.estadoEco='refugio'; c.duracion=420; ponerIcono(c,'⛏️',150);
@@ -5909,7 +5908,8 @@ function actualizarEcologia(dt, lista){
        alturaEn(jugador.x,jugador.y)!==alturaEn(c.x,c.y));
     if (!c.eventoDoc && graciaNacimiento<=0 && !enZonaSeguraNacimiento(px,py) && (c.agres||0)>=1 && !c.cria && c.enfadoCd<=0 && !jugadorOculto &&
         !['enfado','caza','acecha','peleaRival','encara','huye','duerme',
-          'escondido','refugio','evoluciona','chapotea'].includes(c.estadoEco)){
+          'escondido','refugio','evoluciona','chapotea','cargaCria',
+          'banarse','trepa','construye','canta','guardaTesoro'].includes(c.estadoEco)){
       const radio = c.territorio ? c.territorio.radio : 220;
       const dTerr = c.territorio ? Math.hypot(px-c.territorio.x,py-c.territorio.y) : distJ;
       let cercaCria = false;
@@ -6698,7 +6698,8 @@ function actualizarEcologia(dt, lista){
     const distJAtaque = Math.hypot(px-c.x,py-c.y);
     if ((c.tipo.hostil || (c.agres||0)>=1 || c.estadoEco==='enfado') && quiereJugador && distJAtaque<260 && c.ataqueCd<=0 &&
         !(jugador.volando && (jugador.alturaVuelo||0)>46 && !(c.vuela>0)) &&
-        jugador.herido<=0 && !jugador.enMadriguera && !(jugador.dormido && enCueva) &&
+        jugador.herido<=0 && !jugador.enMadriguera && !jugador.dentroCasa &&
+        !(jugador.dormido && enCueva) &&
         !(c.efectos.dormir>0) &&
         !(c.efectos.paralisis>0 && Math.random()<0.25)){
       const idJ = (typeof especieJugador!=='undefined') ? especieJugador : 1;
@@ -6943,6 +6944,8 @@ function actualizarClimaDesastres(dt){
     }
   }
   if (enCueva) return; // bajo tierra: sin daño de clima/desastre
+  const aSalvoClima = jugador.dentroCasa || jugador.enRefugio ||
+    jugador.enMadriguera; // en tu casa el clima no te pega
   const tipos = tiposJugador();
   // Empuje del viento (huracán empuja fuerte; voladores lo aprovechan)
   const altViento = alturaEn(jugador.x,jugador.y);
@@ -6951,7 +6954,7 @@ function actualizarClimaDesastres(dt){
     : climaActual==='tormenta' ? 0.34
     : climaActual==='viento' ? 0.26 : 0)
     + (altViento>=7 ? 0.30 : altViento>=5 ? 0.16 : 0); // ⛰️ viento de la punta
-  if (fuerzaViento && !jugador.enMadriguera){
+  if (fuerzaViento && !aSalvoClima){
     const f = fuerzaViento * (tipos.includes('volador') ? 0.45 : 1) *
       (jugador.saltoT>0 ? 1.7 : 1) * (jugador.volando ? 1.9 : 1);
     jugador.x = Math.max(30,Math.min(MUNDO.ancho-30,
@@ -6965,24 +6968,24 @@ function actualizarClimaDesastres(dt){
     climaTick = 0;
     asegurarEfectos(jugador);
     const dc = danoClimaTipos(tipos, climaActual);
-    if (dc>0 && !jugador.enMadriguera && !(graciaNacimiento>0 && (jugador.nivel||1)<=5)){
+    if (dc>0 && !aSalvoClima && !(graciaNacimiento>0 && (jugador.nivel||1)<=5)){
       jugador.hp -= dc;
       efectosEco.push({x:jugador.x,y:jugador.y-36,t:70,
         icono:CLIMAS[climaActual].icono, texto:'-'+dc});
     }
-    if (climaActual==='calor') jugador.hambre =
+    if (climaActual==='calor' && !aSalvoClima) jugador.hambre =
       Math.max(0, jugador.hambre-0.08); // sed y hambre extra
     if (climaActual==='sequia' || (desastreActual &&
         desastreActual.id==='sequia' && desastreActual.fase==='activo'))
       jugador.hambre = Math.max(0, jugador.hambre-0.06);
     if ((climaActual==='lluvia'||climaActual==='tormenta') &&
-        tipos.includes('planta'))
+        tipos.includes('planta') && !aSalvoClima)
       jugador.hp = Math.min(jugador.maxhp, jugador.hp+2); // la lluvia revive
-    if (climaActual==='sol' && tipos.includes('planta') &&
+    if (climaActual==='sol' && tipos.includes('planta') && !aSalvoClima &&
         tiempoDia*24>=6 && tiempoDia*24<19)
       jugador.hp = Math.min(jugador.maxhp, jugador.hp+1); // fotosíntesis
     // Rayo de tormenta: peligro si nadas o estás en la cima
-    if (climaActual==='tormenta' && Math.random()<0.10){
+    if (climaActual==='tormenta' && !aSalvoClima && Math.random()<0.10){
       rayoFlash = 1;
       const expuesto = jugador.nadando || alturaEn(jugador.x,jugador.y)>=4 ||
         (jugador.volando && jugador.alturaVuelo>60);
@@ -6998,7 +7001,7 @@ function actualizarClimaDesastres(dt){
     if (desastreActual && desastreActual.fase==='activo'){
       const d = desastreActual;
       const dentro = Math.hypot(jugador.x-d.x,jugador.y-d.y) < d.radio;
-      if (dentro && !refugioSeguro(d.id, contextoRefugio())){
+      if (dentro && !aSalvoClima && !refugioSeguro(d.id, contextoRefugio())){
         const dd = danoDesastre(d.id, tipos);
         if (dd>0){ jugador.hp -= dd;
           efectosEco.push({x:jugador.x,y:jugador.y-40,t:80,
@@ -7020,7 +7023,7 @@ function actualizarClimaDesastres(dt){
       }
     }
     // Grietas de lava del volcán: queman si te paras encima (fuego no)
-    if (biomaEn(jugador.x,jugador.y)==='volcan' &&
+    if (biomaEn(jugador.x,jugador.y)==='volcan' && !aSalvoClima &&
         !tipos.includes('fuego') && !jugador.nadando){
       for (const celda of celdasEnRect(jugador.x-60,jugador.y-60,
                                        jugador.x+60,jugador.y+60))
@@ -7661,7 +7664,7 @@ let colaNarracion = [], narrando = false, narracionTimer = null;
 // Pepeno: todo lo hecho de emojis se cambia por sprite. Los textos del
 // juego se limpian al mostrarse y los iconos salen de atlas generados
 // en imagen (iconos UI nuevos + objetos/eventos/sin-bloques existentes).
-const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B00}-\u{2BFF}]/gu;
+const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2460}-\u{24FF}\u{25A0}-\u{25FF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2B00}-\u{2BFF}]/gu;
 function sinEmojis(t){
   return String(t==null?'':t).replace(EMOJI_RE,'')
     .replace(/[ \t]{2,}/g,' ').replace(/ ([.,;:!?])/g,'$1').trim();
@@ -7900,6 +7903,7 @@ function subirBuceo(){
 function emergerBuceo(motivo){
   if (!jugador.buceando && jugador.nivelBuceo<=0) return;
   jugador.buceando = false; jugador.buceoObjetivo = 0; jugador.nivelBuceo = 0;
+  jugador.buceoManual = true; jugador.buceoGracia = 600; // respira ~10 s sin re-hundirte
   if (motivo) narrar(motivo);
 }
 function actualizarBuceo(dt){
@@ -8031,7 +8035,7 @@ function actualizarBuceo(dt){
       if (jugador.tesorosBuceo.includes(cuevaSub.id)) continue;
       if (Math.hypot(cuevaSub.x-jugador.x, cuevaSub.y-jugador.y)>92) continue;
       jugador.tesorosBuceo.push(cuevaSub.id);
-      darObjetoEspecial('perla'); darComida('alga',2); ganarXP(22);
+      darOAlSuelo('objeto','perla',1); darOAlSuelo('comida','alga',2); ganarXP(22);
       efectosEco.push({x:jugador.x,y:jugador.y-34,t:110,icono:'🦪'});
       narrar(`🤿🕳️ ¡${cuevaSub.nombre}! Dentro brillan perlas y algas del fondo. Te llevas una perla y comida. (+22 XP)`);
       break;
@@ -8283,7 +8287,7 @@ function derrotarSalvaje(c){
   else if (c.info && (c.info.tipos||[]).includes('agua') && Math.random()<0.35)
     objetosSuelo.push({x:c.x+14,y:c.y+12,clase:'objeto',tipo:'escama'});
   const comidaDrop = c.info && ['bayas','nectar','plantas','insectos'].includes(c.info.comida);
-  if (Math.random()<(comidaDrop?0.75:0.45)){ const tiposDrop=COMIDA_DE_DIETA[c.info?c.info.comida:'bayas']||['baya_azul']; const td=tiposDrop[Math.floor(Math.random()*tiposDrop.length)]; darComida(td); narrar(`Derrotaste a ${c.tipo.n} y encontraste ${COMIDAS[td].n} ${COMIDAS[td].icono} para tu inventario (+${c.tipo.xp} XP)`); }
+  if (Math.random()<(comidaDrop?0.75:0.45)){ const tiposDrop=COMIDA_DE_DIETA[c.info?c.info.comida:'bayas']||['baya_azul']; const td=tiposDrop[Math.floor(Math.random()*tiposDrop.length)]; darOAlSuelo('comida',td,1,c.x,c.y); narrar(`Derrotaste a ${c.tipo.n} y encontraste ${COMIDAS[td].n} ${COMIDAS[td].icono} para tu inventario (+${c.tipo.xp} XP)`); }
   else narrar(`Derrotaste a ${c.tipo.n} (+${c.tipo.xp} XP)`);
   c.hp = -999; // se retira y nace otra lejos
 }
@@ -8317,7 +8321,7 @@ function reaccionarAtaqueJugador(c){
     c.pareja.estadoEco='defiende'; c.pareja.duracion=300; }
   for (const o of criaturasActivas())
     if (c.manadaId && o.manadaId===c.manadaId && o!==c &&
-        o.estadoEco!=='enfado'){
+        o!==c.pareja && o.estadoEco!=='enfado'){
       o.estadoEco='huye'; o.huyeDe={x:jugador.x,y:jugador.y}; o.duracion=240; }
 }
 let audioAtaque = null;
@@ -8402,7 +8406,7 @@ function atacar(){
     ? defensoresDeRefugio(casaActual()) : criaturasActivas();
   let objetivos = [];
   for (const c of candidatos){
-    if (c.hp<=0) continue;
+    if (c.hp<=0 || c.companero || (companero && companero.c===c)) continue;
     const [cx,cy] = posDe(c);
     const dx=cx-ox, dy=cy-oy, d=Math.hypot(dx,dy);
     if (d>alcance) continue;
@@ -8431,6 +8435,8 @@ function atacar(){
     objetivos = objetivos.slice(0,1);
   else if (['bounce','chain','meteor','mine'].includes(atk.kind))
     objetivos = objetivos.slice(0,3);
+  else if (!alrededor && !['beam','charge','quake','cone'].includes(atk.kind))
+    objetivos = objetivos.slice(0,1); // melee/dash: un solo blanco
   let mejorEf = null, danoTotal = 0, textoEfecto = '';
   for (const {c} of objetivos){
     lanzarEfectoAtaque(atk,jugador.x,jugador.y,c.x,c.y);
@@ -8443,7 +8449,11 @@ function atacar(){
     const [fx,fy] = posDe(c);
     efectosEco.push({x:fx,y:fy-42,t:115,interior:!!enCasa,
       icono:r.fallo?'💨':r.efectividad===0?'🛡️':(EMOJI_TIPO[atk.tipo]||'💥'),
-      texto:r.fallo?'¡Falló!':r.efectividad===0?'¡Inmune! 0':('-'+r.dano)});
+      texto:r.fallo?'¡Falló!':r.absorbe?'¡Absorbe!':
+        r.efectividad===0?'¡Inmune! 0':('-'+r.dano)});
+    if (r.absorbe){ c.hp = Math.min(c.maxhp, c.hp+Math.round(c.maxhp*0.2));
+      narrar(`¡${nombreHabilidad(c.habilidad)}! Absorbió tu ataque y se curó.`);
+      continue; }
     if (r.fallo || r.dano<=0){ sonidoAtaque('inmune'); continue; }
     sonidoAtaque('golpe');
     let danoFinal = r.dano;
@@ -8451,8 +8461,6 @@ function atacar(){
       danoFinal = c.hp-1;
       narrar(`🧬 ¡Robustez de ${c.info?c.info.n:'ese Pokémon'}! Aguantó con 1 PS.`);
     }
-    if (r.absorbe){ c.hp = Math.min(c.maxhp, c.hp+Math.round(c.maxhp*0.2));
-      narrar(`🧬 ¡${nombreHabilidad(c.habilidad)}! Absorbió tu ataque y se curó.`); }
     danoTotal += danoFinal;
     c.hp -= danoFinal; c.flash=8;
     if (enCasa){ c.casaIx = Math.max(-140,Math.min(140,(c.casaIx||0)+vx*22));
@@ -8521,22 +8529,38 @@ function mochilaLlena(n, bolsa, tipo){
   return totalInventario()+(n||1) > capacidadMochila();
 }
 function darComida(tipo, n){
+  if (!Object.prototype.hasOwnProperty.call(COMIDAS,tipo)) return false;
   n = n||1;
   if (mochilaLlena(n, jugador.comidasInv, tipo)) return false;
   jugador.comidasInv[tipo]=(jugador.comidasInv[tipo]||0)+n;
   return true;
 }
 function darMaterial(tipo, n){
+  if (!Object.prototype.hasOwnProperty.call(MATERIALES,tipo)) return false;
   n = n||1;
   if (mochilaLlena(n, jugador.materiales, tipo)) return false;
   jugador.materiales[tipo]=(jugador.materiales[tipo]||0)+n;
   return true;
 }
 function darObjetoEspecial(tipo, n){
+  if (!Object.prototype.hasOwnProperty.call(OBJETOS_ESPECIALES,tipo)) return false;
   n = n||1;
   if (mochilaLlena(n, jugador.objetos, tipo)) return false;
   jugador.objetos[tipo]=(jugador.objetos[tipo]||0)+n;
   return true;
+}
+// Botín que no cabe NO se pierde: cae al suelo junto a ti para recogerlo luego.
+function darOAlSuelo(clase, tipo, n, x, y){
+  n = n||1;
+  const ok = clase==='comida' ? darComida(tipo,n)
+           : clase==='material' ? darMaterial(tipo,n)
+           : darObjetoEspecial(tipo,n);
+  if (ok) return true;
+  for (let i=0;i<n;i++)
+    objetosSuelo.push({x:(x==null?jugador.x:x)+(Math.random()-0.5)*56,
+      y:(y==null?jugador.y:y)+18+(Math.random()-0.5)*24, clase, tipo});
+  narrar('Tu mochila está llena: el botín quedó en el suelo junto a ti. Haz espacio y recógelo caminando encima.');
+  return false;
 }
 function iconoDeObjeto(clase, tipo){
   return clase==='comida' ? (COMIDAS[tipo]||{}).icono||'🍎'
@@ -8676,7 +8700,7 @@ function comer(){
   if (tipoCerca){
     cosechar();
     if (jugador.hambre>88 && jugador.hp>jugador.maxhp*0.8){
-      darComida(tipoCerca);
+      darOAlSuelo('comida',tipoCerca);
       jugador.anim='eat'; jugador.accion=22; jugador.accionTipo='eat';
       jugador.cuadro=0; jugador.tick=0;
       narrar(`${COMIDAS[tipoCerca].icono} Estás lleno: guardas ${COMIDAS[tipoCerca].n} para después. (Inventario: ${totalComidasInv()})`);
@@ -8756,7 +8780,7 @@ function excavar(){
         narrar(`⛏️${def.icono} ¡Sacaste ${def.n} de la veta! Quedan ×${veta.cantidad} y con el tiempo se regenera. ${uso} (+${def.xp} XP)`);
       }
     }
-    else if (Math.random()<0.15){ darComida('baya_dorada');
+    else if (Math.random()<0.15){ darOAlSuelo('comida','baya_dorada');
       narrar('⛏️ Entre las rocas había una baya dorada guardada por alguien. Ahora es tuya. ✨'); }
     else narrar('⛏️ Excavas la roca de la galería… solo polvo y piedritas. Busca vetas brillantes en paredes y suelo: abajo salen oro, gemas y fósiles.');
     return;
@@ -9009,7 +9033,10 @@ function actualizarDefensoresCasa(dt){
     } else c.anim = 'idle';
     c.dirPMD = direccionDe(dx,dy);
     c.ataqueCasaCd = (c.ataqueCasaCd||0) - dt;
-    if (d < 52 && c.ataqueCasaCd<=0 && !jugador.dormido){
+    if (c.efectos && c.efectos.dormir>0){ c.anim='sleep'; continue; }
+    if (d < 52 && c.ataqueCasaCd<=0){
+      if (jugador.dormido){ jugador.dormido=false;
+        narrar('Te despertaron a golpes dentro de su refugio. Dormido no te hacen daño, pero ya estás despierto.'); }
       c.ataqueCasaCd = 85;
       c.anim = 'attack'; c.accion = 22; c.animAccion = 'attack';
       const dano = Math.max(2, Math.round(3 + (c.nivel||5)*0.22 +
@@ -9078,7 +9105,7 @@ function interactuarEnCasa(){
     const subida=(115-e.t)*0.35;
     ctx.font='20px sans-serif'; ctx.textAlign='center';
     ctx.globalAlpha=Math.min(1,e.t/40);
-    ctx.fillText(e.icono,e.x,e.y-subida);
+    dibujarIconoCanvas(e.icono,e.x,e.y-subida,26);
     if (e.texto){ ctx.font='900 19px sans-serif'; ctx.lineWidth=5;
       ctx.strokeStyle='rgba(20,12,4,.88)'; ctx.lineJoin='round';
       ctx.strokeText(e.texto,e.x,e.y-subida+21);
@@ -9093,6 +9120,9 @@ function interactuarEnCasa(){
   if (m.id==='cama'){ if (!jugador.dormido) dormir(); return; }
   if (m.id==='huerto'){ interactuarHuerto(); return; }
   if (m.id==='cocina'){ cocinar(); return; }
+  if (performance.now() < (jugador.fogataHasta||0)){
+    narrar('Ya estás calientito junto a la fogata. Vuelve en un rato.'); return; }
+  jugador.fogataHasta = performance.now()+60000;
   jugador.hp = Math.min(jugador.maxhp, jugador.hp + 6);
   jugador.hambre = Math.min(100, jugador.hambre + 3);
   efectosEco.push({x:jugador.x,y:jugador.y-40,t:90,icono:'🔥'});
@@ -9412,6 +9442,8 @@ function guardarEnCofre(clase, tipo){
 }
 function sacarDeCofre(clase, tipo){
   const r = refugioPropioCerca(140); if (!r) return;
+  const bolsa0 = clase==='comida' ? r.cofre.comidas : r.cofre.materiales;
+  if (!(bolsa0[tipo]>0)) return;
   const ok = clase==='comida' ? darComida(tipo) : darMaterial(tipo);
   if (!ok){ narrar(`🎒 Mochila llena (${totalInventario()}/${capacidadMochila()}).`); return; }
   const bolsa = clase==='comida' ? r.cofre.comidas : r.cofre.materiales;
@@ -9420,7 +9452,11 @@ function sacarDeCofre(clase, tipo){
 }
 // ---------- 🎒 Pantalla de inventario ----------
 function usarObjeto(clase, tipo){
-  if (clase==='comida'){ quitarComidaInventario(tipo); aplicarComida(tipo); }
+  if (clase==='comida'){
+    if (!((jugador.comidasInv[tipo]>0) ||
+          (tipo==='baya_azul' && jugador.bayas>0) ||
+          (tipo==='hongo' && jugador.hongos>0))) return;
+    quitarComidaInventario(tipo); aplicarComida(tipo); }
   else if (clase==='objeto' && tipo==='pluma' && jugador.objetos.pluma>0){
     jugador.objetos.pluma--; if (!jugador.objetos.pluma) delete jugador.objetos.pluma;
     jugador.velFactor=1.28; jugador.velHasta=performance.now()+30000;
@@ -9870,8 +9906,9 @@ function generarZonaSubterranea(cx,cy){
   // Tesoro en cámaras profundas cercanas
   cuevaTesoro=null;
   for (const cam of CAMARAS_SUB)
-    if (cam.tesoro && Math.hypot(cam.x-cx,cam.y-cy)<2600)
-      cuevaTesoro={x:cam.x+180,y:cam.y-140,bayas:4+cam.profundidad};
+    if (cam.tesoro && Math.hypot(cam.x-cx,cam.y-cy)<2600 &&
+        !(jugador.tesorosBuceo||[]).includes('cuevaTesoro:'+cam.id))
+      cuevaTesoro={x:cam.x+180,y:cam.y-140,bayas:4+cam.profundidad,id:cam.id};
 }
 function generarCueva(entrada){ // compat: genera la zona de la boca
   temaCuevaActual = entrada.tema || temaCuevaActual;
@@ -10216,6 +10253,8 @@ function empezar(entorno, especie){
   if (typeof eventoDocActivo!=='undefined') eventoDocActivo=null;
   companero=null; pesca=null; tiempoDia=0.32;
   jugador.buceando=false; jugador.nivelBuceo=0; jugador.aire=100;
+  jugador.tesorosBuceo=[]; jugador.comidas=0; jugador.descansos=0;
+  jugador.buceoManual=false; jugador.buceoGracia=0; jugador.hundimiento=0;
   const sz0 = subzonaEn(jugador.x,jugador.y);
   if (sz0){ subzonasVisitadas.add(sz0.id); subzonaActual=sz0.id; }
   jugador.nivel = 1; jugador.xp = 0; jugador.hambre = 100;
@@ -10238,7 +10277,10 @@ function empezar(entorno, especie){
   for (let i=0;i<14 && criaturas.length<20;i++) nacerCriaturaCerca();
   document.getElementById('btnPausa').style.display = 'flex';
   const continuandoGuardado = !!guardadoPendiente;
-  if (guardadoPendiente){ try { aplicarGuardado(guardadoPendiente); } catch(e){ console.error(e); }
+  if (guardadoPendiente){ try { aplicarGuardado(guardadoPendiente); }
+    catch(e){ console.error(e); guardadoPendiente=null;
+      // No sigas con estado a medias: el autoguardado pisaría la ranura.
+      jugando=false; throw e; }
     nacimientoSeguro={x:jugador.x,y:jugador.y}; graciaNacimiento=45*60; }
   else narrar(entorno.historia);
   if (info && !continuandoGuardado) narrar(`Eres ${info.n}. ${info.donde}. ${info.come} 🍽️`);
@@ -10333,7 +10375,8 @@ function dictSeguro(obj, catalogo){
   const out = {};
   if (!obj || typeof obj!=='object') return out;
   for (const [k,v] of Object.entries(obj))
-    if ((!catalogo || catalogo[k]) && typeof v==='number' && v>0)
+    if ((!catalogo || Object.prototype.hasOwnProperty.call(catalogo,k)) &&
+        typeof v==='number' && isFinite(v) && v>0)
       out[k] = Math.min(999, Math.floor(v));
   return out;
 }
@@ -10347,7 +10390,7 @@ function validarGuardado(d){
   d.especie = especie;
   d.nombre = String(d.nombre||'Pokémon').slice(0,16) || 'Pokémon';
   d.servidor = String(d.servidor||'').slice(0,200);
-  d.x = numSeguro(d.x, 60, MUNDO.ancho-60, 11475); d.y = numSeguro(d.y, 60, 32340, 14625);
+  d.x = numSeguro(d.x, 60, MUNDO.ancho-200, 11475); d.y = numSeguro(d.y, 60, MUNDO.alto-360, 14625);
   d.zona = d.zona==='subterraneo' ? 'subterraneo' : 'superficie';
   d.nivel = Math.floor(numSeguro(d.nivel, 1, 100, 1));
   d.xp = numSeguro(d.xp, 0, 100000, 0);
@@ -10364,13 +10407,20 @@ function validarGuardado(d){
   d.bayasGuardadas = Math.floor(numSeguro(d.bayasGuardadas,0,999,0));
   d.ataques = Array.isArray(d.ataques) ? d.ataques.filter(a=>typeof a==='string').slice(0,2) : [];
   d.ataquesAprendidos = Array.isArray(d.ataquesAprendidos) ? d.ataquesAprendidos.filter(a=>typeof a==='string').slice(0,24) : [];
+  if (typeof ataquesDesbloqueados==='function' && typeof infoEspecie==='function' &&
+      typeof DATOS!=='undefined' && DATOS && infoEspecie(d.especie)){
+    const permitidos = new Set(ataquesDesbloqueados(
+      infoEspecie(d.especie), d.nivel, d.especie).map(a=>a.n));
+    d.ataques = d.ataques.filter(a=>permitidos.has(a));
+    d.ataquesAprendidos = d.ataquesAprendidos.filter(a=>permitidos.has(a));
+  }
   d.ataqueSel = Math.floor(numSeguro(d.ataqueSel,0,1,0));
   d.habilidad = Math.floor(numSeguro(d.habilidad,0,319,0));
-  d.marcadores = Array.isArray(d.marcadores) ? d.marcadores.slice(0,12).map(m=>({
+  d.marcadores = Array.isArray(d.marcadores) ? d.marcadores.filter(m=>m&&typeof m==='object').slice(0,12).map(m=>({
     x:numSeguro(m.x,0,MUNDO.ancho,0), y:numSeguro(m.y,0,32400,0),
     zona:m.zona==='subterraneo'?'subterraneo':'superficie',
     nombre:String(m.nombre||'📍 Lugar').slice(0,40)})) : [];
-  d.album = Array.isArray(d.album) ? d.album.slice(0,80).map(a=>({
+  d.album = Array.isArray(d.album) ? d.album.filter(a=>a&&typeof a==='object').slice(0,80).map(a=>({
     id:String(a.id||'').slice(0,40), titulo:String(a.titulo||'Evento').slice(0,80),
     bioma:String(a.bioma||'').slice(0,30), modo:String(a.modo||'mirado').slice(0,20),
     fecha:String(a.fecha||'').slice(0,30),
@@ -10380,29 +10430,31 @@ function validarGuardado(d){
   if (amistadesOrig && typeof amistadesOrig==='object')
     for (const [k,v] of Object.entries(amistadesOrig))
       if (/^\d+$/.test(k)) d.amistades[k] = numSeguro(v,0,99,0);
-  d.rocas = Array.isArray(d.rocas) ? d.rocas.slice(0,60).map(r=>({
+  d.rocas = Array.isArray(d.rocas) ? d.rocas.filter(r=>r&&typeof r==='object').slice(0,60).map(r=>({
     x:numSeguro(r.x,0,MUNDO.ancho,0), y:numSeguro(r.y,0,32400,0),
     dx:numSeguro(r.dx,-200,200,0), dy:numSeguro(r.dy,-200,200,0)})) : [];
   if (d.refugio && typeof d.refugio==='object'){
     const r = d.refugio;
-    d.refugio = {x:numSeguro(r.x,60,MUNDO.ancho-60,0), y:numSeguro(r.y,60,32340,0),
+    d.refugio = {x:numSeguro(r.x,60,MUNDO.ancho-200,11475), y:numSeguro(r.y,60,MUNDO.alto-360,14625),
       tipo:String(r.tipo||'nido').slice(0,20),
       nivel:Math.floor(numSeguro(r.nivel,1,4,1)),
-      tamano:Math.floor(numSeguro(r.tamano||r.nivel,1,4,1)),
+      tamano:Math.floor(numSeguro(r.nivel,1,4,1)),
       huerto:(r.huerto&&typeof r.huerto==='object')
         ? {etapa:Math.floor(numSeguro(r.huerto.etapa,0,3,0)),
            t:numSeguro(r.huerto.t,0,100000,0)} : {etapa:0,t:0},
-      hp:numSeguro(r.hp,1,5000,100), hpMax:numSeguro(r.hpMax,10,5000,115),
+      hpMax:numSeguro(r.hpMax,10,5000,115), hp:1,
       cofre:{comidas:dictSeguro(r.cofre&&r.cofre.comidas,
                typeof COMIDAS!=='undefined'?COMIDAS:null),
              materiales:dictSeguro(r.cofre&&r.cofre.materiales,
                typeof MATERIALES!=='undefined'?MATERIALES:null)}};
-    if (typeof REFUGIOS!=='undefined' && !REFUGIOS[d.refugio.tipo])
+    d.refugio.hp = numSeguro(r.hp,1,d.refugio.hpMax,d.refugio.hpMax);
+    if (typeof REFUGIOS!=='undefined' &&
+        !Object.prototype.hasOwnProperty.call(REFUGIOS,d.refugio.tipo))
       d.refugio.tipo = 'nido';
   } else d.refugio = null;
   d.dentroCasa = !!d.dentroCasa && !!d.refugio;
   d.madriguera = (d.madriguera && typeof d.madriguera==='object')
-    ? {x:numSeguro(d.madriguera.x,60,MUNDO.ancho-60,0), y:numSeguro(d.madriguera.y,60,32340,0)}
+    ? {x:numSeguro(d.madriguera.x,60,MUNDO.ancho-200,11475), y:numSeguro(d.madriguera.y,60,MUNDO.alto-360,14625)}
     : null;
   d.biomasVisitados = Array.isArray(d.biomasVisitados)
     ? d.biomasVisitados.filter(b=>typeof b==='string').slice(0,40) : [];
@@ -10422,12 +10474,23 @@ function validarGuardado(d){
   d.explorado = {sup: limpiaExplora(exploraOrig.sup),
                  sub: limpiaExplora(exploraOrig.sub)};
   d.albumEspecies = Array.isArray(d.albumEspecies)
-    ? d.albumEspecies.filter(x=>Number.isInteger(x)&&x>0&&x<2000).slice(0,1100) : [];
+    ? [...new Set(d.albumEspecies.filter(x=>Number.isInteger(x)&&x>0&&x<=1025 &&
+        (typeof infoEspecie!=='function' || !DATOS || infoEspecie(x))))].slice(0,1100) : [];
   d.albumPaginas = Array.isArray(d.albumPaginas)
-    ? d.albumPaginas.filter(x=>Number.isInteger(x)&&x>0&&x<40).slice(0,40) : [];
+    ? [...new Set(d.albumPaginas.filter(x=>Number.isInteger(x)&&x>0&&x<40))].slice(0,40) : [];
   d.companeroEspecie = Math.floor(numSeguro(d.companeroEspecie,0,2000,0));
   d.comidas = Math.floor(numSeguro(d.comidas,0,99999,0));
   d.descansos = Math.floor(numSeguro(d.descansos,0,99999,0));
+  d.clima = (typeof CLIMAS!=='undefined' && typeof d.clima==='string' &&
+    Object.prototype.hasOwnProperty.call(CLIMAS,d.clima)) ? d.clima : null;
+  d.regreso = (d.regreso && typeof d.regreso==='object')
+    ? {x:numSeguro(d.regreso.x,60,MUNDO.ancho-200,11475),
+       y:numSeguro(d.regreso.y,60,MUNDO.alto-360,14625)} : null;
+  d.tesorosBuceo = Array.isArray(d.tesorosBuceo)
+    ? d.tesorosBuceo.filter(t=>typeof t==='string').map(t=>t.slice(0,60)).slice(0,300) : [];
+  d.entornoId = String(d.entornoId||'pradera').slice(0,40);
+  d.cuevaId = d.cuevaId==null ? null : String(d.cuevaId).slice(0,40);
+  d.bioma = String(d.bioma||'').slice(0,60);
   d.guardadoEn = String(d.guardadoEn||'').slice(0,30);
   d.creadoEn = String(d.creadoEn||d.guardadoEn||'').slice(0,30);
   return d;
@@ -10448,7 +10511,9 @@ function serializarPartida(){
     especie: especieJugador, habilidad: jugador.habilidad||0,
     entornoId: entornoInicio ? entornoInicio.id : 'pradera',
     x: Math.round(jugador.x), y: Math.round(jugador.y),
-    zona: enCueva ? 'subterraneo' : 'superficie', dentroCasa: !!jugador.dentroCasa,
+    zona: enCueva ? 'subterraneo' : 'superficie',
+    dentroCasa: !!(jugador.dentroCasa && casaActual() &&
+      casaActual()===jugador.refugio),
     cuevaId: enCueva && cuevaActual ? cuevaActual.id : null,
     regreso: regreso ? {x:Math.round(regreso.x), y:Math.round(regreso.y)} : null,
     nivel: jugador.nivel, xp: Math.round(jugador.xp),
@@ -10533,7 +10598,7 @@ function aplicarGuardado(g){
     ? jugador.ataques.findIndex(a=>a.n===seleccionadoAntes.n) : -1;
   jugador.ataqueSel = idxSel>=0 ? idxSel : 0;
   tiempoDia = g.tiempoDia;
-  if (g.clima && CLIMAS[g.clima]){ climaActual = g.clima; climaIntensidad = 1; }
+  if (g.clima && Object.prototype.hasOwnProperty.call(CLIMAS,g.clima)){ climaActual = g.clima; climaIntensidad = 1; }
   biomasVisitados = new Set(g.biomasVisitados);
   subzonasVisitadas = new Set(g.subzonasVisitadas);
   for (const id of g.camarasVisitadas) camarasVisitadas.add(id);
@@ -10578,7 +10643,9 @@ function aplicarGuardado(g){
     enCueva = true; cuevaActual = entrada; cuevaCd = 200;
     regreso = g.regreso || {x:entrada.x, y:entrada.y+92};
     generarCueva(entrada);
-    jugador.x = g.x; jugador.y = g.y;
+    if (typeof dentroCueva==='function' && dentroCueva(g.x,g.y)){
+      jugador.x = g.x; jugador.y = g.y;
+    } else { jugador.x = entrada.x; jugador.y = entrada.y+36; }
     for (let i=0;i<6;i++){ temporizadorCriaturas = 0; asegurarCriaturas(1); }
     anunciarBioma('🕳️ Red subterránea');
   } else {
@@ -11127,6 +11194,9 @@ function accionSalvaje(c, acc){
     if (companero && companero.c===c) companero.hasta = performance.now()+180000;
   }
   else if (acc==='jugar'){
+    if (performance.now() < (c.juegoHasta||0)){
+      narrar(`${nombre} ya jugó contigo hace nada. Vuelve en un rato.`); return; }
+    c.juegoHasta = performance.now()+60000;
     const total = sumarAmistad(c, 2);
     c.salto = 1; ponerIcono(c,'🎾',220);
     efectosEco.push({x:(c.x+jugador.x)/2,y:jugador.y-40,t:90,icono:'✨'});
@@ -11217,7 +11287,7 @@ function empujarRoca(d){
     narrar(`🕳️ ¡Al empujar la roca destapaste algo! Hay una entrada de cueva oculta cerca: ${oculta.nombre}. Quedó marcada en el minimapa (+12 XP).`);
   } else if (Math.random()<0.55){
     const botin = ['fruta','nuez','semilla','insecto','mineral'][Math.floor(Math.random()*5)];
-    if (darComida(botin)){
+    if (darOAlSuelo('comida',botin)){
       efectosEco.push({x:nx,y:ny-34,t:100,icono:COMIDAS[botin].icono});
       narrar(`🪨 Empujas la roca con todas tus fuerzas… ¡debajo había ${COMIDAS[botin].n} ${COMIDAS[botin].icono}! A tu mochila.`);
     } else narrar('🪨 Empujas la roca… debajo había comida, pero tu mochila está llena.');
@@ -11242,7 +11312,7 @@ function golpearArbustoCerca(vx, vy){
   if (mejor.bayas>0){
     const tipo = mejor.tipoComida||'baya_azul';
     mejor.bayas--; estadosArbustos.set(mejor.clave,mejor);
-    if (darComida(tipo)){
+    if (darOAlSuelo('comida',tipo,1,mejor.x,mejor.y)){
       efectosEco.push({x:mejor.x,y:mejor.y-44,t:95,icono:COMIDAS[tipo].icono});
       narrar(`🫐 Golpeas el arbusto y cae ${COMIDAS[tipo].n} ${COMIDAS[tipo].icono} a tu mochila.`);
     } else narrar('🎒 Golpeas el arbusto y cae una baya… pero tu mochila está llena.');
@@ -12329,9 +12399,7 @@ function dibujarArbolIA(d, s){
           bal + fx * ancho, -alto * fy, 16 * s)) dibujoB = true;
     });
     if (!dibujoB){ // respaldo si el atlas aún no carga
-      ctx.font = `${Math.round(15*s)}px sans-serif`; ctx.textAlign='center';
-      ctx.fillText(COMIDAS[frutaD].icono, bal, -alto*0.66);
-      ctx.textAlign='left';
+      dibujarIconoCanvas(COMIDAS[frutaD].icono, bal, -alto*0.66, 18*s);
     }
   }
   if (danoA > 0.25){ // grietas en el tronco
@@ -13713,11 +13781,11 @@ function dibujarRefugio(r,camX,camY){
     dibujarCoralPepeno(54, 12, 58, r.x + 13);
     ctx.restore();
     ctx.font='16px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(REFUGIOS[r.tipo].icono, x, y-86*esc);
+    dibujarIconoCanvas(REFUGIOS[r.tipo].icono, x, y-86*esc, 24);
     ctx.font='bold 12px sans-serif'; ctx.lineWidth=3.4;
     ctx.strokeStyle='rgba(0,0,0,.75)';
-    const etiquetaCoral = (r.propia ? '🏠 Tu refugio' : r.salvaje ? '🏠 '+r.dueno : '🏠 refugio viejo') +
-      ' ' + '★'.repeat(r.nivel);
+    const etiquetaCoral = (r.propia ? 'Tu refugio' : r.salvaje ? r.dueno : 'refugio viejo') +
+      ' Nv.'+r.nivel;
     if (Math.hypot(jugador.x-r.x,jugador.y-r.y)<620){
       ctx.strokeText(etiquetaCoral,x,y-86*esc+17);
       ctx.fillStyle='#fff'; ctx.fillText(etiquetaCoral,x,y-86*esc+17);
@@ -13734,11 +13802,11 @@ function dibujarRefugio(r,camX,camY){
     dibujarCoralPepeno(54, 12, 58, r.x + 13);
     ctx.restore();
     ctx.font='16px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(REFUGIOS[r.tipo].icono, x, y-86*esc);
+    dibujarIconoCanvas(REFUGIOS[r.tipo].icono, x, y-86*esc, 24);
     ctx.font='bold 12px sans-serif'; ctx.lineWidth=3.4;
     ctx.strokeStyle='rgba(0,0,0,.75)';
-    const etiquetaCoral = (r.propia ? '🏠 Tu refugio' : r.salvaje ? '🏠 '+r.dueno : '🏠 refugio viejo') +
-      ' ' + '★'.repeat(r.nivel);
+    const etiquetaCoral = (r.propia ? 'Tu refugio' : r.salvaje ? r.dueno : 'refugio viejo') +
+      ' Nv.'+r.nivel;
     if (Math.hypot(jugador.x-r.x,jugador.y-r.y)<620){
       ctx.strokeText(etiquetaCoral,x,y-86*esc+17);
       ctx.fillStyle='#fff'; ctx.fillText(etiquetaCoral,x,y-86*esc+17);
@@ -13797,11 +13865,11 @@ function dibujarRefugio(r,camX,camY){
       dibujarRefugioPradera(r, 0, 8, 118)){
     ctx.restore();
     ctx.font='16px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(REFUGIOS[r.tipo].icono, x, y-78*esc);
+    dibujarIconoCanvas(REFUGIOS[r.tipo].icono, x, y-78*esc, 24);
     ctx.font='bold 12px sans-serif'; ctx.lineWidth=3.4;
     ctx.strokeStyle='rgba(0,0,0,.75)';
-    const etiquetaP = (r.propia ? '🏠 Tu refugio' : r.salvaje ? '🏠 '+r.dueno : '🏠 refugio viejo') +
-      ' ' + '★'.repeat(r.nivel);
+    const etiquetaP = (r.propia ? 'Tu refugio' : r.salvaje ? r.dueno : 'refugio viejo') +
+      ' Nv.'+r.nivel;
     if (Math.hypot(jugador.x-r.x,jugador.y-r.y)<620){
       ctx.strokeText(etiquetaP,x,y-78*esc+17);
       ctx.fillStyle='#fff'; ctx.fillText(etiquetaP,x,y-78*esc+17);
@@ -13825,11 +13893,11 @@ function dibujarRefugio(r,camX,camY){
     ctx.restore();
     ctx.font='16px sans-serif'; ctx.textAlign='center';
     const altoIconoIA = 78;
-    ctx.fillText(REFUGIOS[r.tipo].icono, x, y-altoIconoIA*esc);
+    dibujarIconoCanvas(REFUGIOS[r.tipo].icono, x, y-altoIconoIA*esc, 24);
     ctx.font='bold 12px sans-serif'; ctx.lineWidth=3.4;
     ctx.strokeStyle='rgba(0,0,0,.75)';
-    const etiquetaIA = (r.propia ? '🏠 Tu refugio' : r.salvaje ? '🏠 '+r.dueno : '🏠 refugio viejo') +
-      ' ' + '★'.repeat(r.nivel);
+    const etiquetaIA = (r.propia ? 'Tu refugio' : r.salvaje ? r.dueno : 'refugio viejo') +
+      ' Nv.'+r.nivel;
     if (Math.hypot(jugador.x-r.x,jugador.y-r.y)<620){
       ctx.strokeText(etiquetaIA,x,y-altoIconoIA*esc+17);
       ctx.fillStyle='#fff'; ctx.fillText(etiquetaIA,x,y-altoIconoIA*esc+17);
@@ -13938,11 +14006,11 @@ function dibujarRefugio(r,camX,camY){
   // Icono, nivel y daño
   ctx.font='16px sans-serif'; ctx.textAlign='center';
   const altoIcono = r.tipo==='arbol' ? 138 : r.tipo==='tipi' ? 104 : 76;
-  ctx.fillText(REFUGIOS[r.tipo].icono, x, y-altoIcono*esc);
+  dibujarIconoCanvas(REFUGIOS[r.tipo].icono, x, y-altoIcono*esc, 24);
   ctx.font='bold 12px sans-serif'; ctx.lineWidth=3.4;
   ctx.strokeStyle='rgba(0,0,0,.75)';
-  const etiqueta = (r.propia ? '🏠 Tu refugio' : r.salvaje ? '🏠 '+r.dueno : '🏠 refugio viejo') +
-    ' ' + '★'.repeat(r.nivel);
+  const etiqueta = (r.propia ? 'Tu refugio' : r.salvaje ? r.dueno : 'refugio viejo') +
+    ' Nv.'+r.nivel;
   if (Math.hypot(jugador.x-r.x,jugador.y-r.y)<620){
     ctx.strokeText(etiqueta,x,y-altoIcono*esc+17);
     ctx.fillStyle='#fff'; ctx.fillText(etiqueta,x,y-altoIcono*esc+17);
@@ -14523,7 +14591,8 @@ function estadoHuerto(r){
 }
 function etapaHuerto(r){ return estadoHuerto(r).etapa||0; }
 function interactuarHuerto(){
-  const r = casaActual(); if (!r) return false;
+  const r = casaActual();
+  if (!r || !jugador.dentroCasa || r!==jugador.refugio) return false;
   if (tamanoCasa(r)<4){ narrar('El huerto es de la casa nivel 4. Mejora tu refugio desde la mochila.'); return false; }
   const h = estadoHuerto(r);
   if (h.etapa===0){
@@ -14542,7 +14611,7 @@ function interactuarHuerto(){
     return false;
   }
   h.etapa = 0; h.t = 0;
-  darComida('baya_roja',3); darComida('semilla',1); ganarXP(8);
+  darOAlSuelo('comida','baya_roja',3); darOAlSuelo('comida','semilla',1); ganarXP(8);
   efectosEco.push({x:jugador.x,y:jugador.y-34,t:100,icono:'🍒',texto:'+8 XP'});
   narrar('¡Cosecha de tu huerto! 3 bayas rojas y semillas para volver a plantar. (+8 XP)');
   return true;
@@ -14561,7 +14630,7 @@ function puedeCocinar(receta, inv){
 }
 function cocinar(){
   const r = casaActual();
-  if (!r || tamanoCasa(r)<4){ narrar('La cocina es de la casa nivel 4. Mejora tu refugio desde la mochila.'); return false; }
+  if (!r || !jugador.dentroCasa || r!==jugador.refugio || tamanoCasa(r)<4){ narrar('La cocina es de la casa nivel 4. Mejora tu refugio desde la mochila.'); return false; }
   const receta = RECETAS.find(x=>puedeCocinar(x));
   if (!receta){
     narrar('Recetas: guiso de bayas (2 bayas azules + hierbas), sopa de hongos (2 hongos + hierbas) y pescado asado (1 pez + hierbas). Curan mucho más que comerlo crudo.');
@@ -14569,7 +14638,7 @@ function cocinar(){
   }
   for (const [t,n] of Object.entries(receta.ingredientes))
     for (let i=0;i<n;i++) quitarComidaInventario(t);
-  darComida(receta.resultado,1); ganarXP(6);
+  darOAlSuelo('comida',receta.resultado,1); ganarXP(6);
   efectosEco.push({x:jugador.x,y:jugador.y-34,t:100,icono:'🔥',texto:'+6 XP'});
   narrar('Cocinaste ' + COMIDAS[receta.resultado].n + ': cura ' +
     COMIDAS[receta.resultado].hp + ' PS y llena ' +
@@ -14590,6 +14659,7 @@ function intentarJefeTerritorio(){
   if (enZonaSeguraNacimiento(jugador.x,jugador.y)) return null;
   const c = criaturasActivas().find(x=>x.hp>0 && x.especie && !x.cria &&
     !x.companero && ((x.agres||0)>=1 || esDepredadorEco(x)) &&
+    !(esAguaProfunda(x.x,x.y) && !(x.nada>0)) &&
     Math.hypot(x.x-jugador.x,x.y-jugador.y)>420 &&
     Math.hypot(x.x-jugador.x,x.y-jugador.y)<1100);
   if (!c) return null;
@@ -14634,14 +14704,14 @@ function idsPaginaAlbum(pagina){
   return ids;
 }
 function registrarEspecieAlbum(id){
-  if (!id || especiesAlbum[id]) return false;
+  if (!id || especiesAlbum[id] || !infoEspecie(id)) return false;
   especiesAlbum[id] = 1;
   const pagina = paginaAlbumDe(id);
   const ids = idsPaginaAlbum(pagina);
   if (ids.length && ids.every(x=>especiesAlbum[x]) &&
       !paginasAlbumReclamadas.includes(pagina)){
     paginasAlbumReclamadas.push(pagina);
-    darComida('baya_dorada',2); darMaterial('gema',1); ganarXP(40);
+    darOAlSuelo('comida','baya_dorada',2); darOAlSuelo('material','gema',1); ganarXP(40);
     narrar('¡Página ' + pagina + ' del álbum completa! Recompensa: 2 bayas doradas, 1 gema y +40 XP.');
   }
   return true;
@@ -14678,11 +14748,14 @@ function htmlAlbumEspecies(){
 let companeroAyudaCd = 0, companeroTraeCd = 3600;
 function companeroAyuda(dt){
   if (!companero || !companero.c || companero.c.hp<=0) return;
+  if (performance.now()>companero.hasta || jugador.dentroCasa ||
+      jugador.dormido) return;
   const c = companero.c;
   companeroAyudaCd -= dt; companeroTraeCd -= dt;
   const enemigo = criaturasActivas().find(x=>x.hp>0 && x!==c &&
     x.estadoEco==='enfado' &&
-    Math.hypot(x.x-jugador.x,x.y-jugador.y)<340);
+    Math.hypot(x.x-jugador.x,x.y-jugador.y)<340 &&
+    Math.hypot(x.x-c.x,x.y-c.y)<220);
   if (enemigo && companeroAyudaCd<=0){
     companeroAyudaCd = 100;
     const dano = Math.max(3, Math.round((c.tipo.dano||10)*0.7));
@@ -14714,7 +14787,8 @@ const OBJETOS_DE_CLIMA = {
   sol:[['comida','energia'],['comida','nectar']],
 };
 function objetoDeClima(clima, rnd){
-  const lista = OBJETOS_DE_CLIMA[clima];
+  const lista = Object.prototype.hasOwnProperty.call(OBJETOS_DE_CLIMA,clima)
+    ? OBJETOS_DE_CLIMA[clima] : null;
   if (!lista) return null;
   return lista[Math.floor((rnd||Math.random)()*lista.length)];
 }
@@ -14723,7 +14797,8 @@ function climaDejaObjetos(dt){
   climaObjetoCd -= dt;
   if (climaObjetoCd>0) return;
   climaObjetoCd = 2700 + Math.random()*2700;
-  if (!jugando || enCueva || jugador.dentroCasa) return;
+  if (!jugando || enCueva || jugador.dentroCasa || jugador.dormido) return;
+  if (objetosSuelo.length>240) return;
   const par = objetoDeClima(climaActual);
   if (!par) return;
   for (let i=0;i<24;i++){
@@ -14756,10 +14831,22 @@ function actualizarMasCosas(dt){
   jefeCd -= dt;
   if (jefeCd<=0){ jefeCd = 3600; intentarJefeTerritorio(); }
   if (especieJugador) registrarEspecieAlbum(especieJugador);
-  for (const c of criaturasActivas())
-    if (c.especie && c.hp>0 &&
-        Math.hypot(c.x-jugador.x,c.y-jugador.y)<430)
-      registrarEspecieAlbum(c.especie);
+  // Página completa sin reclamar (partida vieja/importada): premia igual.
+  for (let pg=1; pg<=Math.ceil(1025/ALBUM_POR_PAGINA); pg++){
+    if (paginasAlbumReclamadas.includes(pg)) continue;
+    const idsPg = idsPaginaAlbum(pg);
+    if (idsPg.length && idsPg.every(x=>especiesAlbum[x])){
+      paginasAlbumReclamadas.push(pg);
+      darOAlSuelo('comida','baya_dorada',2);
+      darOAlSuelo('material','gema',1); ganarXP(40);
+      narrar('¡Página ' + pg + ' del álbum completa! Recompensa: 2 bayas doradas, 1 gema y +40 XP.');
+    }
+  }
+  if (!jugador.dentroCasa && !jugador.dormido)
+    for (const c of criaturasActivas())
+      if (c.especie && c.hp>0 &&
+          Math.hypot(c.x-jugador.x,c.y-jugador.y)<430)
+        registrarEspecieAlbum(c.especie);
   companeroAyuda(dt);
   climaDejaObjetos(dt);
 }
@@ -16598,8 +16685,8 @@ function paso(ahora){
       const ex = jugador.x + jugador.embestida.vx * jugador.embestida.fuerza * dt;
       const ey = jugador.y + jugador.embestida.vy * jugador.embestida.fuerza * dt;
       if (enCueva){ if (dentroCueva(ex,ey)){ jugador.x=ex; jugador.y=ey; } }
-      else { jugador.x = Math.max(30, Math.min(MUNDO.ancho-210, ex));
-             jugador.y = Math.max(40, Math.min(MUNDO.alto-370, ey)); }
+      else { jugador.x = Math.max(30, Math.min(MUNDO.ancho-30, ex));
+             jugador.y = Math.max(40, Math.min(MUNDO.alto-30, ey)); }
       jugador.embestida.t -= dt;
       if (Math.random()<0.5) efectosEco.push({x:jugador.x,y:jugador.y+8,t:36,icono:'💨'});
     }
@@ -16818,8 +16905,11 @@ function paso(ahora){
     // Tesoro de la cueva al tocarlo
     if (enCueva && cuevaTesoro &&
         Math.hypot(cuevaTesoro.x-jugador.x,cuevaTesoro.y-jugador.y)<54){
-      darComida('baya_dorada', cuevaTesoro.bayas); ganarXP(8);
-      narrar(`✨ ¡Tesoro de la cueva! ${cuevaTesoro.bayas} bayas doradas guardadas por alguien hace mucho. Van a tu inventario. (+8 XP)`);
+      darOAlSuelo('comida','baya_dorada', cuevaTesoro.bayas,
+        cuevaTesoro.x, cuevaTesoro.y); ganarXP(8);
+      if (!jugador.tesorosBuceo) jugador.tesorosBuceo=[];
+      jugador.tesorosBuceo.push('cuevaTesoro:'+cuevaTesoro.id);
+      narrar(`✨ ¡Tesoro de la cueva! ${cuevaTesoro.bayas} bayas doradas guardadas por alguien hace mucho. (+8 XP)`);
       cuevaTesoro=null;
     }
     if (enCueva){
@@ -17039,7 +17129,7 @@ function paso(ahora){
       if (tx2<-60||tx2>W+60||ty2<-60||ty2>H+60) continue;
       ctx.fillStyle='rgba(255,233,168,.30)';
       ctx.beginPath(); ctx.arc(tx2,ty2-10,30+Math.sin(tAhora*3)*5,0,6.29); ctx.fill();
-      ctx.fillText(tesoro.icono,tx2,ty2+Math.sin(tAhora*2.4)*3); }
+      dibujarIconoCanvas(tesoro.icono,tx2,ty2+Math.sin(tAhora*2.4)*3,34); }
     for (const cuevaSub of CUEVAS_SUBMARINAS){
       const tx2=cuevaSub.x-camX, ty2=cuevaSub.y-camY;
       if (tx2<-90||tx2>W+90||ty2<-90||ty2>H+90) continue;
