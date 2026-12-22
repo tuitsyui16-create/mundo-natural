@@ -16,7 +16,7 @@
   #cargaBarra{width:min(520px,86vw);height:26px;background:#ffffff88;border:3px solid #174d22;border-radius:16px;overflow:hidden}
   #cargaRelleno{height:100%;width:3%;background:linear-gradient(90deg,#37b24d,#94d82d);border-radius:12px;transition:width .35s}
   #cargaPct{font-size:22px;font-weight:900;color:#174d22}
-  #cargaTip{max-width:86vw;font-weight:600;color:#205c2c;min-height:42px}
+  #cargaTip{max-width:min(620px,92vw);font-weight:800;font-size:clamp(15px,2.6vw,19px);line-height:1.45;color:#123d1c;background:rgba(255,255,255,.82);border:2px solid rgba(23,77,34,.35);border-radius:14px;padding:10px 14px;min-height:42px}
   .cargaHoja{position:absolute;font-size:26px;animation:cargaCae 3.4s ease-in infinite}
   @keyframes cargaGira{to{transform:rotate(360deg)}}
   @keyframes cargaCae{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(46vh) rotate(300deg);opacity:0}}
@@ -81,8 +81,8 @@
   .fotoItem{width:clamp(26px,5vw,42px);height:clamp(26px,5vw,42px);
     background-repeat:no-repeat;image-rendering:pixelated}
   .hudSlot .n{font-size:clamp(9px,1.7vw,12px);font-weight:900}
-  .hudSlot .nom{font-size:clamp(7px,1.3vw,9.5px);opacity:.92;
-    max-width:100%;white-space:nowrap;overflow:hidden}
+  .hudSlot .nom{font-size:clamp(8px,1.5vw,11px);line-height:1.05;white-space:normal;overflow-wrap:anywhere;text-align:center;opacity:.96;
+    max-width:100%;overflow:hidden}
   .hudSlot button{margin-top:1px;padding:1px 6px;border-radius:9px;
     border:1.5px solid #fff;background:#2e7d32;color:#fff;
     font-weight:800;font-size:clamp(8px,1.5vw,10.5px);cursor:pointer}
@@ -322,6 +322,19 @@
   #evolucion{background:radial-gradient(circle at 50% 55%,
     rgba(255,240,190,.28),rgba(6,18,8,.62) 68%)}
 
+  #estadoChip{display:none;margin-top:4px;width:max-content;max-width:72vw;background:rgba(70,35,110,.88);border:2px solid #ffe27a;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:900;color:#fff}
+  #narracion{word-wrap:break-word;overflow-wrap:anywhere}
+  @media (orientation:portrait){
+    #hud{max-width:58vw;transform:scale(.86);transform-origin:top left}
+    #minimapa{width:104px;height:78px} #minimapa.grande{width:min(88vw,420px);height:auto}
+    #reloj{top:96px} #bioma{top:132px;max-width:92vw;white-space:normal;text-align:center}
+    #narracion{bottom:168px;max-width:88vw}
+  }
+  @media (max-height:520px){
+    #hud{transform:scale(.82);transform-origin:top left}
+    #minimapa{width:112px;height:84px} #reloj{top:102px}
+    #bioma{top:8px} #narracion{bottom:150px}
+  }
   /* ---------- 🎛️ BOTONES-CONTEXTUALES: solo lo que tu Pokémon usa ---------- */
   .boton{transition:right .18s ease,bottom .18s ease,opacity .18s ease}
   body.tactil .boton.oculto{display:none !important}
@@ -376,7 +389,7 @@
   function pintar(){ relleno.style.width=pct+'%'; pctEl.textContent=Math.round(pct)+'%'; }
   window.__cargaSprite=function(){ sprites++; pct=Math.min(92,8+sprites*8.4);
     tipEl.textContent='🎨 Cargando Pokémon… ('+sprites+'/10)'; pintar(); };
-  var creep=setInterval(function(){ if(pct<88){ pct+=0.7; pintar(); } },450);
+  var creep=setInterval(function(){ if(pct<92){ pct=Math.min(92,pct+1.4); pintar(); } },220);
   var tipsTimer=setInterval(function(){ if(!sprites) tipEl.textContent=tips[++ti%tips.length]; },2600);
   window.__cargaLista=function(){
     clearInterval(creep); clearInterval(tipsTimer); pct=100; pintar();
@@ -399,6 +412,7 @@
     <div id="comida">🫐 Bayas: 0</div>
     <div><span id="ataqueChip">👊 Golpe</span></div>
     <div id="statsChip">📊 PS · Atq · Def · AtqEsp · DefEsp · Vel</div>
+    <div id="estadoChip" role="status" aria-live="polite"></div>
     <div id="climaChip">☀️ Sol</div>
     <div id="enLinea">🌐 Modo solo</div>
   </div>
@@ -408,11 +422,11 @@
   <div id="bioma"></div>
   <div id="narracion"></div>
   <div id="joyBase"><div id="joyPunto"></div></div>
-  <div class="boton" id="btnA">A<span style="font-size:9px">ATACAR</span></div>
-  <div class="boton" id="btnB">B<span style="font-size:9px">COMER</span></div>
-  <div class="boton" id="btnZ">Z<span style="font-size:8px">DORMIR</span></div>
-  <div class="boton" id="btnS">S<span style="font-size:9px">SALTAR</span></div>
-  <div class="boton" id="btnE">E<span style="font-size:8px">EXCAVAR</span></div>
+  <div class="boton" id="btnA" title="Atacar (X)">👊<span style="font-size:9px">ATACAR</span></div>
+  <div class="boton" id="btnB" title="Comer (C)">🍎<span style="font-size:9px">COMER</span></div>
+  <div class="boton" id="btnZ" title="Dormir (Z)">💤<span style="font-size:8px">DORMIR</span></div>
+  <div class="boton" id="btnS" title="Saltar (Espacio)">⬆️<span style="font-size:9px">SALTAR</span></div>
+  <div class="boton" id="btnE" title="Excavar (E)">⛏️<span style="font-size:8px">EXCAVAR</span></div>
   <div class="boton" id="btnQ">⚔️<span style="font-size:8px">ATAQUE</span></div>
   <div class="boton" id="btnR">🏠<span style="font-size:8px">REFUGIO</span></div>
   <div class="boton" id="btnEntrar">🚪<span style="font-size:8px">ENTRAR</span></div>
@@ -502,7 +516,7 @@
     <p class="sub">Elige tu entorno… y el destino elige quién eres 🎲</p>
     <button class="btnMenu" id="btnInicioVolver" style="margin-bottom:10px">⬅️ Volver a las ranuras</button>
     <div id="entornos"></div>
-    <p class="pie">Teclado: WASD/flechas mover · X atacar · Q o 1-2 cambiar entre tus 2 movimientos puestos ⚔️ · Espacio saltar · C comer · Z dormir · E excavar ⛏️ · R construir tu casa 🏠 · T o botón 🚪 entrar/salir del refugio (adentro: cama, cofre y fogata; F junto a cada cosa) · I inventario 🎒 · Enter chat 💬 · F interactuar ✋ · V volar/aterrizar 🪽 (Espacio/S en el aire = altura bajo/alto) · G hundirte bajo el mar 🤿 (todos se hunden; si no eres acuático vigila tu aire 🫧; Espacio/S bajo el agua = subir) · P pausa/guardar 💾 · M marcar lugar 📍 · L álbum 🎬 &nbsp;|&nbsp; Móvil: joystick + botones A atacar · ⚔️ cambiar ataque · B comer · S saltar · Z dormir · E excavar · 🏠 refugio · 🎒 mochila · 🪽 volar · 🤿 bucear<br>⚔️ Ataques, debilidades y resistencias según el tipo (fuego quema planta, eléctrico no afecta a tierra…): elige bien tu ataque con Q/⚔️.<br>🌦️ Climas por bioma (lluvia, tormenta, niebla, nevada, arena, calor, viento) que cambian ataques y comportamiento, y desastres naturales ocasionales (terremoto, erupción, inundación, sequía, huracán, avalancha, incendio) con aviso: refúgiate en cueva/madriguera/agua según el desastre · 🗺️ Mundo gigante 43200×32400 · ⛰️ montañas más altas con punta de nieve entre nubes (Cordillera Nv.8, Sierra Nv.7, Glaciar Nv.5): sube por rampas en zigzag o trepa la pared si eres tierra/roca 🧗, y en la punta hay bayas de premio · 🕳️ red subterránea bajo TODO el mapa: 48 bocas de cueva unidas por galerías (22 ocultas: se abren excavando encima ⛏️), fondo con estalagmitas, estalactitas y columnas, y vetas minerales en paredes y suelo que se excavan ya dentro con E (carbón, hierro, cobre, cristal, oro, gemas, fósiles y piedra evolutiva abajo; se regeneran), río oscuro, lago subterráneo ampliado y cámaras nuevas con IA de cristal gigante, hongos luminosos, fósiles, hielo, lava y tesoro · 🍽️ muchos tipos de comida según tu dieta y el bioma · 🏠 recolecta los materiales de tu casa (ramas y madera golpeando/sacudiendo árboles 🌳, piedras, hojas, seda, hielo raspado, coral, huesos…) y constrúyela con R: refugio de animal según tu especie y bioma, todo hecho por un Pokémon, sin puertas ni tejas humanas; métete adentro con T o el botón 🚪: cama de hojas/paja para dormir, cofre, fogata y rincón de comida, a salvo de depredadores y clima, con mejoras y reparación; 🎒 inventario completo con I, y los salvajes también cargan comida y defienden su refugio · 🌊 mar y ríos vivos: olas que llegan a la orilla con espuma, mareas según la hora, corrientes y remolinos que te empujan nadando, cascadas con niebla, peces que saltan y tortugas; en tormenta las olas grandes dificultan nadar · 🪽 los voladores (tipo volador y alas/levitación claras) despegan con V/🪽 y cruzan agua, acantilados y montañas (da más hambre; la tormenta obliga a bajar) · 🏊 red de ríos, lagos, pantano, lago helado, oasis y mar al sur y al este para los Pokémon acuáticos · 🎬 eventos documentales en TODOS los biomas como los TikToks del Profesor Oak: duelos de gigantes, tesoros disputados, rescates, migraciones y evoluciones ante tus ojos, con narración; el minimapa solo muestra lo que ya exploraste 🌫️, sigue la ✨ cercana, ayuda a un bando o roba el tesoro<br>
+    <p class="pie">Teclado: WASD/flechas mover · X atacar · Q o 1-2 cambiar entre tus 2 movimientos puestos ⚔️ · Espacio saltar · C comer · Z dormir · E excavar ⛏️ · R construir tu casa 🏠 · T o botón 🚪 entrar/salir del refugio (adentro: cama, cofre y fogata; F junto a cada cosa) · I inventario 🎒 · Enter chat 💬 · F interactuar ✋ · V volar/aterrizar 🪽 (Espacio/K en el aire = altura bajo/alto) · G hundirte bajo el mar 🤿 (todos se hunden; si no eres acuático vigila tu aire 🫧; Espacio/K bajo el agua = subir) · P pausa/guardar 💾 · M marcar lugar 📍 · L álbum 🎬 &nbsp;|&nbsp; Móvil: joystick + botones 👊 atacar · ⚔️ cambiar ataque · 🍎 comer · ⬆️ saltar · 💤 dormir · ⛏️ excavar · 🏠 refugio · 🎒 mochila · 🪽 volar · 🤿 bucear<br>⚔️ Ataques, debilidades y resistencias según el tipo (fuego quema planta, eléctrico no afecta a tierra…): elige bien tu ataque con Q/⚔️.<br>🌦️ Climas por bioma (lluvia, tormenta, niebla, nevada, arena, calor, viento) que cambian ataques y comportamiento, y desastres naturales ocasionales (terremoto, erupción, inundación, sequía, huracán, avalancha, incendio) con aviso: refúgiate en cueva/madriguera/agua según el desastre · 🗺️ Mundo gigante 64800×32400 · ⛰️ montañas más altas con punta de nieve entre nubes (Cordillera Nv.8, Sierra Nv.7, Glaciar Nv.5): sube por rampas en zigzag o trepa la pared si eres tierra/roca 🧗, y en la punta hay bayas de premio · 🕳️ red subterránea bajo TODO el mapa: 48 bocas de cueva unidas por galerías (22 ocultas: se abren excavando encima ⛏️), fondo con estalagmitas, estalactitas y columnas, y vetas minerales en paredes y suelo que se excavan ya dentro con E (carbón, hierro, cobre, cristal, oro, gemas, fósiles y piedra evolutiva abajo; se regeneran), río oscuro, lago subterráneo ampliado y cámaras nuevas con IA de cristal gigante, hongos luminosos, fósiles, hielo, lava y tesoro · 🍽️ muchos tipos de comida según tu dieta y el bioma · 🏠 recolecta los materiales de tu casa (ramas y madera golpeando/sacudiendo árboles 🌳, piedras, hojas, seda, hielo raspado, coral, huesos…) y constrúyela con R: refugio de animal según tu especie y bioma, todo hecho por un Pokémon, sin puertas ni tejas humanas; métete adentro con T o el botón 🚪: cama de hojas/paja para dormir, cofre, fogata y rincón de comida, a salvo de depredadores y clima, con mejoras y reparación; 🎒 inventario completo con I, y los salvajes también cargan comida y defienden su refugio · 🌊 mar y ríos vivos: olas que llegan a la orilla con espuma, mareas según la hora, corrientes y remolinos que te empujan nadando, cascadas con niebla, peces que saltan y tortugas; en tormenta las olas grandes dificultan nadar · 🪽 los voladores (tipo volador y alas/levitación claras) despegan con V/🪽 y cruzan agua, acantilados y montañas (da más hambre; la tormenta obliga a bajar) · 🏊 red de ríos, lagos, pantano, lago helado, oasis y mar al sur y al este para los Pokémon acuáticos · 🎬 eventos documentales en TODOS los biomas como los TikToks del Profesor Oak: duelos de gigantes, tesoros disputados, rescates, migraciones y evoluciones ante tus ojos, con narración; el minimapa solo muestra lo que ya exploraste 🌫️, sigue la ✨ cercana, ayuda a un bando o roba el tesoro<br>
     🎨 Sprites: PMD Sprite Collab (sprites.pmdcollab.org), licencia CC BY-NC 4.0 — fan game gratuito, sin fines comerciales<br>
     ⚔️ Catálogo de ataques, tabla de tipos y sprites pixel-art de ataques adaptados de PokéSurvivor de JPTER78 (github.com/JPTER78/pokesurvivor), licencia PolyForm Noncommercial 1.0.0. Required Notice: Copyright 2026 JPTER78 (https://github.com/JPTER78/pokesurvivor). Estadísticas base: PokéAPI.<br>
     🌄 De Pokémon Reloaded (fangame de F3R; cliente Android de Klisee) se usan, sin fines comerciales y con crédito a F3R: 16 fondos de batalla «realistic» (menú y nacimiento), los iconos de categoría de ataque, los sprites de efectos de ataque (Llamarada, ChorroAgua, Hoja, BolaSombra, Rayo…) y los suelos bck_* de cada bioma, extraídos descompilando su ejecutable GameMaker 8.0 a petición de Pepeno. El terreno de Mundo Natural se genera desde esos tiles bck_*: base espejada sin costuras, parches del mismo tile, variantes recoloreadas por bioma, caminos/roca/cuevas con tiles reales y transiciones entre biomas con el tile vecino; encima va el detalle por código (matitas, flores, olas).</p>
@@ -685,7 +699,7 @@ function cargarDatosPokemon(){
     bambu:['Pancham','Pangoro','Stufful','Bewear','Mienfoo','Mienshao','Kubfu','Scyther','Scizor','Pinsir','Heracross','Sewaddle','Swadloon','Leavanny','Venipede','Whirlipede','Scolipede','Karrablast','Escavalier','Shelmet','Accelgor','Grubbin','Charjabug','Vikavolt','Cutiefly','Ribombee','Dewpider','Araquanid','Wimpod','Golisopod','Nymble','Lokix','Tarountula','Spidops','Rellor','Rabsca'],
     glaciar:['Snorunt','Glalie','Froslass','Sneasel','Weavile','Swinub','Piloswine','Mamoswine','Delibird','Cubchoo','Beartic','Cryogonal','Bergmite','Avalugg','Snom','Frosmoth','Eiscue','Cetoddle','Cetitan','Frigibax','Arctibax','Baxcalibur','Vulpix','Ninetales','Sandshrew','Sandslash','Darumaka','Darmanitan'],
     tundra:['Stantler','Wyrdeer','Snover','Abomasnow','Vanillite','Vanillish','Vanilluxe','Cubchoo','Beartic','Swinub','Piloswine','Delibird','Snorunt','Glalie','Sneasel','Weavile','Eevee','Glaceon','Rufflet','Braviary','Vullaby','Mandibuzz','Deerling','Sawsbuck','Teddiursa','Ursaring','Ursaluna'],
-    canon:['Geodude','Graveler','Golem','Onix','Steelix','Rhyhorn','Rhydon','Rhyperior','Larvitar','Pupitar','Tyranitar','Aron','Lairon','Aggron','Nosepass','Probopass','Shieldon','Bastiodon','Cranidos','Rampardos','Roggenrola','Boldore','Gigalith','Drilbur','Excadrill','Dwebble','Crustle','Binacle','Barbaracle','Rockruff','Lycanroc','Rolycoly','Carkol','Coalossal','Nacli','Naclstack','Garganacl','Klobber','Glimmet','Glimmora'],
+    canon:['Geodude','Graveler','Golem','Onix','Steelix','Rhyhorn','Rhydon','Rhyperior','Larvitar','Pupitar','Tyranitar','Aron','Lairon','Aggron','Nosepass','Probopass','Shieldon','Bastiodon','Cranidos','Rampardos','Roggenrola','Boldore','Gigalith','Drilbur','Excadrill','Dwebble','Crustle','Binacle','Barbaracle','Rockruff','Lycanroc','Rolycoly','Carkol','Coalossal','Nacli','Naclstack','Garganacl','Glimmet','Glimmora'],
     pantano:['Wooper','Quagsire','Clodsire','Lotad','Lombre','Ludicolo','Surskit','Masquerain','Croagunk','Toxicroak','Tympole','Palpitoad','Seismitoad','Stunfisk','Barboach','Whiscash','Shellos','Gastrodon','Mudkip','Marshtomp','Swampert','Grimer','Muk','Koffing','Weezing','Ekans','Arbok','Seviper','Gulpin','Swalot','Trubbish','Garbodor','Toxel','Toxtricity','Varoom','Revavroom'],
     arrecife:['Corsola','Cursola','Luvdisc','Shellder','Cloyster','Staryu','Starmie','Horsea','Seadra','Kingdra','Chinchou','Lanturn','Mantine','Wailmer','Wailord','Tentacool','Tentacruel','Mareanie','Toxapex','Pyukumuku','Pincurchin','Clauncher','Clawitzer','Skrelp','Dragalge','Dhelmise','Wishiwashi','Bruxish','Finizen','Palafin','Veluza','Dondozo','Tatsugiri'],
     isla_volcanica:['Slugma','Magcargo','Numel','Camerupt','Torkoal','Charmander','Charmeleon','Charizard','Vulpix','Ninetales','Growlithe','Arcanine','Ponyta','Rapidash','Magmar','Magmortar','Flareon','Cyndaquil','Quilava','Typhlosion','Torchic','Combusken','Blaziken','Chimchar','Monferno','Infernape','Tepig','Pignite','Emboar','Fennekin','Braixen','Delphox','Litten','Torracat','Incineroar','Scorbunny','Raboot','Cinderace','Fuecoco','Crocalor','Skeledirge','Salandit','Salazzle','Turtonator','Rolycoly','Carkol','Coalossal','Charcadet','Armarouge','Ceruledge'],
@@ -1489,7 +1503,7 @@ function costaEste(y){
 }
 
 // ---------- 🗺️ MAPA-GRANDE: continente este, continente sur y
-// archipiélago (43200x32400). El continente viejo no se mueve: las
+// archipiélago (64800x32400). El continente viejo no se mueve: las
 // tierras nuevas nacen del mar del este y del sur, unidas por dos
 // puentes de tierra para que también se llegue caminando.
 const ISLAS_ARCHIPIELAGO = [
@@ -2919,8 +2933,6 @@ function arbolProtegido(d){
 }
 function frutaListaArbol(d){
   if (arbolCaido(d)) return false;
-  if (typeof escalaArbol==='function' && escalaArbol(d) < 0.95) return false;
-  if (typeof escalaArbol==='function' && escalaArbol(d) < 0.95) return false;
   if (typeof escalaArbol==='function' && escalaArbol(d) < 0.95) return false;
   const listo = (typeof arbolesSacudidos!=='undefined' &&
                  arbolesSacudidos.get(claveArbol(d))) || 0;
@@ -4541,7 +4553,7 @@ function elegirClima(bioma, hora, azar, altura){
     const e = pesos.find(([c])=>c===clima);
     if (e) e[1]*=f; else if (f>1) pesos.push([clima, suma*0.12*(f-1)]);
   };
-  if (noche){ ajusta('sol',0.25); ajusta('niebla',1.9); ajusta('calor',0.4); }
+  if (noche){ ajusta('sol',0.01); ajusta('niebla',1.9); ajusta('calor',0.05); }
   if (hora>=11 && hora<=16) ajusta('calor',1.6);
   if ((altura||0)>=3){ ajusta('nevada',2.6); ajusta('viento',2.2);
     ajusta('calor',0.2); ajusta('lluvia',0.5); }
@@ -4844,7 +4856,12 @@ function crearSalvaje(x,y,contexto,especieForzada,optsEco){
       narrar(`✨ Un aura extraña llena el aire… ¡es ${info.n}! Un Pokémon ${info.rareza} apareció cerca de ti.`);
     }
     cargarHoja(id);
-    const nivel = nivelSalvaje(info, id, contexto);
+    let nivel = nivelSalvaje(info, id, contexto);
+    const cercaNacer = (typeof enZonaSeguraNacimiento==='function' && enZonaSeguraNacimiento(x,y)) ||
+      (typeof jugador!=='undefined' && jugador && Math.hypot(x-jugador.x,y-jugador.y)<780);
+    if ((graciaNacimiento>0 && cercaNacer) ||
+        (cercaNacer && typeof jugador!=='undefined' && jugador && (jugador.nivel||1)<=3))
+      nivel = 1 + Math.floor(Math.random()*3); // vecinos de tu tamaño al nacer
     const hpNv = Math.round(t.hp * (1 + Math.max(0,nivel-5)*0.03));
     return prepararEco({x,y,dir:Math.random()*6.28,dirPMD:0,vel:0,hp:hpNv,maxhp:hpNv,tipo:t,
       nivel, efectos:efectosNuevos(), ataques:ataquesDe(info,nivel,id),
@@ -4859,7 +4876,7 @@ function crearSalvaje(x,y,contexto,especieForzada,optsEco){
   const lista = TIPOS[contexto] || TIPOS.pradera;
   const t = lista[Math.floor(Math.random()*lista.length)];
   return prepararEco({x,y,dir:Math.random()*6.28,dirPMD:0,vel:0,hp:t.hp,maxhp:t.hp,tipo:t,
-    nivel:5, efectos:efectosNuevos(), ataques:[ATAQUE_POR_NOMBRE['Golpe']],
+    nivel:(graciaNacimiento>0?1+Math.floor(Math.random()*3):5), efectos:efectosNuevos(), ataques:[ATAQUE_POR_NOMBRE['Golpe']],
     especie:null,info:null,bioma:contexto,nada:0,vuela:0,volando:false,habilidad:50,impulso:0,
     alturaVuelo:0,vueloObjetivo:0,percha:false,enAgua:false,acuatico:false,
     estado:'pasea',espera:Math.random()*120,flash:0,ataqueCd:0,
@@ -4870,7 +4887,7 @@ const MAX_CRIATURAS = 30; // piscina ecológica cercana (LOD)
 let temporizadorCriaturas = 0;
 function nacerCriaturaCerca(){
   for (let intento=0; intento<24; intento++){
-    const ang = Math.random()*6.28, dist = 520 + Math.random()*520;
+    const ang = Math.random()*6.28, dist = (graciaNacimiento>0?760:520) + Math.random()*520;
     const x = Math.max(60,Math.min(MUNDO.ancho-60, jugador.x+Math.cos(ang)*dist));
     const y = Math.max(60,Math.min(MUNDO.alto-60, jugador.y+Math.sin(ang)*dist));
     const contexto0 = contextoEn(x,y);
@@ -5644,7 +5661,7 @@ function actualizarEcologia(dt, lista){
       (!!jugador.nadando && !(c.nada>0)) ||
       (!enCueva && jugador.escalando && !c.escala &&
        alturaEn(jugador.x,jugador.y)!==alturaEn(c.x,c.y));
-    if (!c.eventoDoc && (c.agres||0)>=1 && !c.cria && c.enfadoCd<=0 && !jugadorOculto &&
+    if (!c.eventoDoc && graciaNacimiento<=0 && !enZonaSeguraNacimiento(px,py) && (c.agres||0)>=1 && !c.cria && c.enfadoCd<=0 && !jugadorOculto &&
         !['enfado','caza','acecha','peleaRival','encara','huye','duerme',
           'escondido','refugio','evoluciona','chapotea'].includes(c.estadoEco)){
       const radio = c.territorio ? c.territorio.radio : 220;
@@ -5676,8 +5693,6 @@ function actualizarEcologia(dt, lista){
       'peleaRival','huye','acecha'].includes(c.estadoEco);
     if (c.roboCd>0) c.roboCd-=dt;
     if (c.vetaCd>0) c.vetaCd-=dt;
-    if (c.talaCd>0) c.talaCd-=dt;
-    if (c.talaCd>0) c.talaCd-=dt;
     if (c.talaCd>0) c.talaCd-=dt;
     // 🦝 Comensal descarado: te roba una comida de la mochila y sale corriendo
     if (c.info && COMENSALES.has(c.info.n) && !c.carga && c.roboCd<=0 &&
@@ -6235,8 +6250,8 @@ function actualizarEcologia(dt, lista){
       if (c.percha && c.estadoEco!=='percha') c.percha = false;
     }
     // El jugador también puede ser presa / rival territorial, pero no siempre
-    const quiereJugador = !c.eventoDoc && ((c.estadoEco==='enfado' && c.faseEnfado==='persigue') ||
-      (comp==='depredador' && c.hambreEco<45 && distJ<240));
+    const quiereJugador = !c.eventoDoc && graciaNacimiento<=0 && !enZonaSeguraNacimiento(px,py) && ((c.estadoEco==='enfado' && c.faseEnfado==='persigue') ||
+      (comp==='depredador' && c.hambreEco<45 && distJ<240 && (c.nivel||1)<=(jugador.nivel||1)+4));
     if (quiereJugador && !jugador.dormido && !jugador.enMadriguera &&
         !['caza','acecha','peleaRival','encara','huye','duerme'].includes(c.estadoEco)){
       const m=moverHacia(c,px,py,2.0,dt); vx=m.vx; vy=m.vy;
@@ -6386,8 +6401,8 @@ function actualizarEcologia(dt, lista){
             jugador.anim='hurt'; jugador.accion=16; jugador.accionTipo='hurt';
             jugador.cuadro=0; jugador.tick=0; jugador.dormido=false;
             narrar((c.estadoEco==='enfado'
-              ? `¡${c.tipo.n} (Nv.${c.nivel||5}) te ataca con ${atkJ.n}! Sal de su territorio, escóndete o pelea con A/X. 💥`
-              : `¡${c.tipo.n} (Nv.${c.nivel||5}) te está cazando con ${atkJ.n}! Defiéndete con A/X o corre. 💥`)+
+              ? `¡${c.tipo.n} (Nv.${c.nivel||5}) te ataca con ${atkJ.n}! Sal de su territorio, escóndete o pelea con X. 💥`
+              : `¡${c.tipo.n} (Nv.${c.nivel||5}) te está cazando con ${atkJ.n}! Defiéndete con X o corre. 💥`)+
               (rJ.efectividad>=2?' ¡Es muy eficaz contra ti!':
                rJ.efectividad===0?' No te afecta… ¡eres inmune a ese tipo!':
                rJ.efectividad<1?' No es muy eficaz contra ti.':'')+
@@ -6433,6 +6448,13 @@ function actualizarAccionJugador(dt, quiereMoverse){
 /*==ACCION-JUGADOR-FIN==*/
 let entornoInicio = ENTORNOS[0];
 let jugando = false, tiempoDia = 0.32, biomaActual = '', biomasVisitados = new Set();
+let graciaNacimiento = 0, nacimientoSeguro = null, avisoEstadoCd = 0;
+function enZonaSeguraNacimiento(x,y){
+  return !!(nacimientoSeguro && (graciaNacimiento>0 || (typeof jugador!=='undefined' && jugador && (jugador.nivel||1)<=3)) && Math.hypot(x-nacimientoSeguro.x,y-nacimientoSeguro.y)<850);
+}
+function protegerNacimiento(x,y,segundos){
+  nacimientoSeguro = {x,y}; graciaNacimiento = Math.max(graciaNacimiento,(segundos||180)*60);
+}
 let comioPrimeraVez = false, peleoPrimeraVez = false, avisoAgua = 0, avisoNado = 0;
 let avisoAcantilado = 0, vioMirador = false, vioAlturaColosal = false, escaloPrimeraVez = false;
 let avisoHueco = 0, excavoPrimeraVez = false;
@@ -6452,7 +6474,7 @@ function contextoRefugio(){
 }
 function textoClimaChip(){
   const c = CLIMAS[climaActual];
-  let t = `${c.icono} ${c.nombre}`;
+  let t = (climaActual==='sol' && esNoche()) ? '🌙 Noche despejada' : `${c.icono} ${c.nombre}`;
   if (desastreActual){
     const d = DESASTRES[desastreActual.id];
     t += desastreActual.fase==='aviso'
@@ -6565,7 +6587,9 @@ function actualizarClimaDesastres(dt){
     if (desastreCd<=0 && !enCueva){
       const b = biomaEn(jugador.x,jugador.y);
       const ctx = alturaEn(jugador.x,jugador.y)>=2 ? 'montana' : b;
-      const id = desastreParaBioma(ctx) || desastreParaBioma(b);
+      let id = desastreParaBioma(ctx) || desastreParaBioma(b);
+      if (id==='sequia' && ['lluvia','tormenta'].includes(climaActual)) id=null; // no sequía tras lluvia
+      if (id==='incendio' && ['lluvia','tormenta'].includes(climaActual)) id=null;
       if (id) iniciarDesastre(id);
       else desastreCd = 3600; // este bioma no tiene desastre: reintenta
     }
@@ -6607,10 +6631,10 @@ function actualizarClimaDesastres(dt){
         icono:CLIMAS[climaActual].icono, texto:'-'+dc});
     }
     if (climaActual==='calor') jugador.hambre =
-      Math.max(0, jugador.hambre-1.6); // sed y hambre extra
+      Math.max(0, jugador.hambre-0.08); // sed y hambre extra
     if (climaActual==='sequia' || (desastreActual &&
         desastreActual.id==='sequia' && desastreActual.fase==='activo'))
-      jugador.hambre = Math.max(0, jugador.hambre-1.2);
+      jugador.hambre = Math.max(0, jugador.hambre-0.06);
     if ((climaActual==='lluvia'||climaActual==='tormenta') &&
         tipos.includes('planta'))
       jugador.hp = Math.min(jugador.maxhp, jugador.hp+2); // la lluvia revive
@@ -6640,7 +6664,7 @@ function actualizarClimaDesastres(dt){
           efectosEco.push({x:jugador.x,y:jugador.y-40,t:80,
             icono:DESASTRES[d.id].icono, texto:'-'+dd}); }
         if (d.id==='sequia') jugador.hambre =
-          Math.max(0, jugador.hambre-2.2);
+          Math.max(0, jugador.hambre-0.10);
       } else if (dentro && Math.random()<0.25)
         efectosEco.push({x:jugador.x,y:jugador.y-40,t:80,icono:'🛡️'});
     }
@@ -6650,9 +6674,9 @@ function actualizarClimaDesastres(dt){
       if (Math.hypot(r.x-d.x,r.y-d.y)<d.radio && r.hp>0){
         const danoR = Math.max(1, Math.round(6*(1-defensaRefugio(r.nivel))));
         r.hp = Math.max(0, r.hp-danoR);
-        if (r.hp<=0) narrar(`🏠💥 ¡El ${DESASTRES[d.id].nombre} dejó tu ${REFUGIOS[r.tipo].n} muy dañado! Repáralo con R junto a él antes de dormir ahí.`);
+        if (r.hp<=0) narrar(`🏠💥 ¡El ${DESASTRES[d.id].nombre} dejó tu ${REFUGIOS[r.tipo].n} muy dañado! Repáralo desde la mochila 🎒 junto a él antes de dormir ahí.`);
         else if (Math.random()<0.3)
-          narrar(`🏠 Tu refugio aguanta el ${DESASTRES[d.id].nombre} (${Math.ceil(r.hp)}/${r.hpMax}). Podrás repararlo con R.`);
+          narrar(`🏠 Tu refugio aguanta el ${DESASTRES[d.id].nombre} (${Math.ceil(r.hp)}/${r.hpMax}). Podrás repararlo desde la mochila 🎒.`);
       }
     }
     // Grietas de lava del volcán: queman si te paras encima (fuego no)
@@ -7204,11 +7228,12 @@ addEventListener('keydown',e=>{
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
   if (!jugando) return;
   if (pausaAbierta && e.key.toLowerCase()!=='p' && e.key!=='Escape') return;
-  if (e.key.toLowerCase()==='x') atacar();
+  if (inventarioAbierto && !['i','p','escape'].includes(e.key.toLowerCase())) return;
+  if (e.key.toLowerCase()==='x' || e.key.toLowerCase()==='j') atacar(); // A es izquierda (WASD), no atacar
   if (e.key.toLowerCase()==='q') ciclarAtaque();
   if (['1','2'].includes(e.key)) elegirAtaqueJugador(+e.key-1);
-  if (e.key===' ') saltar();
-  if (e.key.toLowerCase()==='c') comer();
+  if (e.key===' ' || e.key.toLowerCase()==='k') saltar(); // S es abajo (WASD), no saltar
+  if (e.key.toLowerCase()==='c' || e.key.toLowerCase()==='b') comer();
   if (e.key.toLowerCase()==='z') dormir();
   if (e.key.toLowerCase()==='e') excavar();
   if (e.key.toLowerCase()==='r') accionRefugio();
@@ -7286,7 +7311,7 @@ function narrar(texto){
   clearTimeout(narracionTimer);
   narracionTimer = setTimeout(()=>{
     narrando = false; cajaNarracion.style.opacity = 0;
-  }, Math.min(3400, Math.max(1500, texto.length*32)));
+  }, Math.min(7000, Math.max(2200, texto.length*42)));
 }
 const cajaBioma = document.getElementById('bioma');
 let biomaTimer = null;
@@ -7297,10 +7322,12 @@ function anunciarBioma(nombre){
 
 // ---------- Acciones ----------
 function saltar(){
-  if (!jugando || jugador.accion>0 || jugador.dormido || evolucionando!==0 ||
+  if (!jugando || jugador.accion>0 || evolucionando!==0 ||
       jugador.saltoT>0) return;
+  asegurarEfectos(jugador);
+  if (jugador.dormido || jugador.efectos.dormir>0){ avisarEstadoBloquea('saltar'); return; }
   if (jugador.volando){ cambiarAlturaVuelo(); return; }
-  if (jugador.buceando){ subirBuceo(); return; } // 🤿 Espacio/S bajo el agua: subes
+  if (jugador.buceando){ subirBuceo(); return; } // 🤿 Espacio/K bajo el agua: subes
   const durs = dursDe(especieJugador,'jump');
   jugador.saltoDur = Math.max(22, Math.min(46, durs.reduce((a,b)=>a+b,0)));
   jugador.saltoT = jugador.saltoDur;
@@ -7528,7 +7555,7 @@ function actualizarBuceo(dt){
     return;
   }
   // Bajar/subir suave entre niveles
-  const pasoB = dt*0.014;
+  const pasoB = dt*0.0065; // bajar despacio, con tiempo de reaccionar
   if (jugador.nivelBuceo < jugador.buceoObjetivo)
     jugador.nivelBuceo = Math.min(jugador.buceoObjetivo, jugador.nivelBuceo+pasoB);
   else if (jugador.nivelBuceo > jugador.buceoObjetivo)
@@ -7547,7 +7574,7 @@ function actualizarBuceo(dt){
   if (refugioCoralCerca)
     jugador.aire = Math.min(100, jugador.aire + dt*0.55); // 🪸 burbujas del coral
   else
-    jugador.aire -= consumoAirePorSegundo(info, nivelActual) * dt/60;
+    jugador.aire -= Math.max(0.55, consumoAirePorSegundo(info, nivelActual)) * dt/60;
   if (jugador.aire<=25 && jugador.aire>0 && Math.random()<0.008)
     narrar('🫧 ¡Te queda poco aire! Sube con G o Espacio antes de quedarte sin respiración.');
   if (jugador.aire<=0){
@@ -7714,7 +7741,7 @@ function ciclarAtaque(){
   const a = ataqueActualJugador();
   narrar(`⚔️ Ataque listo: ${a.n} (${a.tipo}`+
     (a.cat==='estado' ? ', te mejora' : `, potencia ${a.pot}`)+
-    `). Ataca con X/A.`);
+    `). Ataca con X.`);
 }
 // Panel para elegir cuáles 2 movimientos llevas puestos
 function alternarPanelMovimientos(){
@@ -7774,7 +7801,7 @@ function elegirAtaqueJugador(i){
   if (i<0 || i>=jugador.ataques.length) return;
   jugador.ataqueSel = i;
   actualizarChipAtaque();
-  narrar(`⚔️ Ataque listo: ${ataqueActualJugador().n}. Ataca con X/A.`);
+  narrar(`⚔️ Ataque listo: ${ataqueActualJugador().n}. Ataca con X.`);
 }
 // Recalcula equipados (nacer/subir nivel/evolucionar) y anuncia los nuevos
 function refrescarAtaquesJugador(anunciar){
@@ -7866,17 +7893,15 @@ function reaccionarAtaqueJugador(c){
       o.estadoEco='huye'; o.huyeDe={x:jugador.x,y:jugador.y}; o.duracion=240; }
 }
 function atacar(){
-  if (jugador.accion>0 || jugador.ataqueCd>0 || jugador.dormido || evolucionando!==0) return;
+  if (jugador.accion>0 || jugador.ataqueCd>0 || evolucionando!==0) return;
   asegurarEfectos(jugador);
+  if (jugador.dormido || jugador.efectos.dormir>0){ avisarEstadoBloquea('atacar'); return; }
   const atk = ataqueActualJugador();
   const infoJ = infoEspecie(especieJugador);
   jugador.anim='attack'; jugador.accion=24; jugador.accionTipo='attack';
   jugador.cuadro=0; jugador.tick=0; jugador.ataqueCd=atk.cd;
-  if (jugador.efectos.dormir>0){
-    narrar('💤 Estás dormido/congelado… no puedes atacar todavía.');
-    return;
-  }
   if (jugador.efectos.paralisis>0 && Math.random()<0.25){
+    efectosEco.push({x:jugador.x,y:jugador.y-42,t:80,icono:'⚡',texto:'¡Parálisis!'});
     narrar('⚡ ¡La parálisis te dejó tieso! No pudiste atacar.');
     return;
   }
@@ -7890,7 +7915,7 @@ function atacar(){
     narrar(`⚔️ ¡${infoJ?infoJ.n:'Tu Pokémon'} usó ${atk.n}! ${txt}`);
     return;
   }
-  const [vx,vy] = DIRV[jugador.dir];
+  let [vx,vy] = DIRV[jugador.dir];
   // 👊 Golpe normal (Golpe, Placaje y demás melee) NO impulsa a tu
   // Pokémon: solo es el golpe, te quedas en tu sitio. Solo los
   // ataques de embestida de verdad (kind 'dash', como Ataque
@@ -7918,7 +7943,18 @@ function atacar(){
     if (!alrededor && d>34 && (dx*vx+dy*vy) <= d*cosMin) continue;
     objetivos.push({c,d});
   }
-  objetivos.sort((a,b)=>a.d-b.d);
+  // Prioridad: quien te está atacando, luego el más cercano enfrente.
+  // Si el objetivo está pegado pero a un lado, giras hacia él (apuntado suave).
+  objetivos.sort((a,b)=>{
+    const pa=(a.c.estadoEco==='enfado'||a.c.estado==='persigue')?0:1;
+    const pb=(b.c.estadoEco==='enfado'||b.c.estado==='persigue')?0:1;
+    return pa-pb || a.d-b.d;
+  });
+  if (objetivos.length && !alrededor){
+    const o=objetivos[0].c;
+    jugador.dir = direccionDe(o.x-jugador.x, o.y-jugador.y);
+    [vx,vy] = DIRV[jugador.dir];
+  }
   // Disparo simple: al más cercano. Rebote/cadena/meteoros: a varios.
   if (['projectile','homing','boomerang','turret'].includes(atk.kind))
     objetivos = objetivos.slice(0,1);
@@ -7958,9 +7994,12 @@ function atacar(){
     efectosEco.push({x:jugador.x,y:jugador.y-38,t:80,icono:'💚',
       texto:'+'+cura});
   }
-  if (!objetivos.length)
+  if (!objetivos.length){
     lanzarEfectoAtaque(atk,jugador.x,jugador.y,
       jugador.x+vx*Math.min(alcance,150),jugador.y+vy*Math.min(alcance,150));
+    efectosEco.push({x:jugador.x+vx*Math.min(alcance,120),
+      y:jugador.y+vy*Math.min(alcance,120)-18,t:55,icono:'💨',texto:'sin blanco'});
+  }
   if (!objetivos.length && !enCueva){
     // Sin salvaje enfrente: tu ataque cosecha el material cercano
     const antes = totalMaterialesInv();
@@ -8115,7 +8154,12 @@ function quitarComidaInventario(tipo){
   else if (tipo==='mineral' && jugador.minerales>0) jugador.minerales--;
 }
 function comer(){
-  if (jugador.accion>0 || jugador.dormido || evolucionando!==0) return;
+  if (jugador.accion>0 || evolucionando!==0) return;
+  asegurarEfectos(jugador);
+  if (jugador.dormido || jugador.efectos.dormir>0){ avisarEstadoBloquea('comer'); return; }
+  if (jugador.efectos.paralisis>0 && Math.random()<0.25){
+    efectosEco.push({x:jugador.x,y:jugador.y-42,t:80,icono:'⚡',texto:'¡Parálisis!'});
+    narrar('⚡ La parálisis no te dejó comer esta vez.'); return; }
   if (jugador.volando && jugador.alturaVuelo>20){
     narrar('🪽 En el aire no puedes comer tranquilo. Aterriza con V primero.'); return; }
   // Nadando: quien come peces/algas pesca en el agua con B/C
@@ -8130,17 +8174,17 @@ function comer(){
   let tipoCerca = null, cosechar = null;
   if (enCueva){
     for (const n of cuevaComidas)
-      if (n.cantidad>0 && Math.hypot(n.x-jugador.x,n.y-jugador.y)<66){
+      if (n.cantidad>0 && Math.hypot(n.x-jugador.x,n.y-jugador.y)<96){
         tipoCerca=n.tipo; cosechar=()=>{ n.cantidad--; }; break; }
     if (!tipoCerca) for (const h of cuevaHongos)
-      if (h.cantidad>0 && Math.hypot(h.x-jugador.x,h.y-jugador.y)<62){
+      if (h.cantidad>0 && Math.hypot(h.x-jugador.x,h.y-jugador.y)<92){
         tipoCerca = h.dorado ? 'hongo_dorado' : 'hongo';
         cosechar=()=>{ h.cantidad--; }; break; }
   } else {
-    for (const n of comidasCerca(jugador.x,jugador.y,66))
+    for (const n of comidasCerca(jugador.x,jugador.y,96))
       if (n.cantidad>0){ tipoCerca=n.tipo;
         cosechar=()=>{ n.cantidad--; estadosComidas.set(n.clave,n); }; break; }
-    if (!tipoCerca) for (const a of arbustosCerca(jugador.x,jugador.y,62))
+    if (!tipoCerca) for (const a of arbustosCerca(jugador.x,jugador.y,92))
       if (a.bayas>0){ tipoCerca=a.tipoComida||'baya_azul';
         cosechar=()=>{ a.bayas--; estadosArbustos.set(a.clave,a); }; break; }
     // Energía del sol / insectos / hierba: dietas especiales sin nodo
@@ -8299,9 +8343,20 @@ function refugioEnHitbox(){
 function revisarHitboxRefugio(){
   if (!jugando || jugador.dentroCasa || jugador.dormido ||
       evolucionando!==0 || jugador.volando) return;
-  if (performance.now() - (jugador.salioCasaEn||0) < 2500) return;
+  // Solo entrando CAMINANDO encima: nacer/continuar sobre la hitbox
+  // de un refugio salvaje no te mete solo a su casa.
+  const caminando = teclas['a']||teclas['d']||teclas['w']||teclas['s']||
+    teclas['arrowleft']||teclas['arrowright']||
+    teclas['arrowup']||teclas['arrowdown']||
+    (joy.activo && Math.hypot(joy.x,joy.y)>0.18);
+  if (!caminando){ jugador.hitboxCasaDesde = 0; return; }
+  if (performance.now() - (jugador.salioCasaEn||0) < 3500) return;
   const r = refugioEnHitbox();
-  if (r) entrarCasa(r);
+  if (!r){ jugador.hitboxCasaDesde = 0; jugador.hitboxCasaRef = null; return; }
+  if (jugador.hitboxCasaRef !== r){ jugador.hitboxCasaRef = r; jugador.hitboxCasaDesde = performance.now(); return; }
+  if (performance.now() - (jugador.hitboxCasaDesde||0) < 650) return; // pisar de paso no atrapa
+  jugador.hitboxCasaDesde = 0; jugador.hitboxCasaRef = null;
+  entrarCasa(r);
 }
 function refugioCercaParaEntrar(){
   if (jugador.dentroCasa) return casaActual();
@@ -8325,8 +8380,18 @@ function accionRefugio(){
     narrar('🏠 Estás construyendo… quédate cerca hasta terminar (o aléjate para cancelar y recuperar materiales).');
     return;
   }
-  if (jugador.dentroCasa || refugioCercaParaEntrar()){
-    narrar('🚪 Para entrar o salir del refugio usa el botón 🚪 ENTRAR (tecla T). El 🏠 es para construir.');
+  if (jugador.dentroCasa){
+    narrar('🚪 Para salir del refugio usa el botón 🚪 SALIR (tecla T). El 🏠 es para construir afuera.');
+    return;
+  }
+  if (refugioPropioCerca(170)){
+    narrar('🏠 Tu refugio ya está aquí cerca: entra con 🚪 ENTRAR (tecla T) y mejóralo o repáralo desde la mochila 🎒. Si quieres otra casa, aléjate de esta y construye con 🏠.');
+    return;
+  }
+  const refugioEncima = refugios.find(r=>
+    Math.hypot(r.x-jugador.x,r.y-jugador.y)<95);
+  if (refugioEncima){
+    narrar('🏠 Aquí no: ya hay un refugio pegado. Aléjate unos pasos y construye el tuyo con 🏠.');
     return;
   }
   if (enCueva){ narrar('🏠 Bajo tierra ya tienes la red de cuevas. Tu refugio se construye en la superficie.'); return; }
@@ -8405,16 +8470,16 @@ function entrarCasa(refugio){
     return true;
   }
   narrar(tamanoCasa(r)>=3
-    ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un solo cuarto grande con fogata 🔥, cama 💤, comida 🍎 y cofre 🧰. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, R o 🏠 para salir.`
+    ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un solo cuarto grande con fogata 🔥, cama 💤, comida 🍎 y cofre 🧰. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, 🚪 SALIR o tecla T para salir.`
     : tamanoCasa(r)>=2
-    ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un solo cuarto mediano con fogata 🔥, cama 💤, cofre y comida 🧰🍎. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, R o 🏠 para salir.`
-    : `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: ${it.cama}, rincón de comida, tu cofre y ${it.luz}. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/entrada, R o 🏠 para salir.`);
+    ? `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: un solo cuarto mediano con fogata 🔥, cama 💤, cofre y comida 🧰🍎. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/fogata/entrada, 🚪 SALIR o tecla T para salir.`
+    : `🏠 Entras a tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}), hecha con tus patas: ${it.cama}, rincón de comida, tu cofre y ${it.luz}. Aquí no te molestan depredadores ni el clima. Camina con joystick/WASD, F junto a la cama/cofre/entrada, 🚪 SALIR o tecla T para salir.`);
   guardarPartida('auto');
   return true;
 }
 function salirCasa(){
   if (!jugador.dentroCasa) return false;
-  const r = casaActual();
+  const r = casaActual() || jugador.casaActual || jugador.refugio || null;
   jugador.dentroCasa = false;
   jugador.casaActual = null;
   jugador.salioCasaEn = performance.now();
@@ -8435,6 +8500,7 @@ function salirCasa(){
       ? `🌿💢 Sales del refugio de ${r.dueno}… ¡y ${defensores.length>1?'la manada sale':'el dueño sale'} detrás de ti! Corre o pelea.`
       : '🌿 Sales del refugio ajeno al aire libre.');
   } else narrar('🌿 Sales de tu casa al aire libre.');
+  if (r && r.salvaje) protegerNacimiento(jugador.x, jugador.y, 20);
   guardarPartida('auto');
   return true;
 }
@@ -8764,7 +8830,7 @@ function terminarConstruccion(){
   refugios.push(r); jugador.refugio = r;
   ganarXP(18);
   efectosEco.push({x:r.x,y:r.y-44,t:110,icono:'🏠'});
-  narrar(`🏠✨ ¡Tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}) está lista, hecha con tus patas! Pulsa R o 🏠 junto a él para meterte adentro: cama para dormir, cofre y rincón de comida, a salvo de depredadores y clima. Mejora hasta nivel 3 desde la mochila 🎒. (+18 XP)`);
+  narrar(`🏠✨ ¡Tu ${CASAS_3_TIPOS[tamanoCasa(r)].n} (${REFUGIOS[r.tipo].n}) está lista, hecha con tus patas! Pulsa 🚪 ENTRAR o tecla T junto a él para meterte adentro: cama para dormir, cofre y rincón de comida, a salvo de depredadores y clima. Mejora hasta nivel 3 desde la mochila 🎒. (+18 XP)`);
 }
 function mejorarRefugio(){
   const r = refugioPropioCerca(140); if (!r) return;
@@ -8952,7 +9018,7 @@ function renderInventario(){
     const d = Math.round(Math.hypot(jugador.refugio.x-jugador.x,
       jugador.refugio.y-jugador.y)/32);
     zonaR.innerHTML = `🏠 Tu ${REFUGIOS[jugador.refugio.tipo].n} nivel `+
-      `${jugador.refugio.nivel} está a ~${d} pasos. Acércate y pulsa R para su cofre.`;
+      `${jugador.refugio.nivel} está a ~${d} pasos. Acércate, entra con 🚪 ENTRAR (tecla T) y abre su cofre con la mochila 🎒.`;
   } else {
     const tipo = tipoRefugioPara(info, biomaEn(jugador.x,jugador.y), jugador.nadando);
     const faltaInv = faltantesCosto(costoRefugio(tipo,1), jugador.materiales);
@@ -9026,8 +9092,12 @@ function dormir(){
   if (jugador.dormido){ jugador.descansos++;
     jugador.enRefugio = jugador.dentroCasa || !!refugioPropioCerca(110);
     jugador.anim='sleep'; jugador.cuadro=0; jugador.tick=0;
-    narrar(jugador.enRefugio
-      ? `Duermes en tu ${REFUGIOS[jugador.refugio.tipo].n} nivel ${jugador.refugio.nivel}, a salvo del clima y los desastres. Tu cofre guarda tus cosas. 💤🏠`
+    const casaDormir = jugador.dentroCasa ? casaActual()
+      : refugioPropioCerca(110);
+    narrar(casaDormir && REFUGIOS[casaDormir.tipo]
+      ? (casaDormir.salvaje
+        ? `Duermes escondido en el ${REFUGIOS[casaDormir.tipo].n} de ${casaDormir.dueno}… ojalá no vuelva mientras duermes. 💤🏠`
+        : `Duermes en tu ${REFUGIOS[casaDormir.tipo].n} nivel ${casaDormir.nivel}, a salvo del clima y los desastres. Tu cofre guarda tus cosas. 💤🏠`)
       : jugador.enMadriguera
       ? 'Duermes en tu madriguera, bajo tierra y a salvo. Aquí recuperas mucha más vida y ningún depredador te molesta. 💤⛏️'
       : enCueva
@@ -9036,7 +9106,7 @@ function dormir(){
       ? 'Te dejas flotar y duermes sobre el agua, mecido por las olas. 💤🌊'
       : 'Te acurrucas entre la hierba y duermes. Tu cuerpo se recupera… pero el hambre no perdona. 💤'); }
   else { jugador.enMadriguera=false; jugador.enRefugio=jugador.dentroCasa;
-    narrar('Despiertas. Un nuevo día te espera, pequeño Pokémon. ☀️');
+    narrar(tiempoDia*24>=5 && tiempoDia*24<12 ? 'Despiertas. Un nuevo día te espera, pequeño Pokémon. ☀️' : 'Despiertas y sigues tu vida salvaje. 🌿');
     revisarEvolucionJugador(); }
 }
 function xpNecesita(nivel){ return 26 + nivel*11; }
@@ -9192,8 +9262,12 @@ function desmayarse(){
     ? `Te desmayaste… pero tu ${REFUGIOS[casa.tipo].n} te esperaba. Despiertas en casa, con la mitad de tu vida. 🏠🌿`
     : 'Te desmayaste… pero la naturaleza te dio otra oportunidad. Despiertas donde naciste, con la mitad de tu vida. 🌿');
   jugador.x = casa ? casa.x : entornoInicio.x;
-  jugador.y = casa ? casa.y+30 : entornoInicio.y;
+  jugador.y = casa ? casa.y+92 : entornoInicio.y;
   jugador.enRefugio = !!casa; jugador.construyendo = null; jugador.dentroCasa=false;
+  jugador.casaActual = null; jugador.salioCasaEn = performance.now();
+  for (const c of criaturas) if (c.dentroRefugio){ c.dentroRefugio=null; c.estadoEco='pasea'; c.faseEnfado=''; }
+  protegerNacimiento(jugador.x, jugador.y, 120);
+  jugador.efectos = efectosNuevos();
   jugador.hp = Math.floor(jugador.maxhp/2); jugador.hambre = Math.max(jugador.hambre, 55);
   jugador.dormido = false; jugador.nadando=false; biomaActual='';
   jugador.volando = false; jugador.alturaVuelo = 0; jugador.vueloObjetivo = 0;
@@ -9574,6 +9648,7 @@ function empezar(entorno, especie){
   cargarHoja(especieJugador);
   const info = infoEspecie(especieJugador);
   jugador.x = entorno.x; jugador.y = entorno.y;
+  protegerNacimiento(entorno.x, entorno.y, 180);
   nombreLocal = (inputNombre.value.trim().slice(0,16) || (info ? info.n : 'Bulbasaur'));
   try { localStorage.setItem('mn_nombre', nombreLocal);
     localStorage.setItem('mn_servidor', inputServidor.value.trim()); } catch(e){}
@@ -9585,6 +9660,7 @@ function empezar(entorno, especie){
   document.getElementById('hud').style.display='block';
   document.getElementById('minimapa').style.display='block';
   jugando = true; biomaActual=''; subzonaActual='';
+  pausaAbierta = false; jugador.casaActual = null; jugador.embestida = null;
   // Reset completo de sesión (sin heredar cueva/evolución/evento anterior)
   enCueva=false; cuevaActual=null; regreso=null; cuevaCd=0;
   evolucionando=0; destinoEvoJugador=null;
@@ -9619,7 +9695,8 @@ function empezar(entorno, especie){
   for (let i=0;i<14 && criaturas.length<20;i++) nacerCriaturaCerca();
   document.getElementById('btnPausa').style.display = 'flex';
   const continuandoGuardado = !!guardadoPendiente;
-  if (guardadoPendiente){ try { aplicarGuardado(guardadoPendiente); } catch(e){ console.error(e); } }
+  if (guardadoPendiente){ try { aplicarGuardado(guardadoPendiente); } catch(e){ console.error(e); }
+    nacimientoSeguro={x:jugador.x,y:jugador.y}; graciaNacimiento=45*60; }
   else narrar(entorno.historia);
   if (info && !continuandoGuardado) narrar(`Eres ${info.n}. ${info.donde}. ${info.come} 🍽️`);
   if (info && !continuandoGuardado) narrar(textoLinea(especieJugador));
@@ -10152,9 +10229,9 @@ async function empezarConCarga(entorno, especie, guardado){
   mostrarPantalla('carga');
   document.getElementById('cargaMini').style.cssText = miniaturaCSS(especie,2);
   const etapaEl = document.getElementById('cargaEtapa');
-  const relleno = document.getElementById('cargaRelleno');
-  const pctEl = document.getElementById('cargaPct');
-  const tipEl = document.getElementById('cargaTip');
+  const relleno = document.querySelector('#carga #cargaRelleno');
+  const pctEl = document.querySelector('#carga #cargaPct');
+  const tipEl = document.querySelector('#carga #cargaTip');
   let tipI = Math.floor(Math.random()*TIPS_CARGA.length);
   const ponerTip = ()=>{ tipEl.textContent = TIPS_CARGA[tipI++ % TIPS_CARGA.length]; };
   ponerTip();
@@ -10237,7 +10314,7 @@ function abrirPanel(titulo, htmlCuerpo){
 function cerrarPanel(){ document.getElementById('panelInfo').style.display = 'none'; }
 function htmlComoJugar(){
   return `<p>Eres un Pokémon salvaje. Eliges dónde nacer y el destino decide quién eres 🎲 (sin legendarios). Sobrevive, come, evoluciona y haz amigos en un mundo gigante 64800×32400 con 12 entornos: sabana, manglar, arrecife de coral, cañón, glaciar, bosque de bambú, isla volcánica, tundra y archipiélago incluidos.</p><ul>
-  <li>🕹️ <b>Mover:</b> WASD/flechas o joystick · <b>X/A</b> atacar · <b>Q/⚔️</b> cambiar entre tus 2 movimientos puestos (1-2; toca el chip ⚔️ para elegir cuáles 2) · <b>Espacio/S</b> saltar</li>
+  <li>🕹️ <b>Mover:</b> WASD/flechas o joystick · <b>X/J</b> atacar · <b>Q/⚔️</b> cambiar entre tus 2 movimientos puestos (1-2; toca el chip ⚔️ para elegir cuáles 2) · <b>Espacio/K</b> saltar</li>
   <li>🍎 <b>C/B</b> comer · <b>Z</b> dormir · <b>E</b> excavar ⛏️ · <b>R/🏠</b> refugio · <b>I/🎒</b> mochila. 🎛️ En móvil solo salen los botones que tu Pokémon usa: 🪽 si vuela, 🤿 en el agua si bucea, E si excava, 🏠 con materiales completos, ✋ cerca de algo y B con comida.</li>
   <li>✋ <b>F o botón ✋</b> interactuar: acariciar ❤️, dar comida, jugar, invitar compañero, empujar rocas 🪨, sacudir árboles 🌳 (cada uno da su fruta: 🥭🍍🥥🍌🫛🎍…; a golpes con X se derriban 🪓 y retoñan 🌱), pescar 🎣, dormir junto a otros 😴</li>
   <li>📍 <b>M</b> marcar lugar en el minimapa · <b>P/⏸️</b> pausa y guardar 💾 · <b>L</b> álbum 🎬 · <b>Enter/💬</b> chat</li>
@@ -10283,7 +10360,7 @@ function abrirPausa(){
   pausaAbierta = true;
   const info = infoEspecie(especieJugador);
   document.getElementById('pausaInfo').textContent =
-    `🌿 ${nombreLocal} (${info?info.n:''}) · Nivel ${jugador.nivel} · Ranura ${ranuraActual||'—'} · `+
+    `🌿 ${nombreLocal}${info && nombreLocal!==info.n ? ' ('+info.n+')' : ''} · Nivel ${jugador.nivel} · Ranura ${ranuraActual||'—'} · `+
     (enCueva ? '🕳️ Red subterránea' : (BIOMAS[biomaEn(jugador.x,jugador.y)]||{}).nombre||'');
   document.getElementById('pausa').style.display = 'flex';
   for (const k in teclas) teclas[k] = false;
@@ -10340,7 +10417,6 @@ function decorCercano(tipos, radio){
                                    jugador.x+radio, jugador.y+radio))
     for (const d of celda.decor){
       if (!tipos.includes(d.tipo)) continue;
-      if (typeof arbolCaido==='function' && arbolCaido(d)) continue;
       if (typeof arbolCaido==='function' && arbolCaido(d)) continue;
       const dist = Math.hypot(d.x-jugador.x, d.y-jugador.y);
       if (dist<md){ md = dist; mejor = d; }
@@ -10713,14 +10789,14 @@ function actualizarInteracciones(dt){
   dormidoAntes = jugador.dormido;
   if (bonusDescanso && jugador.dormido)
     jugador.hp = Math.min(jugador.maxhp, jugador.hp + dt*0.012);
+  // 🏠 Defensores de la casa ajena: te persiguen y atacan adentro
+  if (jugador.dentroCasa) actualizarDefensoresCasa(dt);
   // Pesca: quieto hasta que pique
   if (pesca){
     const moviendo = teclas['a']||teclas['d']||teclas['w']||teclas['s']||
       teclas['arrowleft']||teclas['arrowright']||teclas['arrowup']||teclas['arrowdown']||
       (joy.activo && Math.hypot(joy.x,joy.y)>0.3) || jugador.dormido;
-    if (jugador.dentroCasa) actualizarDefensoresCasa(dt);
-    if (moviendo && jugador.dentroCasa){ moverEnCasa(dx,dy,dt); }
-    else if (moviendo){ pesca = null; narrar('🎣 Te moviste y espantaste a los peces.'); }
+    if (moviendo){ pesca = null; narrar('🎣 Te moviste y espantaste a los peces.'); }
     else {
       pesca.t -= dt;
       if (Math.random()<0.02)
@@ -13644,8 +13720,16 @@ function dibujarJugador(camX,camY,p){
   if (p.herido>0 && Math.floor(p.herido/3)%2===0) ctx.globalAlpha=0.45;
   if (p!==jugador && p.buceando && !jugador.buceando) ctx.globalAlpha=0.35; // bajo el agua
   const alturaPJ = (p.alturaSalto||0) + (p.alturaVuelo||0);
+  if (p===jugador){
+    const pulso=1+Math.sin(performance.now()*0.006)*0.08;
+    ctx.save(); ctx.strokeStyle='rgba(255,224,92,.95)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(x,y+4,25*pulso,10*pulso,0,0,6.29); ctx.stroke();
+    const [fvx,fvy]=DIRV[jugador.dir]||[0,1];
+    ctx.fillStyle='rgba(255,224,92,.95)';
+    ctx.beginPath(); ctx.arc(x+fvx*30,y+4+fvy*13,4,0,6.29); ctx.fill(); ctx.restore();
+  }
   const arriba = dibujarEspecie(p.especie || especieJugador, p.anim, p.dir,
-                                p.cuadro||0, x, y-alturaPJ, false, 1, y,
+                                p.cuadro||0, x, y-alturaPJ, false, p===jugador?1.12:1, y,
                                 {nadando: (p===jugador ? jugador.nadando : !!p.nadando) && alturaPJ<14,
                                  escalando: p===jugador && (!!jugador.escalando || jugador.accionTipo==='excavar' && jugador.accion>0),
                                  volando: !!p.volando && alturaPJ>8});
@@ -15153,11 +15237,11 @@ function spriteIA(img,sx,sy,sw,sh,ancho,alto){
 let ultimo = performance.now(), acumuladoXP = 0, fpsAcum = 0, fpsCuenta = 0, ultimoHUD = 0, ultimoMinimapa = 0, ultimoDibujoPausa = 0;
 function paso(ahora){
   requestAnimationFrame(paso);
-  const dtCrudo = ahora-ultimo;
+  const dtCrudo = Math.max(0, ahora-ultimo);
   const dt = Math.min(50, dtCrudo)/16.67; ultimo = ahora;
   // Calidad adaptativa: si el frame medio pasa de ~24ms sostenido, baja
   // el DPR (menos píxeles = menos lag); si sobra, vuelve a subir.
-  if (jugando){
+  if (jugando && dtCrudo<=250){ // volver de otra pestaña no es lag
     fpsAcum += dtCrudo; fpsCuenta++;
     if (fpsCuenta>=90){
       const medio = fpsAcum/fpsCuenta; fpsAcum=0; fpsCuenta=0;
@@ -15178,9 +15262,14 @@ function paso(ahora){
     camX += (Math.random()-0.5)*sacudida*2;
     camY += (Math.random()-0.5)*sacudida*1.6; }
 
-  if (jugando && !pausaAbierta){
-    // Día y noche (ciclo de ~4 minutos)
-    tiempoDia = (tiempoDia + dt*0.00007) % 1;
+  const mundoPausadoUI = pausaAbierta || inventarioAbierto ||
+    (typeof cajaChat!=='undefined' && cajaChat.style.display==='flex') ||
+    document.getElementById('panelInfo').style.display==='flex';
+  if (jugando && !mundoPausadoUI){
+    if (graciaNacimiento>0) graciaNacimiento=Math.max(0,graciaNacimiento-dt);
+    if (avisoEstadoCd>0) avisoEstadoCd-=dt;
+    // Día y noche: ciclo completo de ~18 minutos reales
+    tiempoDia = (tiempoDia + dt*0.0000155) % 1;
     actualizarClimaDesastres(dt); // 🌦️ clima, desastres, viento, rayos
     actualizarVueloJugador(dt);   // 🪽 altura/aterrizaje/tormenta
     actualizarBuceo(dt);          // 🤿 aire/presión/tesoros/sombra
@@ -15194,14 +15283,19 @@ function paso(ahora){
     if (teclas['s']||teclas['arrowdown']) dy+=1;
     if (joy.activo && Math.hypot(joy.x,joy.y)>0.18){ dx=joy.x; dy=joy.y; }
     actualizarAccionJugador(dt, !!(dx||dy)); // 🔓 la acción siempre se libera
-    if (jugador.embestida && jugador.embestida.t>0){
-      jugador.x += jugador.embestida.vx * jugador.embestida.fuerza * dt;
-      jugador.y += jugador.embestida.vy * jugador.embestida.fuerza * dt;
+    if (jugador.embestida && jugador.embestida.t>0 && !jugador.dentroCasa){
+      const ex = jugador.x + jugador.embestida.vx * jugador.embestida.fuerza * dt;
+      const ey = jugador.y + jugador.embestida.vy * jugador.embestida.fuerza * dt;
+      if (enCueva){ if (dentroCueva(ex,ey)){ jugador.x=ex; jugador.y=ey; } }
+      else { jugador.x = Math.max(30, Math.min(MUNDO.ancho-210, ex));
+             jugador.y = Math.max(40, Math.min(MUNDO.alto-370, ey)); }
       jugador.embestida.t -= dt;
       if (Math.random()<0.5) efectosEco.push({x:jugador.x,y:jugador.y+8,t:36,icono:'💨'});
     }
     const moviendo = (dx||dy) && jugador.accion===0 && !jugador.dormido && !inventarioAbierto && evolucionando===0 && !(jugador.efectos && jugador.efectos.dormir>0);
-    if (moviendo){
+    if (moviendo && jugador.dentroCasa){
+      moverEnCasa(dx,dy,dt); // 🏠 adentro caminas en el cuarto, no afuera
+    } else if (moviendo){
       const d = Math.hypot(dx,dy); dx/=d; dy/=d;
       jugador.dir = direccionDe(dx,dy);
       const nivelNadoJ = nivelNadoId(especieJugador);
@@ -15449,7 +15543,7 @@ function paso(ahora){
       narrar('⛰️☁️ ¡Llegaste a LA PUNTA! La montaña termina en punta bajo tus patas, con nieve y nubes girando alrededor. Abajo todo se ve chiquito: selvas, ríos, desiertos y el mar. Eres el rey de la montaña. (+40 XP)');
     }
     // Hambre y vida
-    jugador.hambre = Math.max(0, jugador.hambre - dt*(jugador.dormido?(jugador.enMadriguera||enCueva||jugador.enRefugio?0.0008:0.0016):0.0042)*entornoInicio.peligro*factorTamano(infoEspecie(especieJugador)||{})*(1+Math.max(0,altJugador-2)*0.22)*(jugador.escalando?1.9:1)*
+    jugador.hambre = Math.max(0, jugador.hambre - dt*(jugador.dormido?(jugador.enMadriguera||enCueva||jugador.enRefugio?0.00022:0.00045):0.00105)*entornoInicio.peligro*factorTamano(infoEspecie(especieJugador)||{})*(1+Math.max(0,altJugador-2)*0.22)*(jugador.escalando?1.9:1)*
       (jugador.volando ? (jugador.vueloAlto?2.3:1.85) : 1)*
       (jugador.buceando && jugador.nivelBuceo>=2 ? 1.4 : 1)); // frío de altura + escalar + volar + presión 🤿
     if (jugador.hambre<=0){
@@ -15860,15 +15954,15 @@ function comidaDisponibleJugador(){
   if (jugador.nadando && info &&
       (info.comida==='peces' || info.comida==='plantas')) return true;
   if (enCueva) return cuevaComidas.some(n=>n.cantidad>0 &&
-        Math.hypot(n.x-jugador.x,n.y-jugador.y)<66) ||
+        Math.hypot(n.x-jugador.x,n.y-jugador.y)<96) ||
       cuevaHongos.some(h=>h.cantidad>0 &&
-        Math.hypot(h.x-jugador.x,h.y-jugador.y)<62);
+        Math.hypot(h.x-jugador.x,h.y-jugador.y)<92);
   if (info && info.comida==='energia' && !esNoche()) return true;
   if (info && info.comida==='insectos' &&
       ['pradera','bosque','selva'].includes(biomaEn(jugador.x,jugador.y)))
     return true;
-  return comidasCerca(jugador.x,jugador.y,66).some(n=>n.cantidad>0) ||
-         arbustosCerca(jugador.x,jugador.y,62).some(a=>a.bayas>0);
+  return comidasCerca(jugador.x,jugador.y,96).some(n=>n.cantidad>0) ||
+         arbustosCerca(jugador.x,jugador.y,92).some(a=>a.bayas>0);
 }
 function refugioDisponibleJugador(){
   if (jugador.dentroCasa) return true;
@@ -15921,6 +16015,28 @@ function actualizarBotonesContextuales(){
 }
 actualizarBotonesContextuales(); // al cargar: menú sin botonera
 /*==BOTONES-CONTEXTUALES-FIN==*/
+function textoEstadoJugador(){
+  asegurarEfectos(jugador);
+  const ef=jugador.efectos, partes=[];
+  if (ef.paralisis>0) partes.push('⚡ PARÁLISIS '+Math.ceil(ef.paralisis/60)+'s');
+  if (ef.dormir>0) partes.push('💤 DORMIDO/CONGELADO '+Math.ceil(ef.dormir/60)+'s');
+  if (jugador.dormido) partes.push('💤 DURMIENDO');
+  if (ef.veneno>0) partes.push('☠️ VENENO '+Math.ceil(ef.veneno/60)+'s');
+  if (ef.quemadura>0) partes.push('🔥 QUEMADURA '+Math.ceil(ef.quemadura/60)+'s');
+  if (ef.ralentiza>0) partes.push('🐌 LENTO '+Math.ceil(ef.ralentiza/60)+'s');
+  if (graciaNacimiento>0) partes.push('🕊️ Zona segura '+Math.ceil(graciaNacimiento/3600)+' min');
+  return partes.join(' · ');
+}
+function avisarEstadoBloquea(accion){
+  if (avisoEstadoCd>0) return false;
+  asegurarEfectos(jugador);
+  let txt='';
+  if (jugador.efectos.dormir>0) txt='💤 Estás dormido/congelado: todavía no puedes '+accion+'.';
+  else if (jugador.dormido) txt='💤 Estás durmiendo: despierta para '+accion+'.';
+  else if (jugador.efectos.paralisis>0) txt='⚡ La parálisis te tiene tieso: a veces no podrás '+accion+'.';
+  if (!txt) return false;
+  avisoEstadoCd=240; narrar(txt); return true;
+}
 function actualizarHUD(){
   const pct = Math.max(0,jugador.hp/jugador.maxhp*100);
   const hp = document.getElementById('hpRelleno');
@@ -15981,6 +16097,9 @@ function actualizarHUD(){
     if (btnVuelo._html!==htmlVuelo){ btnVuelo._html=htmlVuelo; btnVuelo.innerHTML=htmlVuelo; }
   }
   if (typeof actualizarBotonesContextuales==='function') actualizarBotonesContextuales(); // 🎛️ solo botones que tu Pokémon usa
+  const chipEstado = document.getElementById('estadoChip');
+  if (chipEstado){ const te=textoEstadoJugador(); chipEstado.textContent=te;
+    chipEstado.style.display=te?'block':'none'; }
   const chipClima = document.getElementById('climaChip');
   if (chipClima) chipClima.textContent = enCueva
     ? '🕳️ Bajo tierra (sin clima)' : textoClimaChip();
@@ -16241,7 +16360,7 @@ function crearFondoMinimapa(){
 }
 function dibujarMinimapa(){
   if (!jugando) return;
-  const mw=minimapa.width, mh=minimapa.height;
+  const mw=minimapa.width, mh=minimapa.height; mctx.imageSmoothingEnabled=false;
   const v = ventanaMapa(mw, mh); // solo un pedazo, tú al centro
   const esc = mapaGrande ? 2.2 : 1; // iconos más grandes en mapa grande
   if (enCueva){
@@ -16326,6 +16445,8 @@ function dibujarMinimapa(){
   mctx.fillStyle='rgba(255,233,168,.92)';
   mctx.font='bold '+(9*esc)+'px sans-serif';
   mctx.fillText('🗺️ ' + porcentajeExplorado('superficie') + '%',4,11*esc);
+  mctx.fillStyle='rgba(255,255,255,.95)';
+  mctx.fillText(((BIOMAS[biomaEn(jugador.x,jugador.y)]||{}).nombre||'').replace(/^\S+\s/,''),4,mh-5*esc);
   const yo=puntoMapa(v,jugador.x,jugador.y);
   const pulsoM = (6.5 + Math.sin(performance.now()*0.006)*1.8) * esc;
   mctx.strokeStyle='rgba(255,217,61,.9)'; mctx.lineWidth=2;
