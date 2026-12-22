@@ -65,32 +65,41 @@
  #aireRelleno{background:linear-gradient(#bfefff,#2b9fd4)}
  /* ---------- Inventario / refugio ---------- */
  #inventario{position:absolute;inset:0;z-index:14;background:rgba(6,18,8,.72);
- display:none;align-items:center;justify-content:center;padding:10px}
- #invCaja{width:min(760px,96vw);max-height:94dvh;overflow:auto;box-sizing:border-box;background:rgba(10,28,12,.96);
- border:3px solid #ffd93d;border-radius:20px;padding:12px 16px}
- #invCaja h2{font-size:clamp(18px,3.4vw,26px);font-weight:900;text-align:center}
- #invCaja h3{font-size:15px;margin:10px 0 4px}
- #invCaja .cap{text-align:center;font-size:13px;opacity:.92}
+ display:none;align-items:center;justify-content:center;padding:6px}
+ #invCaja{width:min(1240px,99vw);max-height:98dvh;overflow:auto;box-sizing:border-box;background:rgba(10,28,12,.96);
+ border:3px solid #ffd93d;border-radius:20px;padding:10px 14px}
+ #invCaja h2{font-size:clamp(22px,3.6vw,34px);font-weight:900;text-align:center;margin:2px 0}
+ #invCaja h3{font-size:clamp(17px,2.4vw,22px);margin:12px 0 4px}
+ #invCaja .cap{text-align:center;font-size:clamp(13px,1.8vw,16px);opacity:.92}
  .invGrid{display:flex;flex-wrap:wrap;gap:7px}
- /* HUD de Pepeno: marco 8x6, una casilla por espacio (stack 99) */
- .hudSlots{position:relative;width:min(680px,92vw,calc((94dvh - 190px)*1.386));margin:6px auto;
- aspect-ratio:904/652;background-size:100% 100%;
- image-rendering:auto}
- .hudSlots .rejilla{position:absolute;left:7.85%;top:10.4%;width:84.2%;
- height:80.2%;display:grid;grid-template-columns:repeat(8,1fr);
- grid-template-rows:repeat(6,1fr);gap:6.1% 4.8%}
- .hudSlot{display:flex;flex-direction:column;align-items:center;
- justify-content:center;align-content:center;text-align:center;color:#fff;
- text-shadow:0 1px 2px #000;overflow:hidden}
- .hudSlot .ic{font-size:clamp(17px,3.4vw,27px);line-height:1}
- .fotoItem{width:clamp(26px,5vw,42px);height:clamp(26px,5vw,42px);
+ /* HUD de Pepeno grande: una casilla por espacio (stack 99).
+    Solo las filas que hacen falta, para que el sprite no se achique. */
+ .hudSlots{position:relative;width:min(1140px,97vw);margin:8px auto;
  background-repeat:no-repeat;image-rendering:auto}
- .hudSlot .n{font-size:clamp(9px,1.7vw,12px);font-weight:900}
- .hudSlot .nom{font-size:clamp(8px,1.5vw,11px);line-height:1.05;white-space:normal;overflow-wrap:anywhere;text-align:center;opacity:.96;
+ .hudSlots .rejilla{position:absolute;left:7.85%;width:84.2%;
+ height:80.2%;display:grid;grid-template-columns:repeat(8,1fr);
+ gap:4.5% 3.2%}
+ .hudSlot{position:relative;display:flex;flex-direction:column;align-items:center;
+ justify-content:flex-start;align-content:center;text-align:center;color:#fff;
+ text-shadow:0 1px 2px #000;overflow:hidden;padding-top:2px;box-sizing:border-box}
+ .hudSlot .ic{font-size:clamp(34px,6vw,58px);line-height:1.05}
+ .fotoItem{display:block;flex:0 0 auto;width:min(70px,78%);aspect-ratio:1/1;height:auto;
+ background-repeat:no-repeat;image-rendering:auto}
+ .hudSlot .n{position:absolute;top:1px;right:2px;z-index:2;
+ background:rgba(0,0,0,.68);border-radius:999px;padding:1px 7px;
+ font-size:clamp(13px,2vw,18px);font-weight:900;line-height:1.15}
+ .hudSlot .nom{margin-top:1px;padding:0 5px;border-radius:6px;
+ background:rgba(0,0,0,.45);font-size:clamp(10.5px,1.6vw,14px);
+ line-height:1.12;white-space:normal;overflow-wrap:anywhere;text-align:center;opacity:.98;
  max-width:100%;overflow:hidden}
- .hudSlot button{margin-top:1px;padding:1px 6px;border-radius:9px;
- border:1.5px solid #fff;background:#2e7d32;color:#fff;
- font-weight:800;font-size:clamp(8px,1.5vw,10.5px);cursor:pointer}
+ .hudSlot button{margin-top:3px;min-height:27px;padding:3px 11px;border-radius:11px;
+ border:2px solid #fff;background:#2e7d32;color:#fff;
+ font-weight:900;font-size:clamp(11px,1.6vw,14px);cursor:pointer}
+ @media (max-aspect-ratio:1/1){
+  .fotoItem{width:min(52px,72%)}
+  .hudSlot .nom{font-size:10.5px}
+  .hudSlot button{min-height:23px;padding:2px 8px;font-size:11px}
+ }
  .invItem{background:rgba(255,255,255,.10);border:2px solid rgba(255,255,255,.35);
  border-radius:13px;padding:6px 8px;min-width:104px;text-align:center;font-size:12.5px}
  .invItem .ic{font-size:24px;display:block}
@@ -438,7 +447,7 @@
     <div id="enLinea">🌐 Modo solo</div>
   </div>
   <div id="btnPantalla" title="Pantalla completa" style="font-size:12px;font-weight:900">PANTALLA</div>
-  <canvas id="minimapa" width="132" height="99" style="display:none"></canvas><div id="leyendaMapa" style="display:none">Tú blanco · refugio naranja · jefe rojo · compañero verde · cueva morada · evento amarillo</div>
+  <canvas id="minimapa" width="132" height="99" style="display:none"></canvas><div id="leyendaMapa" style="display:none">Tú blanco · refugio naranja · jefe rojo · compañero verde · cueva morada · evento amarillo · Isla Mediana celeste</div>
   <div id="reloj"></div>
   <div id="bioma"></div>
   <div id="narracion"></div>
@@ -543,7 +552,7 @@
     <p class="sub">Elige tu entorno… y el destino elige quién eres 🎲</p>
     <button class="btnMenu" id="btnInicioVolver" style="margin-bottom:10px">⬅️ Volver a las ranuras</button>
     <div id="entornos"></div>
-    <p class="pie">Teclado: WASD/flechas mover · X atacar · Q o 1-2 cambiar entre tus 2 movimientos puestos ⚔️ · Espacio saltar · C comer · Z dormir · E excavar ⛏️ · R construir tu casa 🏠 · T o botón 🚪 entrar/salir del refugio (adentro: cama, cofre y fogata; F junto a cada cosa) · I inventario 🎒 · Enter chat 💬 · F interactuar ✋ · V volar/aterrizar 🪽 (Espacio/K en el aire = altura bajo/alto) · G hundirte bajo el mar 🤿 (todos se hunden; si no eres acuático vigila tu aire 🫧; Espacio/K bajo el agua = subir) · P pausa/guardar 💾 · M marcar lugar 📍 · L álbum 🎬 &nbsp;|&nbsp; Móvil: joystick + botones 👊 atacar · ⚔️ cambiar ataque · 🍎 comer · ⬆️ saltar · 💤 dormir · ⛏️ excavar · 🏠 refugio · 🎒 mochila · 🪽 volar · 🤿 bucear<br>⚔️ Ataques, debilidades y resistencias según el tipo (fuego quema planta, eléctrico no afecta a tierra…): elige bien tu ataque con Q/⚔️.<br>🌦️ Climas por bioma (lluvia, tormenta, niebla, nevada, arena, calor, viento) que cambian ataques y comportamiento, y desastres naturales ocasionales (terremoto, erupción, inundación, sequía, huracán, avalancha, incendio) con aviso: refúgiate en cueva/madriguera/agua según el desastre · 🗺️ Mundo gigante 64800×32400 · ⛰️ montañas más altas con punta de nieve entre nubes (Cordillera Nv.8, Sierra Nv.7, Glaciar Nv.5): sube por rampas en zigzag o trepa la pared si eres tierra/roca 🧗, y en la punta hay bayas de premio · 🕳️ red subterránea bajo TODO el mapa: 48 bocas de cueva unidas por galerías (22 ocultas: se abren excavando encima ⛏️), fondo con estalagmitas, estalactitas y columnas, y vetas minerales en paredes y suelo que se excavan ya dentro con E (carbón, hierro, cobre, cristal, oro, gemas, fósiles y piedra evolutiva abajo; se regeneran), río oscuro, lago subterráneo ampliado y cámaras nuevas con IA de cristal gigante, hongos luminosos, fósiles, hielo, lava y tesoro · 🍽️ muchos tipos de comida según tu dieta y el bioma · 🏠 recolecta los materiales de tu casa (ramas y madera golpeando/sacudiendo árboles 🌳, piedras, hojas, seda, hielo raspado, coral, huesos…) y constrúyela con R: refugio de animal según tu especie y bioma, todo hecho por un Pokémon, sin puertas ni tejas humanas; métete adentro con T o el botón 🚪: cama de hojas/paja para dormir, cofre, fogata y rincón de comida, a salvo de depredadores y clima, con mejoras y reparación; 🎒 inventario completo con I, y los salvajes también cargan comida y defienden su refugio · 🌊 mar y ríos vivos: olas que llegan a la orilla con espuma, mareas según la hora, corrientes y remolinos que te empujan nadando, cascadas con niebla, peces que saltan y tortugas; en tormenta las olas grandes dificultan nadar · 🪽 los voladores (tipo volador y alas/levitación claras) despegan con V/🪽 y cruzan agua, acantilados y montañas (da más hambre; la tormenta obliga a bajar) · 🏊 red de ríos, lagos, pantano, lago helado, oasis y mar al sur y al este para los Pokémon acuáticos · 🎬 eventos documentales en TODOS los biomas como los TikToks del Profesor Oak: duelos de gigantes, tesoros disputados, rescates, migraciones y evoluciones ante tus ojos, con narración; el minimapa solo muestra lo que ya exploraste 🌫️, sigue la ✨ cercana, ayuda a un bando o roba el tesoro<br>
+    <p class="pie">Teclado: WASD/flechas mover · X atacar · Q o 1-2 cambiar entre tus 2 movimientos puestos ⚔️ · Espacio saltar · C comer · Z dormir · E excavar ⛏️ · R construir tu casa 🏠 · T o botón 🚪 entrar/salir del refugio (adentro: cama, cofre y fogata; F junto a cada cosa) · I inventario 🎒 · Enter chat 💬 · F interactuar ✋ · V volar/aterrizar 🪽 (Espacio/K en el aire = altura bajo/alto) · G hundirte bajo el mar 🤿 (todos se hunden; si no eres acuático vigila tu aire 🫧; Espacio/K bajo el agua = subir) · P pausa/guardar 💾 · M marcar lugar 📍 · L álbum 🎬 &nbsp;|&nbsp; Móvil: joystick + botones 👊 atacar · ⚔️ cambiar ataque · 🍎 comer · ⬆️ saltar · 💤 dormir · ⛏️ excavar · 🏠 refugio · 🎒 mochila · 🪽 volar · 🤿 bucear<br>⚔️ Ataques, debilidades y resistencias según el tipo (fuego quema planta, eléctrico no afecta a tierra…): elige bien tu ataque con Q/⚔️.<br>🌦️ Climas por bioma (lluvia, tormenta, niebla, nevada, arena, calor, viento) que cambian ataques y comportamiento, y desastres naturales ocasionales (terremoto, erupción, inundación, sequía, huracán, avalancha, incendio) con aviso: refúgiate en cueva/madriguera/agua según el desastre · 🗺️ Mundo gigante 75600×59400 · ⛰️ montañas más altas con punta de nieve entre nubes (Cordillera Nv.8, Sierra Nv.7, Glaciar Nv.5): sube por rampas en zigzag o trepa la pared si eres tierra/roca 🧗, y en la punta hay bayas de premio · 🕳️ red subterránea bajo TODO el mapa: 48 bocas de cueva unidas por galerías (22 ocultas: se abren excavando encima ⛏️), fondo con estalagmitas, estalactitas y columnas, y vetas minerales en paredes y suelo que se excavan ya dentro con E (carbón, hierro, cobre, cristal, oro, gemas, fósiles y piedra evolutiva abajo; se regeneran), río oscuro, lago subterráneo ampliado y cámaras nuevas con IA de cristal gigante, hongos luminosos, fósiles, hielo, lava y tesoro · 🍽️ muchos tipos de comida según tu dieta y el bioma · 🏠 recolecta los materiales de tu casa (ramas y madera golpeando/sacudiendo árboles 🌳, piedras, hojas, seda, hielo raspado, coral, huesos…) y constrúyela con R: refugio de animal según tu especie y bioma, todo hecho por un Pokémon, sin puertas ni tejas humanas; métete adentro con T o el botón 🚪: cama de hojas/paja para dormir, cofre, fogata y rincón de comida, a salvo de depredadores y clima, con mejoras y reparación; 🎒 inventario completo con I, y los salvajes también cargan comida y defienden su refugio · 🌊 mar y ríos vivos: olas que llegan a la orilla con espuma, mareas según la hora, corrientes y remolinos que te empujan nadando, cascadas con niebla, peces que saltan y tortugas; en tormenta las olas grandes dificultan nadar · 🪽 los voladores (tipo volador y alas/levitación claras) despegan con V/🪽 y cruzan agua, acantilados y montañas (da más hambre; la tormenta obliga a bajar) · 🏊 red de ríos, lagos, pantano, lago helado, oasis y mar al sur y al este para los Pokémon acuáticos · 🎬 eventos documentales en TODOS los biomas como los TikToks del Profesor Oak: duelos de gigantes, tesoros disputados, rescates, migraciones y evoluciones ante tus ojos, con narración; el minimapa solo muestra lo que ya exploraste 🌫️, sigue la ✨ cercana, ayuda a un bando o roba el tesoro<br>
     🎨 Sprites: PMD Sprite Collab (sprites.pmdcollab.org), licencia CC BY-NC 4.0 — fan game gratuito, sin fines comerciales<br>
     ⚔️ Catálogo de ataques, tabla de tipos y sprites pixel-art de ataques adaptados de PokéSurvivor de JPTER78 (github.com/JPTER78/pokesurvivor), licencia PolyForm Noncommercial 1.0.0. Required Notice: Copyright 2026 JPTER78 (https://github.com/JPTER78/pokesurvivor). Estadísticas base: PokéAPI.<br>
     🌄 De Pokémon Reloaded (fangame de F3R; cliente Android de Klisee) se usan, sin fines comerciales y con crédito a F3R: 16 fondos de batalla «realistic» (menú y nacimiento), los iconos de categoría de ataque, los sprites de efectos de ataque (Llamarada, ChorroAgua, Hoja, BolaSombra, Rayo…) y los suelos bck_* de cada bioma, extraídos descompilando su ejecutable GameMaker 8.0 a petición de Pepeno. El terreno de Mundo Natural se genera desde esos tiles bck_*: base espejada sin costuras, parches del mismo tile, variantes recoloreadas por bioma, caminos/roca/cuevas con tiles reales y transiciones entre biomas con el tile vecino; encima va el detalle por código (matitas, flores, olas).</p>
@@ -1394,6 +1403,33 @@ function dursDe(id, anim){
   const d = personajeActual.sprites[anim] || personajeActual.sprites.idle;
   return d.durs;
 }
+// Tamaño ESTABLE por especie (arreglo Pepeno: los Pokémon cambiaban
+// de tamaño al moverse). Causa: el mínimo visible de 46px se calculaba
+// con el ancla (ay) de CADA animación, y ay cambia mucho entre idle/
+// walk/swim/eat/sleep/attack (Pikachu: 29/24/13/25/21/41), así que la
+// escala saltaba al cambiar de animación. Ahora la escala es UNA por
+// especie: alto objetivo según su altura Pokédex (alt, comprimida:
+// 0.7m->46px, 1.5m->56px, 4m->78px, 9m->97px, tope 132px; mínimo
+// visible 46px) dividido entre el ancla de su animación de referencia
+// (idle, o walk si no hay idle). Moverse, girar, nadar, volar, comer
+// o dormir ya no cambia el tamaño; solo evoluciona a otra especie.
+// La miniatura de carga usa el mismo alto objetivo: no salta al cargar.
+function altoSpriteEspecie(info){
+  if (!info) return 46;
+  const f = Math.max(0.55, Math.min(2.2,
+    Math.pow((info.alt||0.7)/0.7, 0.28)));
+  return Math.round(Math.max(46, Math.min(132, 46*f)));
+}
+function escalaSpriteEspecie(info){
+  if (!info || !info.anims) return 2;
+  if (info._escEstable) return info._escEstable;
+  const ref = info.anims.idle || info.anims.walk ||
+    Object.values(info.anims)[0];
+  const ayRef = ref ? (ref.ay===undefined
+    ? ((ref.base && ref.base[0]) || ref.fh) : ref.ay) : 24;
+  info._escEstable = altoSpriteEspecie(info) / Math.max(8, ayRef);
+  return info._escEstable;
+}
 // Dibuja una especie con los pies en (x,y). Devuelve la Y de arriba del sprite.
 function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY, opts){
   // Sombra en el suelo (sombraY) aunque el sprite salte; se achica al subir.
@@ -1403,7 +1439,7 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
   const nadando = !!(opts && opts.nadando);
   const escalando = !!(opts && opts.escalando);
   const volando = !!(opts && opts.volando);
-  const radioSombra = Math.max(9, Math.min(52, (info0 ? info0.esc*13 : 24))) *
+  const radioSombra = Math.max(12, Math.min(56, altoSpriteEspecie(info0)*0.42)) *
     Math.max(0.45, 1 - altura/160);
   if (nadando){
     // Sombra bajo el agua + ondas/estela que se expanden
@@ -1459,10 +1495,8 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
   if (info && hoja && hoja.listo){
     const a = info.anims[anim] || info.anims.walk || info.anims.idle;
     const fila = a.rows===8 ? dir : 0;
-    let esc = (info.esc || 2) * (escalaExtra || 1);
-    // Mínimo visible: ni el más chico se pierde entre nidos/troncos
-    const ayMin = (a.ay===undefined ? ((a.base && a.base[fila]) || a.fh) : a.ay);
-    if (ayMin*esc < 46) esc = 46/Math.max(1,ayMin);
+    // Escala única de la especie: nunca depende de la animación actual
+    const esc = escalaSpriteEspecie(info) * (escalaExtra || 1);
     // Ancla PMD real (ax,ay): centro del cuadro + línea de suelo. Antes se
     // usaba el centro del recorte y el cuerpo se desplazaba entre animaciones.
     const ax = (a.ax===undefined ? a.fw/2 : a.ax);
@@ -1485,8 +1519,7 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
     }
     // Sin animación fly real (walk/idle de respaldo): aleteo por código,
     // el cuerpo se estira/encoge un poquito como batiendo las alas.
-    const aleteo = (volando && anim !== 'fly')
-      ? 1 + Math.sin(performance.now()*0.028 + x*0.05)*0.07 : 1;
+    const aleteo = 1; // sin estirar/encoger: el tamaño no cambia volando
     ctx.drawImage(hoja.img, a.x + fr*a.fw, a.y + fila*a.fh, a.fw, a.fh,
                   Math.round(x - ax*esc), Math.round(dibY - ay*esc*aleteo),
                   Math.round(a.fw*esc), Math.round(a.fh*esc*aleteo));
@@ -1499,7 +1532,7 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
     const img = imagenes[anim] || imagenes.idle;
     if (!img.complete) return y-50;
     const fila = datos.rows===8 ? dir : 0;
-    const escala = 2; // escala entera: píxeles parejos, sin borroso
+    const escala = escalaSpriteEspecie(info0); // misma escala estable
     const base = (datos.base && datos.base[fila]) || datos.fh;
     const fr = Math.min(cuadro||0, datos.durs.length-1);
     if (flash) ctx.filter = 'brightness(3)';
@@ -1513,8 +1546,9 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
   // su miniatura real, nunca un '?'. Sin miniatura, solo la sombra.
   ctx.fillStyle='rgba(20,40,20,.30)';
   ctx.beginPath(); ctx.ellipse(x,y-2,20,7,0,0,6.29); ctx.fill();
-  if (dibujarMiniaturaEspecie(id,x,y,64)) return y-64;
-  return y-48;
+  const altoMini = altoSpriteEspecie(info0);
+  if (dibujarMiniaturaEspecie(id,x,y,altoMini)) return y-altoMini;
+  return y-altoMini;
 }
 
 /*==GEOGRAFIA-INICIO==*/
@@ -1563,7 +1597,7 @@ const ENTORNOS = [
 // El límite no es el archivo: con generación por celdas y culling, el costo
 // por frame depende de la vista (1280x720), no del tamaño del mapa. Las
 // velocidades y tamaños de sprite NO se escalaron: solo la geografía.
-const MUNDO = { ancho:64800, alto:32400 }; // mapa más ancho // MAPA-GRANDE: +continente este y sur
+const MUNDO = { ancho:75600, alto:59400 }; // +mar e Isla Mediana GRANDE al sur de la volcánica // mapa más ancho // MAPA-GRANDE: +continente este y sur
 // Río principal que cruza el mundo de norte a sur y desemboca en el mar.
 // (Geografía vieja escalada 1.5x: centro 9240->13860, curvas x1.5.)
 function rioX(y){ return 20790 + Math.sin(y*0.0003533)*1500 + Math.sin(y*0.0011)*520 + Math.sin(y*0.0001)*700; }
@@ -1742,7 +1776,33 @@ function deformarNatural(x, y){
 }
 // 🗺️ Continente como el mapa de Pepeno: una sola tierra irregular
 // rodeada de mar por todos lados, con bahías y penínsulas.
+// Isla Mediana (Nv.20-45): al frente (sur) de la isla volcánica, se
+// llega nadando/hundiéndose por el mar. GRANDE de verdad (antes se
+// veía pequeña en el mapa: 10800x8200 en un mundo de 64800; ahora
+// 18400x13200, ~2.7x el área y ~4.5x la isla volcánica) y con
+// generación distinta: costa deformada por ruido en dos escalas
+// (bahías y penínsulas, nada de círculo), biomas propios separados,
+// lago y río propios y montaña en el centro.
+const ISLA_MEDIANA = {x:60000, y:44500, rx:9200, ry:6600};
+function enIslaMediana(x,y){
+  const dx=(x-ISLA_MEDIANA.x)/ISLA_MEDIANA.rx;
+  const dy=(y-ISLA_MEDIANA.y)/ISLA_MEDIANA.ry;
+  const d=Math.sqrt(dx*dx+dy*dy);
+  if (d>1.35) return false;
+  const borde = 1 + (_ruidoNatural(x*0.45+12345,y*0.45+6789)-0.5)*0.55
+                  + (_ruidoNatural(x*1.35+999,y*1.35+31337)-0.5)*0.20;
+  return d < borde;
+}
+function cercaIslaMediana(x,y){
+  return Math.hypot((x-ISLA_MEDIANA.x)/(ISLA_MEDIANA.rx+1200),
+                    (y-ISLA_MEDIANA.y)/(ISLA_MEDIANA.ry+1200)) < 1;
+}
+const LAGO_MEDIANA = {x:57500, y:46000, rx:1300, ry:850};
 function enContinente(x,y){
+  if (enIslaMediana(x,y)) return true;
+  // Fuera del mapa de siempre (este/sur nuevos) solo hay mar y la
+  // Isla Mediana: nada de tierras regadas por el ruido del continente.
+  if (x>64800 || y>34000) return false;
   const dx=(x-32400)/32400, dy=(y-16200)/16200;
   const dist=Math.sqrt(dx*dx+dy*dy);
   const n=_ruidoNatural(x*0.35+4000,y*0.35)*0.8+_ruidoNatural(x*0.9,y*0.9+8000)*0.2;
@@ -1768,6 +1828,14 @@ function tipoAguaEn(x,y){
   if (ENTORNOS.some(e=>Math.hypot(e.x-x0,e.y-y0)<750)) return null;
   if (_enManchaAgua(x0,y0,LAGO_PEPENO)) return 'lago';
   if (_enManchaAgua(x0,y0,OASIS_PEPENO)) return 'oasis';
+  if (enIslaMediana(x0,y0)){
+    if (_enManchaAgua(x0,y0,LAGO_MEDIANA)) return 'lago';
+    // Río propio: del lago a la costa norte, serpenteante
+    const rioMed = [[57500,46000],[58500,44200],[59500,42400],[60300,40500],[60600,38800]];
+    for (let i=0;i<rioMed.length-1;i++)
+      if (distSegmento(x0,y0,rioMed[i],rioMed[i+1]) <
+          95*(0.8+0.4*Math.abs(Math.sin(y0*0.001)))) return 'dulce';
+  }
   const tierra = biomaTierraEn(x0,y0);
   if (tierra==='manglar' || tierra==='pantano'){
     // Charcos grandes irregulares: ruido suave, bordes deformados
@@ -1841,8 +1909,23 @@ const REGIONES_BIOMA = [
  ['bambu',58000,11000],['pradera',26000,15500],['pantano',10500,15500],
  ['montana',38000,17000],['playa',15500,23000],['manglar',6500,19500],
  ['desierto',29000,27500],['sabana',45000,24000],['canon',57000,20000]];
+const REGIONES_MEDIANA = [
+ ['selva',54500,41000],['bosque',65500,40800],['montana',60200,44800],
+ ['pradera',55500,48200],['sabana',65000,48000],['bambu',67200,44800],
+ ['pantano',53200,45000]];
 function biomaTierraEn(x,y){
-  if (x>53250 && y>23500) return 'isla_volcanica';
+  if (enIslaMediana(x,y)){
+    for (const [dx,dy] of [[900,0],[-900,0],[0,900],[0,-900]])
+      if (!enContinente(x+dx,y+dy)) return 'playa';
+    const [ox,oy] = deformarNatural(x,y);
+    let mejor='pradera', bd=1e18;
+    for (const [b,cx,cy] of REGIONES_MEDIANA){
+      const d=(ox-cx)*(ox-cx)+(oy-cy)*(oy-cy)*1.6;
+      if (d<bd){ bd=d; mejor=b; }
+    }
+    return mejor;
+  }
+  if (x>53250 && y>23500 && y<34000) return 'isla_volcanica';
   const [ox, oy] = deformarNatural(x, y);
   // La playa es la orilla: franja de arena pegada al mar
   for (const [dx,dy] of [[900,0],[-900,0],[0,900],[0,-900]])
@@ -1987,6 +2070,8 @@ const SUBZONAS = [
   frase:'El Archipiélago: islitas con palmeras en fila sobre el mar del este. Cada una es un mundo chiquito.'},
  {id:'tundra-este',x:37400,y:2600,rx:2600,ry:2400,nombre:'🦌 Tundra del Este',
   frase:'La Tundra del Este: musgo, viento frío y silencio. Los de hielo están en su casa.'},
+ {id:'isla-mediana',x:60000,y:44500,rx:9400,ry:6800,nombre:'Isla Mediana Nv.20-45',
+  frase:'Llegaste a la Isla Mediana. Aquí viven Pokémon de primera, segunda y tercera línea, de nivel 20 a 45, y defienden su territorio con más agresividad. Entra con comida y una casa lista.'},
 ];
 function subzonaEn(x,y){
   for (const z of SUBZONAS){
@@ -2043,6 +2128,8 @@ const MESAS = [
  {x:38000,y:12800,rx:2200,ry:1400,nivel:1,rampa:0},     // colina de la sabana
  {x:40400,y:7200, rx:2000,ry:1300,nivel:1,rampa:3.14},  // terraza del bambú
 ];
+MESAS.push({x:60200,y:45000,rx:3000,ry:2100,nivel:2,rampa:1.57},
+           {x:60200,y:44700,rx:1700,ry:1150,nivel:3,rampa:1.57});
 const PICOS = [
  {x:29550,y:4580,nivel:8,nombre:'Punta de la Cordillera Colosal'},
  {x:14250,y:2920,nivel:7,nombre:'Punta de la Sierra Colosal'},
@@ -3736,7 +3823,15 @@ function maxhpDe(id, nivel){
     etapa*14);
 }
 // Nivel de un salvaje: etapa/rareza/contexto mandan (profundo y cima, más)
-function nivelSalvaje(info, id, contexto){
+function nivelSalvaje(info, id, contexto, x, y){
+  const etapaNv = ((typeof etapaDe==='function' && id) ? etapaDe(id) : 0);
+  if (x!==undefined && cercaIslaMediana(x,y)){
+    // Isla Mediana: nivel 20-45, la etapa empuja hacia arriba
+    let nvM = 20 + Math.random()*15 + etapaNv*4;
+    if (info && info.rareza==='raro') nvM += 3;
+    if (['montana','cima','cueva'].includes(contexto)) nvM += 2;
+    return Math.max(20, Math.min(45, Math.round(nvM)));
+  }
   // Isla inicial: salvajes de nivel 1 a 20
   let nv = 1 + Math.random()*9;
   nv += ((typeof etapaDe==='function' && id) ? etapaDe(id) : 0) * 5;
@@ -5013,7 +5108,11 @@ function elegirEspecie(contexto, x, y){
     const etapa = etapaDe(ids[i]);
     const profunda = contexto==='montana' || contexto==='cima' || contexto==='cueva';
     if ((contexto==='montana'||contexto==='cima') && (info.tipos||[]).some(tp=>['roca','hielo','volador','tierra'].includes(tp))) w *= contexto==='cima'?2.6:1.7; // vida de altura
-    w *= etapa===0 ? 1 : etapa===1 ? 0.12 : 0; // isla inicial: 1ª línea y pocos de 2ª
+    // Isla inicial: 1ª línea y pocos de 2ª. Isla Mediana: también 3ª,
+    // con 2ª y 1ª todavía presentes.
+    const enMediana = x!==undefined && cercaIslaMediana(x,y);
+    w *= enMediana ? (etapa===0 ? 0.45 : etapa===1 ? 1.0 : 2.4)
+                   : (etapa===0 ? 1 : etapa===1 ? 0.12 : 0);
     if (info.comp==='nocturno') w *= esNoche() ? 2.4 : 0.12;
     if (info.comp==='errante') w *= 0.5;
     pesos.push(w); total += w;
@@ -5048,16 +5147,17 @@ function crearSalvaje(x,y,contexto,especieForzada,optsEco){
       narrar(`✨ Un aura extraña llena el aire… ¡es ${info.n}! Un Pokémon ${info.rareza} apareció cerca de ti.`);
     }
     cargarHoja(id);
-    let nivel = nivelSalvaje(info, id, contexto);
+    let nivel = nivelSalvaje(info, id, contexto, x, y);
+    const enMediana = cercaIslaMediana(x,y);
     const cercaNacer = (typeof enZonaSeguraNacimiento==='function' && enZonaSeguraNacimiento(x,y)) ||
       (typeof jugador!=='undefined' && jugador && Math.hypot(x-jugador.x,y-jugador.y)<780);
-    if ((graciaNacimiento>0 && cercaNacer) ||
-        (cercaNacer && typeof jugador!=='undefined' && jugador && (jugador.nivel||1)<=5))
+    if (!enMediana && ((graciaNacimiento>0 && cercaNacer) ||
+        (cercaNacer && typeof jugador!=='undefined' && jugador && (jugador.nivel||1)<=5)))
       nivel = 1 + Math.floor(Math.random()*3); // vecinos de tu tamaño al nacer
-    else if (cercaNacer && typeof jugador!=='undefined' && jugador && (jugador.nivel||1)<10)
+    else if (!enMediana && cercaNacer && typeof jugador!=='undefined' && jugador && (jugador.nivel||1)<10)
       nivel = Math.min(nivel, (jugador.nivel||1)+2); // cerca de ti nadie te saca media partida
     const hpNv = Math.round(t.hp * (1 + Math.max(0,nivel-5)*0.03));
-    return prepararEco({x,y,dir:Math.random()*6.28,dirPMD:0,vel:0,hp:hpNv,maxhp:hpNv,tipo:t,
+    const salvajeMed = prepararEco({x,y,dir:Math.random()*6.28,dirPMD:0,vel:0,hp:hpNv,maxhp:hpNv,tipo:t,
       nivel, efectos:efectosNuevos(), ataques:ataquesDe(info,nivel,id),
       especie:id,info,bioma:contexto,nada:info.nada||0,vuela:nivelVueloInfo(info),
       habilidad:elegirHabilidad(id),impulso:0,
@@ -5066,6 +5166,15 @@ function crearSalvaje(x,y,contexto,especieForzada,optsEco){
       acuatico:(info.nada||0)>=2||CONTEXTOS_AGUA.includes(contexto),
       estado:'pasea',espera:Math.random()*120,flash:0,ataqueCd:0,
       anim:'idle',cuadro:0,tick:0,accion:0}, optsEco);
+    if (enMediana){ // más agresividad: un punto más y territorio mayor
+      salvajeMed.islaMediana = true;
+      if ((salvajeMed.agres||0)>=1) salvajeMed.agres = Math.min(3, salvajeMed.agres+1);
+      if (salvajeMed.territorio) salvajeMed.territorio.radio += 130;
+      if (salvajeMed.info && (salvajeMed.info.comp==='depredador' ||
+          salvajeMed.info.comida==='presas'))
+        salvajeMed.hambreEco = Math.min(salvajeMed.hambreEco, 55);
+    }
+    return salvajeMed;
   }
   const lista = TIPOS[contexto] || TIPOS.pradera;
   const t = lista[Math.floor(Math.random()*lista.length)];
@@ -6584,8 +6693,8 @@ function actualizarEcologia(dt, lista){
     }
     // El jugador también puede ser presa / rival territorial, pero no siempre
     const quiereJugador = !pezEnTierra && !c.eventoDoc && graciaNacimiento<=0 && !enZonaSeguraNacimiento(px,py) && !c.cria && ((c.estadoEco==='enfado' && c.faseEnfado==='persigue') ||
-      (comp==='depredador' && c.hambreEco<88 && distJ<390 && (c.nivel||1)<=(jugador.nivel||1)+5) ||
-      ((c.agres||0)>=1 && distJ<260 &&
+      (comp==='depredador' && c.hambreEco<88 && distJ<(c.islaMediana?470:390) && (c.islaMediana || (c.nivel||1)<=(jugador.nivel||1)+5)) ||
+      ((c.agres||0)>=1 && distJ<(c.islaMediana?345:260) &&
        (!c.territorio || Math.hypot(px-c.territorio.x,py-c.territorio.y)<c.territorio.radio+130)));
     if (quiereJugador && !jugador.dormido && !jugador.enMadriguera &&
         !['caza','acecha','peleaRival','encara','duerme'].includes(c.estadoEco)){
@@ -9529,7 +9638,7 @@ function tarjetaInv(clase, tipo, n, enCofre){
     if (clase!=='material' || ['hierro','cobre','oro','gema','cristal_mineral','carbon_mena'].includes(tipo))
       botones += `<button data-accion="usar" data-clase="${clase}" data-tipo="${tipo}">${clase==='comida'?'Comer':clase==='material'?'Reforzar':'Usar'}</button>`;
     if (cerca && clase!=='objeto')
-      botones += `<button data-accion="guardar" data-clase="${clase}" data-tipo="${tipo}">🧰</button>`;
+      botones += `<button data-accion="guardar" data-clase="${clase}" data-tipo="${tipo}">Guardar</button>`;
   }
   // Sin botón de tirar: solo se muestra cuántos tienes
   return `<div class="hudSlot" title="${nombreDeObjeto(clase,tipo)}">`+
@@ -9549,11 +9658,17 @@ function hudSlotsHTML(items, capacidad){
       quedan -= STACK_MAX;
     }
   }
-  const total = Math.max(48, Math.ceil(Math.max(capacidad, casillas.length)/8)*8);
+  // Sin forzar 48 casillas: con capacidad chica salen menos filas
+  // y cada sprite se ve grande (stacks de 99 igual).
+  const total = Math.max(8, Math.ceil(Math.max(capacidad, casillas.length)/8)*8);
   while (casillas.length < total) casillas.push('<div class="hudSlot"></div>');
   const filas = total / 8;
-  return `<div class="hudSlots" style="background-image:url(${window.__HUD_INVENTARIO||''})">`+
-    `<div class="rejilla" style="grid-template-rows:repeat(${filas},1fr)">`+
+  const altoMarco = Math.round(652*filas/6*1.22);
+  return `<div class="hudSlots" style="aspect-ratio:904/${altoMarco};`+
+    `background-image:url(${window.__HUD_INVENTARIO||''});`+
+    `background-size:100% ${600/filas}%">`+
+    `<div class="rejilla" style="top:${62.4/filas}%;`+
+    `grid-template-rows:repeat(${filas},1fr)">`+
     casillas.join('') + '</div></div>';
 }
 function renderInventario(){
@@ -10431,7 +10546,7 @@ function validarGuardado(d){
   d.ataqueSel = Math.floor(numSeguro(d.ataqueSel,0,1,0));
   d.habilidad = Math.floor(numSeguro(d.habilidad,0,319,0));
   d.marcadores = Array.isArray(d.marcadores) ? d.marcadores.filter(m=>m&&typeof m==='object').slice(0,12).map(m=>({
-    x:numSeguro(m.x,0,MUNDO.ancho,0), y:numSeguro(m.y,0,32400,0),
+    x:numSeguro(m.x,0,MUNDO.ancho,0), y:numSeguro(m.y,0,MUNDO.alto,0),
     zona:m.zona==='subterraneo'?'subterraneo':'superficie',
     nombre:String(m.nombre||'📍 Lugar').slice(0,40)})) : [];
   d.album = Array.isArray(d.album) ? d.album.filter(a=>a&&typeof a==='object').slice(0,80).map(a=>({
@@ -10445,7 +10560,7 @@ function validarGuardado(d){
     for (const [k,v] of Object.entries(amistadesOrig))
       if (/^\d+$/.test(k)) d.amistades[k] = numSeguro(v,0,99,0);
   d.rocas = Array.isArray(d.rocas) ? d.rocas.filter(r=>r&&typeof r==='object').slice(0,60).map(r=>({
-    x:numSeguro(r.x,0,MUNDO.ancho,0), y:numSeguro(r.y,0,32400,0),
+    x:numSeguro(r.x,0,MUNDO.ancho,0), y:numSeguro(r.y,0,MUNDO.alto,0),
     dx:numSeguro(r.dx,-200,200,0), dy:numSeguro(r.dy,-200,200,0)})) : [];
   if (d.refugio && typeof d.refugio==='object'){
     const r = d.refugio;
@@ -10985,7 +11100,7 @@ function abrirPanel(titulo, htmlCuerpo){
 }
 function cerrarPanel(){ panelAbierto=false; document.getElementById('panelInfo').style.display = 'none'; }
 function htmlComoJugar(){
-  return `<p>Eres un Pokémon salvaje. Eliges dónde nacer y el destino decide quién eres 🎲 (sin legendarios). Sobrevive, come, evoluciona y haz amigos en un mundo gigante 64800×32400 con 12 entornos: sabana, manglar, arrecife de coral, cañón, glaciar, bosque de bambú, isla volcánica, tundra y archipiélago incluidos.</p><ul>
+  return `<p>Eres un Pokémon salvaje. Eliges dónde nacer y el destino decide quién eres 🎲 (sin legendarios). Sobrevive, come, evoluciona y haz amigos en un mundo gigante 75600×59400 con 12 entornos: sabana, manglar, arrecife de coral, cañón, glaciar, bosque de bambú, isla volcánica, tundra y archipiélago incluidos.</p><ul>
   <li>🕹️ <b>Mover:</b> WASD/flechas o joystick · <b>X/J</b> atacar · <b>Q/⚔️</b> cambiar entre tus 2 movimientos puestos (1-2; toca el chip ⚔️ para elegir cuáles 2) · <b>Espacio/K</b> saltar</li>
   <li>🍎 <b>C/B</b> comer · <b>Z</b> dormir · <b>E</b> excavar ⛏️ · <b>R/🏠</b> refugio · <b>I/🎒</b> mochila. 🎛️ En móvil solo salen los botones que tu Pokémon usa: 🪽 si vuela, 🤿 en el agua si bucea, E si excava, 🏠 con materiales completos, ✋ cerca de algo y B con comida.</li>
   <li>✋ <b>F o botón ✋</b> interactuar: acariciar ❤️, dar comida, jugar, invitar compañero, empujar rocas 🪨, sacudir árboles 🌳 (cada uno da su fruta: 🥭🍍🥥🍌🫛🎍…; a golpes con X se derriban 🪓 y retoñan 🌱), pescar 🎣, dormir junto a otros 😴</li>
@@ -14549,7 +14664,7 @@ function dibujarJugador(camX,camY,p){
     dibujarIconoCanvas('🍃',x+fvx*32,y-2+fvy*14,20);
   }
   const arriba = dibujarEspecie(p.especie || especieJugador, p.anim, p.dir,
-                                p.cuadro||0, x, y-alturaPJ, false, p===jugador?1.12:1, y,
+                                p.cuadro||0, x, y-alturaPJ, false, 1, y, // jugador = mismo tamaño que un salvaje de su especie
                                 {nadando: (p===jugador ? jugador.nadando && !jugador.buceando : !!p.nadando) && alturaPJ<14,
                                  escalando: p===jugador && (!!jugador.escalando || jugador.accionTipo==='excavar' && jugador.accion>0),
                                  volando: !!p.volando && alturaPJ>8});
@@ -17492,6 +17607,10 @@ function textoObjetivo(){
   const partes=[];
   if (jefeTerritorio && jefeTerritorio.hp>0)
     partes.push('Jefe al '+direccionTexto(jefeTerritorio.x-jugador.x,jefeTerritorio.y-jugador.y)+' ('+Math.round(Math.hypot(jefeTerritorio.x-jugador.x,jefeTerritorio.y-jugador.y)/10)+' m)');
+  if (typeof enIslaMediana==='function' && enIslaMediana(jugador.x,jugador.y))
+    partes.push('Isla Mediana Nv.20-45: cuidado, son más agresivos');
+  else if ((jugador.nivel||1)>=15)
+    partes.push('Isla Mediana Nv.20-45 al '+direccionTexto(ISLA_MEDIANA.x-jugador.x,ISLA_MEDIANA.y-jugador.y)+' ('+Math.round(Math.hypot(ISLA_MEDIANA.x-jugador.x,ISLA_MEDIANA.y-jugador.y)/10)+' m, nadando desde la isla volcánica)');
   if (companero && companero.c)
     partes.push('Compañero '+(companero.permanente?'para siempre':'cerca; dale comida con F'));
   if (jugador.refugio && jugador.refugio.nivel<4)
@@ -17951,6 +18070,12 @@ function dibujarMinimapa(){
   const marcaMapa=(x,y,color,r)=>{ if(!enVentanaMapa(v,x,y)) return;
     const p=puntoMapa(v,x,y); mctx.fillStyle=color; mctx.strokeStyle='#12300f'; mctx.lineWidth=1.4;
     mctx.beginPath(); mctx.arc(p[0],p[1],r*esc,0,6.29); mctx.fill(); mctx.stroke(); };
+  marcaMapa(ISLA_MEDIANA.x,ISLA_MEDIANA.y,'#4fd1e8',4.4);
+  if (enVentanaMapa(v,ISLA_MEDIANA.x,ISLA_MEDIANA.y)){
+    const pI=puntoMapa(v,ISLA_MEDIANA.x,ISLA_MEDIANA.y);
+    mctx.fillStyle='#dff7ff'; mctx.font='bold '+(8*esc)+'px sans-serif';
+    mctx.textAlign='center'; mctx.fillText('Isla Mediana',pI[0],pI[1]-7*esc);
+    mctx.textAlign='left'; }
   if (jefeTerritorio && jefeTerritorio.hp>0) marcaMapa(jefeTerritorio.x,jefeTerritorio.y,'#ff5252',4);
   if (companero && companero.c) marcaMapa(companero.c.x,companero.c.y,'#69f06e',3.6);
   if (typeof ENTRADAS_CUEVA!=='undefined')
