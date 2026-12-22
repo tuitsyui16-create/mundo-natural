@@ -678,6 +678,23 @@ function cargarDatosPokemon(){
   POOLS.manglar = [];
   for (const [id,info] of Object.entries(d.pokemon))
     if (FAUNA_MANGLAR.includes(info.n)) POOLS.manglar.push(+id);
+
+  // Fauna propia de los biomas que heredaban de otros
+  const FAUNA_PROPIA = {
+    sabana:['Ponyta','Rapidash','Tauros','Miltank','Girafarig','Farigiraf','Zangoose','Seviper','Litleo','Pyroar','Skiddo','Gogoat','Mudbray','Mudsdale','Deerling','Sawsbuck','Bouffalant','Blitzle','Zebstrika','Hippopotas','Hippowdon','Sandile','Krokorok','Krookodile','Fletchling','Fletchinder','Starly','Staravia','Rufflet','Braviary','Vullaby','Mandibuzz','Flamigo','Cyclizar'],
+    bambu:['Pancham','Pangoro','Stufful','Bewear','Mienfoo','Mienshao','Kubfu','Scyther','Scizor','Pinsir','Heracross','Sewaddle','Swadloon','Leavanny','Venipede','Whirlipede','Scolipede','Karrablast','Escavalier','Shelmet','Accelgor','Grubbin','Charjabug','Vikavolt','Cutiefly','Ribombee','Dewpider','Araquanid','Wimpod','Golisopod','Nymble','Lokix','Tarountula','Spidops','Rellor','Rabsca'],
+    glaciar:['Snorunt','Glalie','Froslass','Sneasel','Weavile','Swinub','Piloswine','Mamoswine','Delibird','Cubchoo','Beartic','Cryogonal','Bergmite','Avalugg','Snom','Frosmoth','Eiscue','Cetoddle','Cetitan','Frigibax','Arctibax','Baxcalibur','Vulpix','Ninetales','Sandshrew','Sandslash','Darumaka','Darmanitan'],
+    tundra:['Stantler','Wyrdeer','Snover','Abomasnow','Vanillite','Vanillish','Vanilluxe','Cubchoo','Beartic','Swinub','Piloswine','Delibird','Snorunt','Glalie','Sneasel','Weavile','Eevee','Glaceon','Rufflet','Braviary','Vullaby','Mandibuzz','Deerling','Sawsbuck','Teddiursa','Ursaring','Ursaluna'],
+    canon:['Geodude','Graveler','Golem','Onix','Steelix','Rhyhorn','Rhydon','Rhyperior','Larvitar','Pupitar','Tyranitar','Aron','Lairon','Aggron','Nosepass','Probopass','Shieldon','Bastiodon','Cranidos','Rampardos','Roggenrola','Boldore','Gigalith','Drilbur','Excadrill','Dwebble','Crustle','Binacle','Barbaracle','Rockruff','Lycanroc','Rolycoly','Carkol','Coalossal','Nacli','Naclstack','Garganacl','Klobber','Glimmet','Glimmora'],
+    pantano:['Wooper','Quagsire','Clodsire','Lotad','Lombre','Ludicolo','Surskit','Masquerain','Croagunk','Toxicroak','Tympole','Palpitoad','Seismitoad','Stunfisk','Barboach','Whiscash','Shellos','Gastrodon','Mudkip','Marshtomp','Swampert','Grimer','Muk','Koffing','Weezing','Ekans','Arbok','Seviper','Gulpin','Swalot','Trubbish','Garbodor','Toxel','Toxtricity','Varoom','Revavroom'],
+    arrecife:['Corsola','Cursola','Luvdisc','Shellder','Cloyster','Staryu','Starmie','Horsea','Seadra','Kingdra','Chinchou','Lanturn','Mantine','Wailmer','Wailord','Tentacool','Tentacruel','Mareanie','Toxapex','Pyukumuku','Pincurchin','Clauncher','Clawitzer','Skrelp','Dragalge','Dhelmise','Wishiwashi','Bruxish','Finizen','Palafin','Veluza','Dondozo','Tatsugiri'],
+    isla_volcanica:['Slugma','Magcargo','Numel','Camerupt','Torkoal','Charmander','Charmeleon','Charizard','Vulpix','Ninetales','Growlithe','Arcanine','Ponyta','Rapidash','Magmar','Magmortar','Flareon','Cyndaquil','Quilava','Typhlosion','Torchic','Combusken','Blaziken','Chimchar','Monferno','Infernape','Tepig','Pignite','Emboar','Fennekin','Braixen','Delphox','Litten','Torracat','Incineroar','Scorbunny','Raboot','Cinderace','Fuecoco','Crocalor','Skeledirge','Salandit','Salazzle','Turtonator','Rolycoly','Carkol','Coalossal','Charcadet','Armarouge','Ceruledge'],
+  };
+  for (const [bioma,nombres] of Object.entries(FAUNA_PROPIA)){
+    POOLS[bioma] = [];
+    for (const [id,info] of Object.entries(d.pokemon))
+      if (nombres.includes(info.n)) POOLS[bioma].push(+id);
+  }
   imgMiniaturas = new Image();
   if (MINIATURAS_EMBEBIDAS)
     imgMiniaturas.src = 'data:image/webp;base64,' + MINIATURAS_EMBEBIDAS;
@@ -1483,36 +1500,6 @@ function tierraNuevaEn(x,y){
 // tipo: 'dulce' (río/lago), 'mar', 'pantano', 'helada', 'oasis'.
 // Cada zona es una elipse; los ríos son polilíneas con semiancho (RIOS).
 // La vida acuática de cada tipo se define en idsPoolAgua().
-const ZONAS_AGUA = [
- // Lagos de siempre, escalados 1.5x
- {id:'lago-selva', nombre:'Lago de la Selva', tipo:'dulce', x:4725, y:9225, rx:1935, ry:1215},
- {id:'lago-cristalino', nombre:'Lago Cristalino', tipo:'dulce', x:20025, y:13500, rx:1710, ry:1080},
- {id:'lago-pradera-oeste', nombre:'Lago de la Pradera', tipo:'dulce', x:7800, y:16200, rx:1350, ry:900},
- {id:'manantial-volcan', nombre:'Manantial del Volcán', tipo:'dulce', x:24000, y:9300, rx:1500, ry:975},
- {id:'laguna-costa', nombre:'Laguna de la Costa', tipo:'dulce', x:15750, y:19800, rx:1275, ry:825},
- {id:'oasis-dorado', nombre:'Oasis Dorado', tipo:'oasis', x:27750, y:19200, rx:1425, ry:900},
- // Zonas nuevas
- {id:'pantano-selva', nombre:'Pantano de la Selva', tipo:'pantano', x:3300, y:11200, rx:1450, ry:900},
- {id:'humedal-pradera', nombre:'Humedal de la Pradera', tipo:'pantano', x:15500, y:12500, rx:700, ry:450},
- {id:'lago-helado', nombre:'Lago Helado', tipo:'helada', x:25200, y:1900, rx:1150, ry:700},
- {id:'laguna-montana', nombre:'Laguna de la Montaña', tipo:'dulce', x:17200, y:4000, rx:700, ry:450},
- {id:'manantial-cordillera', nombre:'Manantial de la Cordillera', tipo:'dulce', x:23500, y:8200, rx:1000, ry:650},
- {id:'lago-bosque', nombre:'Lago del Bosque', tipo:'dulce', x:11500, y:8200, rx:1100, ry:700},
- {id:'laguna-selva', nombre:'Laguna de la Selva', tipo:'dulce', x:7800, y:7200, rx:580, ry:380},
- {id:'lago-pradera-este', nombre:'Lago de la Pradera Este', tipo:'dulce', x:18500, y:19000, rx:1250, ry:750},
- {id:'laguna-pradera', nombre:'Laguna de la Pradera', tipo:'dulce', x:13500, y:16500, rx:550, ry:360},
- {id:'oasis-palmeras', nombre:'Oasis de las Palmeras', tipo:'oasis', x:23200, y:16600, rx:850, ry:520},
- // MAPA-GRANDE: aguas de las tierras nuevas
- {id:'lago-glaciar', nombre:'Lago del Glaciar', tipo:'helada', x:41000, y:1500, rx:950, ry:560},
- {id:'laguna-bambu', nombre:'Laguna del Bambú', tipo:'dulce', x:40400, y:8400, rx:820, ry:520},
- {id:'charca-sabana', nombre:'Charca de la Sabana', tipo:'dulce', x:37600, y:14800, rx:950, ry:580},
- {id:'pantano-manglar', nombre:'Pantano del Manglar', tipo:'pantano', x:7000, y:30200, rx:1700, ry:950},
- {id:'arrecife-sur', nombre:'Arrecife de Coral del Sur', tipo:'arrecife', x:16500, y:30800, rx:2700, ry:950},
- {id:'arrecife-archipielago', nombre:'Arrecife del Archipiélago', tipo:'arrecife', x:33900, y:15200, rx:1250, ry:1900},
- {id:'arrecife-isla', nombre:'Arrecife de la Isla Volcánica', tipo:'arrecife', x:37600, y:26200, rx:1500, ry:900},
- {id:'laguna-isla', nombre:'Laguna de la Isla', tipo:'dulce', x:40800, y:29600, rx:760, ry:480},
-];
-const LAGOS = ZONAS_AGUA; // alias de compatibilidad
 // Red de afluentes: ramas que se unen al río principal o desembocan en
 // lagos/mar. ancho = semiancho. Donde un camino los cruza hay puente.
 const RIOS = [
@@ -1642,42 +1629,18 @@ function tipoAguaEn(x,y){
   return null;
 }
 function esAgua(x,y){ return tipoAguaEn(x,y) !== null; }
-function zonaAguaEn(x,y){
-  for (const z of ZONAS_AGUA){
-    const dx=(x-z.x)/z.rx; if (dx>1||dx<-1) continue;
-    const dy=(y-z.y)/z.ry; if (dy>1||dy<-1) continue;
-    if (dx*dx+dy*dy < 1) return z;
-  }
-  return null;
-}
-// Hielo transitable en el borde del lago helado (anillo alrededor del agua)
+function zonaAguaEn(x,y){ return esAgua(x,y) ? {tipo:biomaEn(x,y)} : null; }
 function esHielo(x,y){
   if (esAgua(x,y)) return false;
-  for (const z of ZONAS_AGUA){
-    if (z.tipo!=='helada') continue;
-    const qx=(x-z.x)/z.rx, qy=(y-z.y)/z.ry, r=qx*qx+qy*qy;
-    if (r>=1 && r<2.1) return true;
-  }
-  return false;
+  const b=biomaEn(x,y);
+  return (b==='glaciar'||b==='nieve') && (esAgua(x+140,y)||esAgua(x,y+140));
 }
-// Orilla fangosa del pantano: se camina lento, huele a lodo
 function esFango(x,y){
   if (esAgua(x,y) || esPuente(x,y)) return false;
-  for (const z of ZONAS_AGUA){
-    if (z.tipo!=='pantano') continue;
-    const qx=(x-z.x)/z.rx, qy=(y-z.y)/z.ry, r=qx*qx+qy*qy;
-    if (r>=1 && r<1.55) return true;
-  }
-  return false;
+  const b=biomaEn(x,y);
+  return b==='pantano'||b==='manglar';
 }
-function cercaOasis(x,y){
-  for (const z of ZONAS_AGUA){
-    if (z.tipo!=='oasis') continue;
-    const qx=(x-z.x)/z.rx, qy=(y-z.y)/z.ry;
-    if (qx*qx+qy*qy < 2.1) return true;
-  }
-  return false;
-}
+function cercaOasis(x,y){ return biomaEn(x,y)==='desierto' && esAgua(x+200,y); }
 // Caminos de tierra largos que conectan los entornos (como las rutas de GBA)
 const CAMINOS = [
   [[4950,5400],[9000,6525],[13140,5850],[14850,5850],[16875,5850]],       // selva-bosque (puente)
@@ -4704,14 +4667,14 @@ const POOL_CONTEXTO = {
   rio:['rio_lago'],
   dulce:['rio_lago','selva','bosque','pradera','playa'],
   mar:['mar','playa'],
-  pantano:['rio_lago','selva','playa'],
+  pantano:['pantano'],
   helada:['mar','nieve','playa','rio_lago','montana'],
   oasis:['rio_lago','playa'],
   oasis_tierra:['desierto','playa'],
-  sabana:['pradera','desierto'], manglar:['manglar'],
-  canon:['desierto','montana'], glaciar:['nieve','montana'],
-  bambu:['bosque','selva'], isla_volcanica:['volcan','playa'],
-  tundra:['nieve','pradera'], arrecife:['mar','playa'],
+  sabana:['sabana'], manglar:['manglar'],
+  canon:['canon'], glaciar:['glaciar'],
+  bambu:['bambu'], isla_volcanica:['isla_volcanica'],
+  tundra:['tundra'], arrecife:['arrecife'],
 };
 const CONTEXTOS_AGUA = ['rio','dulce','mar','pantano','helada','oasis','arrecife'];
 // Ejemplos curados cortos: pesan mucho más en su tipo de agua
@@ -9477,9 +9440,9 @@ for (const e of ENTORNOS){
 // Los legendarios salvajes raros del mundo se quedan como estaban.
 const POOL_ELEGIR = { selva:['selva'], bosque:['bosque'], pradera:['pradera'],
   playa:['playa','rio_lago','mar'], desierto:['desierto'], nieve:['nieve','montana'],
-  volcan:['volcan'], sabana:['pradera','desierto'], bambu:['bosque','selva'],
-  manglar:['manglar'], glaciar:['nieve','montana'],
-  'isla-volcanica':['volcan','playa'] };
+  volcan:['volcan'], sabana:['sabana'], bambu:['bambu'],
+  manglar:['manglar'], glaciar:['glaciar'],
+  'isla-volcanica':['isla_volcanica'] };
 let entornoElegido = null, especieElegida = 1;
 function miniaturaCSS(id, escala){
   if (!DATOS || !DATOS.mini) return '';
@@ -10926,6 +10889,7 @@ const ACENTOS_TERRENO = {
   rio:['#ffffff','#d8fbff'],
 };
 const TEXTURAS_PEPENO_IMG=(typeof Image!=='undefined')?Object.assign(new Image(),{src:window.__TEXTURAS_PEPENO_ATLAS||""}):null;
+if(TEXTURAS_PEPENO_IMG) TEXTURAS_PEPENO_IMG.onload=()=>{ for(const k in PATRONES_PASTO) delete PATRONES_PASTO[k]; if(typeof cacheChunks!=='undefined') cacheChunks.clear(); };
 const ITEMS_SUELO_IMG=(typeof Image!=='undefined')?Object.assign(new Image(),{src:window.__ITEMS_SUELO_ATLAS||""}):null;
 function dibujarItemSuelo(cx,cy,x,y,ancho){
   if(!ITEMS_SUELO_IMG||!ITEMS_SUELO_IMG.complete||!ITEMS_SUELO_IMG.naturalWidth) return false;
@@ -10946,14 +10910,8 @@ function pintarPisoLimpio(g,bId){
     if (verde.includes(bId)){ celda=bId==='selva'?4:bId==='bosque'?1:['nieve','tundra','glaciar'].includes(bId)?8:bId==='pantano'?9:bId==='bambu'?11:bId==='sabana'?12:0; alfa=.55; }
     else if (tierraB.includes(bId)){ celda=(bId==='desierto'||bId==='canon')?5:(bId==='playa'||bId==='archipielago')?6:(bId==='volcan'||bId==='islaVolcanica')?7:bId==='montana'?10:bId==='manglar'?14:bId==='cueva'?15:2; alfa=.5; }
     else if (esAgua){ celda=3; alfa=.35; }
-    if (celda>=0){ g.save(); g.globalAlpha=alfa;
-      // tamaño natural: la textura se repite en 2x2 espejado, sin verse
-      // ni gigante ni miniatura ni con costura de cuadro
-      for(const [dx,dy,sx,sy] of [[0,0,1,1],[128,0,-1,1],[0,128,1,-1],[128,128,-1,-1]]){
-        g.save(); g.translate(dx,dy); g.scale(sx,sy);
-        g.drawImage(TEXTURAS_PEPENO_IMG,celda*128,0,128,128,0,0,64,64); g.restore();
-      }
-      g.restore(); }
+    if (celda>=0){ g.save(); g.globalAlpha=Math.min(alfa,.22);
+      g.drawImage(TEXTURAS_PEPENO_IMG,celda*128,0,128,128,0,0,128,128); g.restore(); }
   }
   // Manchas de luz y sombra envueltas (wrap) para que el patrón no
   // tenga costuras al repetirse entre chunks
@@ -12375,8 +12333,6 @@ function dibujarDecor(d, camX, camY){
   if (['roca','piedra','rocaMusgo','piedrita'].includes(d.tipo) &&
       dibujarPiedraPepeno(d, 0, 8*s,
         (d.tipo==='roca' ? 92 : d.tipo==='rocaMusgo' ? 82 : 64) * s)){
-    ctx.restore(); return; }
-  if (d.tipo==='coralDecor' && dibujarCoralPepeno(0, 8*s, 92*s, d.x + d.y)){
     ctx.restore(); return; }
   if (d.tipo==='arbusto' && dibujarArbustoPepeno(d, 0, 6*s, 58*s)){
     ctx.restore(); return; }
