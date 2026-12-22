@@ -2986,7 +2986,7 @@ function* generarCeldaGen(cx,cy){
       continue;
     }
     if (!enCamino && !cercaSpawn(x,y)){
-      if (cercaOasis(x,y) && r<0.34) celda.decor.push({tipo:'palmera',x,y,s:0.9+rnd()*0.5});
+      if (false) {}
       else if (b==='selva' && r<0.30) celda.decor.push({tipo:'arbolSelva',x,y,s:0.95+rnd()*0.7});
       else if (b==='bosque' && r<0.26) celda.decor.push({tipo:'pino',x,y,s:0.9+rnd()*0.6});
             else if (b==='pradera' && r<0.20) celda.decor.push({tipo:'arbol',x,y,s:0.85+rnd()*0.5,b});
@@ -3107,7 +3107,7 @@ function* generarCeldaGen(cx,cy){
       if (!esBorde) continue;
       // Hilera alineada a la rejilla de 96 con jitter minimo determinista
       const jr = rngCelda(Math.floor(bx/96)*7+3, Math.floor(by/96)*7+5)();
-      celda.decor.push({tipo:bB==='selva'?'arbolSelva':'arbol',
+      celda.decor.push({tipo:bB==='selva'?'arbolSelva':'pino',
         x:bx+(jr-0.5)*14, y:by+((jr*7)%1-0.5)*14, s:1.02+jr*0.22, borde:true});
     } }
 
@@ -3123,9 +3123,9 @@ function* generarCeldaGen(cx,cy){
     nenufar:['pantano','rio'], junco:['rio','pantano'],
     hieloFlotante:['helada'], brilloAgua:['mar','rio','pantano','helada','arrecife'],
     burbujaLodo:['pantano'], grietaHielo:['helada'],
-    palmera:['playa','manglar','isla_volcanica','desierto'],
-    arbolSelva:['selva'], pino:['bosque','montana'], arbol:['bosque','pradera','pantano'],
-    cactus:['desierto','canon'], pinoNieve:['nieve','tundra','glaciar','montana'],
+    palmera:['playa'],
+    arbolSelva:['selva'], pino:['bosque','montana'], arbol:['pradera'],
+    cactus:['desierto','canon'], pinoNieve:['nieve','tundra','glaciar'],
     arbolQuemado:['volcan','isla_volcanica'], roca:['volcan','isla_volcanica'],
     lava:['volcan','isla_volcanica'], acacia:['sabana'], bambu:['bambu'],
     arbolManglar:['manglar','pantano'], acantilado:['canon','nieve','volcan','desierto'],
@@ -10899,14 +10899,23 @@ function pintarPisoLimpio(g,bId){
   g.fillStyle=b.suelo; g.fillRect(0,0,128,128); // base sólida: sin costuras
   // Texturas de Pepeno (pasto/tierra/agua) encima, suaves
   if (typeof TEXTURAS_PEPENO_IMG!=='undefined' && TEXTURAS_PEPENO_IMG.complete && TEXTURAS_PEPENO_IMG.naturalWidth){
-    const verde=['pradera','bosque','selva','bambu','sabana','tundra','pantano'];
-    const tierraB=['desierto','canon','montana','volcan','isla_volcanica','manglar','playa','archipielago'];
-    let celda=-1, alfa=.5;
-    if (verde.includes(bId)){ celda=bId==='selva'?4:bId==='bosque'?1:['nieve','tundra','glaciar'].includes(bId)?8:bId==='pantano'?9:bId==='bambu'?11:bId==='sabana'?12:0; alfa=.55; }
-    else if (tierraB.includes(bId)){ celda=(bId==='desierto'||bId==='canon')?5:(bId==='playa'||bId==='archipielago')?6:(bId==='volcan'||bId==='islaVolcanica')?7:bId==='montana'?10:bId==='manglar'?14:bId==='cueva'?15:2; alfa=.5; }
-    else if (esAgua){ celda=3; alfa=.35; }
-    if (celda>=0){ g.save(); g.globalAlpha=Math.min(alfa,.22);
-      g.drawImage(TEXTURAS_PEPENO_IMG,celda*128,0,128,128,0,0,128,128); g.restore(); }
+    const CELDA_PISO={pradera:0,bosque:1,selva:4,desierto:5,canon:5,playa:6,archipielago:6,volcan:7,isla_volcanica:7,nieve:8,tundra:8,glaciar:8,helada:8,pantano:9,montana:10,bambu:11,sabana:12,arrecife:13,manglar:14,cueva:15,mar:3,rio:3};
+    // Pasto estilo Minecraft: UNA sola textura de pasto teñida por bioma
+    const TINTE_PASTO={pradera:'#7ec850',bosque:'#3e7d32',selva:'#2fae4e',
+      sabana:'#b8b04a',bambu:'#8fd45e',pantano:'#4a6b35',manglar:'#5a7a3d',
+      tundra:'#8a9a7d'};
+    if (bId in TINTE_PASTO){
+      g.save(); g.globalAlpha=.95;
+      g.drawImage(TEXTURAS_PEPENO_IMG,0,0,128,128,0,0,128,128);
+      g.globalCompositeOperation='multiply'; g.globalAlpha=.55;
+      g.fillStyle=TINTE_PASTO[bId]; g.fillRect(0,0,128,128);
+      g.globalCompositeOperation='overlay'; g.globalAlpha=.35;
+      g.fillRect(0,0,128,128);
+      g.restore(); return true;
+    }
+    const celda=(bId in CELDA_PISO)?CELDA_PISO[bId]:-1;
+    if (celda>=0){ g.save(); g.globalAlpha=.95;
+      g.drawImage(TEXTURAS_PEPENO_IMG,celda*128,0,128,128,0,0,128,128); g.restore(); return true; }
   }
   // Manchas de luz y sombra envueltas (wrap) para que el patrón no
   // tenga costuras al repetirse entre chunks
