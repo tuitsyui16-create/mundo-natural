@@ -389,13 +389,14 @@
 </div>
 <!-- Sprites en archivos hermanos por el límite de subida de GitHub (el juego es el mismo) -->
 <script>window.__spritesFaltantes=[];function __spriteFalto(n){window.__spritesFaltantes.push(n);}</script>
-<script src="datos_extra.js?v=manglar2"></script>
+<script src="datos_extra.js?v=arboles-nuevos"></script>
 <script src="datos_extra2.js?v=manglar2"></script>
-<script src="datos_extra3.js?v=manglar2"></script>
+<script src="datos_extra3.js?v=arboles-nuevos"></script>
 <script src="datos_extra4.js?v=manglar2"></script>
 <script src="datos_extra5.js?v=manglar2"></script>
 <script src="datos_extra6.js?v=manglar2"></script>
 <script src="datos_extra7.js?v=mas-cosas"></script>
+<script src="datos_extra8.js?v=arboles-nuevos"></script>
 <script src="datos_sprites_1.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
 <script src="datos_sprites_2.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
 <script src="datos_sprites_3.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
@@ -3296,15 +3297,28 @@ function* generarCeldaGen(cx,cy){
       desierto:'cactus',nieve:'pinoNieve',volcan:'arbolQuemado',sabana:'acacia',
       bambu:'bambu',manglar:'arbolManglar',pantano:'arbolManglar',montana:'pino',
       glaciar:'pinoNieve',tundra:'pinoNieve',canon:'cactus',isla_volcanica:'arbolQuemado'};
-    const puntos=[[0.18,0.24],[0.52,0.18],[0.84,0.30],[0.28,0.58],[0.66,0.62],[0.16,0.86],[0.86,0.84]];
+    const puntos=[[0.18,0.24],[0.52,0.18],[0.84,0.30],[0.28,0.58],[0.66,0.62],[0.16,0.86],[0.86,0.84],[0.44,0.88]];
     let puestosCelda=0;
     for(const [fx,fy] of puntos){
-      if(puestosCelda>=5)break;
+      if(puestosCelda>=6)break;
       const x=cx*CELDA+fx*CELDA+(rnd()-0.5)*70, y=cy*CELDA+fy*CELDA+(rnd()-0.5)*70;
       const b=biomaEn(x,y), tipo=TIPO_CELDA[b];
       if(!tipo||esAgua(x,y)||esCamino(x,y)||esPuente(x,y)||esRampa(x,y))continue;
       if(ENTRADAS_CUEVA.some(e=>Math.hypot(e.x-x,e.y-y)<110))continue;
       celda.decor.push({tipo,x,y,s:1.0+rnd()*0.45,b,garantizado:true}); puestosCelda++;
+    }
+  }
+  // Renuevos chicos de la segunda hoja: decor sin colision, en su bioma
+  {
+    const BIOMAS_RENUEVO=['selva','bosque','pradera','playa','desierto','nieve',
+      'volcan','sabana','bambu','manglar','pantano','montana','glaciar','tundra',
+      'canon','isla_volcanica'];
+    for (let k=0;k<3;k++){
+      const x=cx*CELDA+50+rnd()*(CELDA-100), y=cy*CELDA+50+rnd()*(CELDA-100);
+      const b=biomaEn(x,y);
+      if (!BIOMAS_RENUEVO.includes(b)||esAgua(x,y)||esCamino(x,y)||esPuente(x,y)||esRampa(x,y)) continue;
+      if (ENTORNOS.some(e=>Math.hypot(e.x-x,e.y-y)<110)) continue;
+      celda.decor.push({tipo:'renuevo',x,y,s:0.85+rnd()*0.4,b});
     }
   }
   // Parche de hierba alta (se mueve al pasar, como en GBA)
@@ -3461,7 +3475,8 @@ function* generarCeldaGen(cx,cy){
     cactus:['desierto','canon'], pinoNieve:['nieve','tundra','glaciar'],
     arbolQuemado:['volcan','isla_volcanica'], roca:['volcan','isla_volcanica'],
     lava:['volcan','isla_volcanica'], acacia:['sabana'], bambu:['bambu'],
-    arbolManglar:['manglar','pantano'], acantilado:['canon','nieve','volcan','desierto'],
+    arbolManglar:['manglar','pantano'],
+    renuevo:['selva','bosque','pradera','playa','desierto','nieve','volcan','sabana','bambu','manglar','pantano','montana','glaciar','tundra','canon','isla_volcanica'], acantilado:['canon','nieve','volcan','desierto'],
     cristalHielo:['glaciar','nieve','tundra'],
     piedra:['pradera','bosque','selva','sabana','bambu','manglar','playa',
             'desierto','canon','nieve','tundra','glaciar','volcan',
@@ -3479,7 +3494,7 @@ function* generarCeldaGen(cx,cy){
   const DECOR_AGUA = ['coralDecor','coralChicoDecor','rocaMarDecor','algaDecor',
     'nenufar','junco','hieloFlotante','brilloAgua','burbujaLodo','grietaHielo'];
   const MARGEN_DECOR = {arbolSelva:44,pino:44,arbol:44,pinoNieve:44,acacia:44,
-    bambu:40,arbolQuemado:42,cactus:34,roca:38,acantilado:46,palmera:12,
+    bambu:40,arbolQuemado:42,cactus:34,renuevo:20,roca:38,acantilado:46,palmera:12,
     arbolManglar:16,arbusto:26,tronco:28,piedra:26,rocaMusgo:26};
   // Filtro de terrenos: cada elemento solo donde va. Nada en agua,
   // puentes, caminos, bocas de cueva, bordes de acantilado ni
@@ -3530,7 +3545,7 @@ function* generarCeldaGen(cx,cy){
     if (esRampa(d.x, d.y)) return false; // la rampa/escalones libres
     const altD = alturaEn(d.x, d.y);
     const VEGETACION = ['arbolSelva','arbol','acacia','bambu','palmera',
-      'arbolManglar','arbusto','flor','flores','helecho','hierbaAlta','pasto'];
+      'arbolManglar','renuevo','arbusto','flor','flores','helecho','hierbaAlta','pasto'];
     if (altD>=3 && VEGETACION.includes(d.tipo)) return false; // arriba roca/nieve
     if (altD>=2 && ['flor','flores','helecho','hierbaAlta'].includes(d.tipo))
       return false; // en la montaña solo pinos y rocas
@@ -12449,88 +12464,35 @@ function dibujarMapaPixel(mapa,paleta,s,x0,y0,celda){
   }
   ctx.drawImage(img, x0, y0);
 }
-const COPA_ARBOL = [
-'......gggg......',
-'....ggGGGGgg....',
-'..ggGGllllGGgg..',
-'.gGGlLLLLllGGg..',
-'.gGLLLLLLLLlgG..',
-'gGGLLLllLLLLGGg.',
-'gGLLLLLLLlLGGgg.',
-'gGgLLLLLLLLgGGg.',
-'.gGGgLLLLgGGGg..',
-'.ggGGGGGGGGGg...',
-'..gggGGGGGgg....',
-'....gggggg......'];
-const COPA_SELVA = [
-'.....gggg.......',
-'...ggGGGGgg.....',
-'.ggGGllllGGggg..',
-'gGGlLLLLllGGGGg.',
-'gGLLLLLLLLlgGgg.',
-'GGGLLLllLLLLGGGg',
-'GGgLLLLLLlLGGGGg',
-'gGGgLLLLLLgGGGg.',
-'.gGGGgLLgGGGGg..',
-'.ggGGGGGGGGGg...',
-'..gggGGGGGgg....',
-'....gggggg......'];
-const PINO_PIXEL = [
-'.......g........',
-'......gGg.......',
-'.....gGLGg......',
-'....gGLLLGg.....',
-'...ggGLLLGgg....',
-'.....gGLGg......',
-'....gGLLLGg.....',
-'...gGLLLLLGg....',
-'..ggGLLLLLGgg...',
-'....gGLLLGg.....',
-'...gGLLLLLGg....',
-'..gGLLLLLLLGg...',
-'.ggGLLLLLLLGgg..',
-'..ggggggggggg...'];
-const CACTUS_PIXEL = [
-'......ff......',
-'.....fFFf.....',
-'.....gggg.....',
-'.gg..gGGg..gg.',
-'.gGg.gGLGg.gGg',
-'.gGg.gGLGg.gGg',
-'.gGggGLGgggGg.',
-'..gggGLGggg...',
-'.....gGLGg....',
-'.....gGLGg....',
-'.....gGLGg....',
-'.....gggg.....'];
 // ---- 🌳 Árboles generados con IA (pixel-art, atlas propio) ----
 // 12 árboles hechos con IA para Pepeno: frondoso, pino, palmera, selva,
 // bambú, cactus, acacia, manglar, quemado, fruta, anciano y pino de nieve.
 const ARBOLES_IA_ATLAS = window.__ARBOLES_IA_ATLAS || "";;
 const ARBOLES_IA_IMG = (typeof Image !== 'undefined')
   ? Object.assign(new Image(), {src: ARBOLES_IA_ATLAS}) : null;
-const ARBOLES_IA_META = {acacia:[0,0,84,120],anciano:[1,0,93,120],bambu:[2,0,90,120],cactus:[3,0,95,120],frondoso:[4,0,90,120],frondosoBosque:[5,0,89,120],frondosoClaro:[6,0,101,120],fruta:[7,0,95,120],lamArbusto0:[0,1,95,120],lamArbusto1:[1,1,120,119],lamDorado0:[2,1,84,120],lamDorado1:[3,1,87,120],lamFrondoso0:[4,1,90,120],lamFrondoso1:[5,1,101,120],lamFrondoso2:[6,1,92,120],lamFrondoso3:[7,1,87,120],lamFrondoso4:[0,2,97,120],lamFrondoso5:[1,2,109,120],lamFrondoso6:[2,2,104,120],lamFrondoso7:[3,2,93,120],lamFruta0:[4,2,95,120],lamFruta1:[5,2,120,119],lamNevado0:[6,2,93,120],lamNevado1:[7,2,97,120],lamNevado2:[0,3,85,120],lamPalmera0:[1,3,85,120],lamPino0:[2,3,90,120],lamPino1:[3,3,89,120],lamPino2:[4,3,89,120],lamPino3:[5,3,89,120],lamSelva0:[6,3,89,120],lamSelva1:[7,3,98,120],lamSelva2:[0,4,108,120],manglar:[1,4,80,120],manglar1:[0,5,102,120],manglar2:[1,5,110,120],palmera:[2,4,85,120],pino:[3,4,90,120],pinoNieve:[4,4,93,120],quemado:[5,4,90,120],selva:[6,4,89,120]};
+const ARBOLES_IA_META = {"g0":[0,0,122,160],"g1":[1,0,128,157],"g2":[2,0,123,160],"g3":[3,0,119,160],"g4":[4,0,124,160],"g5":[5,0,116,160],"g6":[6,0,118,160],"g7":[7,0,116,160],"g8":[0,1,128,156],"g9":[1,1,128,148],"g10":[2,1,128,155],"g11":[3,1,113,160],"g12":[4,1,122,160],"g13":[5,1,124,160],"g14":[6,1,128,142],"g15":[7,1,125,160],"g16":[0,2,128,151],"g17":[1,2,126,160],"g18":[2,2,127,160],"g19":[3,2,117,160],"g20":[4,2,128,149],"g21":[5,2,128,146],"g22":[6,2,124,160],"genBambu":[7,2,105,160],"genCactus":[0,3,103,160],"genManglar":[1,3,121,160],"genQuemado":[2,3,123,160],"c0":[3,3,128,146],"c1":[4,3,128,136],"c2":[5,3,128,148],"c3":[6,3,128,155],"c4":[7,3,128,159],"c5":[0,4,128,156],"c6":[1,4,124,160],"c7":[2,4,128,155],"c8":[3,4,128,138],"c9":[4,4,128,153],"c10":[5,4,115,160],"c11":[6,4,117,160],"c12":[7,4,128,124],"c13":[0,5,128,157],"c14":[1,5,128,133],"c15":[2,5,128,150],"c16":[3,5,128,126],"c17":[4,5,122,160],"c18":[5,5,128,139],"c19":[6,5,128,150],"c20":[7,5,128,136],"c21":[0,6,128,152],"c22":[1,6,128,154]};
 // Qué sprite IA usa cada decor según bioma/posición (variantes por hash)
 function spriteArbolIA(d){
-  // 🌳 Solo árboles de la plantilla limpia de Pepeno; fuera los viejos.
+  // Arboles nuevos de las hojas de Pepeno (grandes) + generados al
+  // mismo estilo para cactus/bambu/manglar/quemado. Fuera los viejos.
   const h = Math.abs(Math.sin(d.x*12.9898 + d.y*78.233) * 43758.5453) % 1;
   const elige = lista => lista[Math.floor(h * lista.length) % lista.length];
   switch (d.tipo){
-    case 'arbol': return 'frondoso';
-    case 'arbolSelva': return 'selva';
-    case 'arbolManglar': return elige(['manglar','manglar1','manglar2']);
-    case 'arbolQuemado': return 'quemado';
-    case 'pino': return 'pino';
-    case 'pinoNieve': return 'pinoNieve';
-    case 'palmera': return 'palmera';
-    case 'cactus': return 'cactus';
-    case 'acacia': return 'acacia';
-    case 'bambu': return 'bambu';
-    case 'arbustoBaya': return null; // arbustos: plantilla de Pepeno
+    case 'arbol': return elige(['g0','g5','g7','g9','g22','g20','g21']);
+    case 'arbolSelva': return elige(['g12','g13','g14','g4']);
+    case 'arbolManglar': return d.b==='pantano'
+      ? elige(['g12','g13','g14']) : 'genManglar';
+    case 'arbolQuemado': return 'genQuemado';
+    case 'pino': return elige(['g1','g2','g3','g6','g8','g10']);
+    case 'pinoNieve': return elige(['g15','g16','g17']);
+    case 'palmera': return 'g11';
+    case 'cactus': return 'genCactus';
+    case 'acacia': return elige(['g18','g19']);
+    case 'bambu': return 'genBambu';
     default: return null;
   }
 }
-const ALTO_ARBOL_IA = {acacia:120,anciano:128,bambu:118,cactus:92,frondoso:118,frondosoBosque:118,frondosoClaro:118,fruta:118,lamArbusto0:56,lamArbusto1:56,lamDorado0:118,lamDorado1:118,lamFrondoso0:118,lamFrondoso1:118,lamFrondoso2:118,lamFrondoso3:118,lamFrondoso4:118,lamFrondoso5:118,lamFrondoso6:118,lamFrondoso7:118,lamFruta0:118,lamFruta1:118,lamNevado0:118,lamNevado1:118,lamNevado2:118,lamPalmera0:122,lamPino0:118,lamPino1:118,lamPino2:118,lamPino3:118,lamSelva0:122,lamSelva1:122,lamSelva2:122,manglar:112,manglar1:124,manglar2:138,palmera:122,pino:118,pinoNieve:118,quemado:118,selva:122};
+const ALTO_ARBOL_IA = {genCactus:112,genBambu:134,genManglar:132,genQuemado:124,g11:128};
 // Dibuja el árbol IA con sombra de contacto; devuelve false si el atlas
 // aún no cargó (se usa el dibujo por código de respaldo).
 function dibujarArbolIA(d, s){
@@ -12538,7 +12500,7 @@ function dibujarArbolIA(d, s){
   if (!nombre || !ARBOLES_IA_IMG || !ARBOLES_IA_IMG.complete ||
       !ARBOLES_IA_IMG.naturalWidth) return false;
   const m = ARBOLES_IA_META[nombre];
-  const alto = Math.max(86, ALTO_ARBOL_IA[nombre] * s * 0.96); // árbol de verdad, no arbusto
+  const alto = Math.max(92, (ALTO_ARBOL_IA[nombre]||126) * s * 0.98); // arbol grande de verdad
   const ancho = alto * m[2] / m[3];
   const claveArbol = Math.round(d.x)+','+Math.round(d.y);
   const golpeHace = performance.now() -
@@ -12547,7 +12509,7 @@ function dibujarArbolIA(d, s){
     ? Math.sin(golpeHace*0.045) * 5 * s * (1-golpeHace/650) : 0;
   const bal = Math.sin(performance.now()*0.0016 + d.x*0.03 + d.y*0.02) * 1.6 * s
     + sacudidaArbol;
-  if (!nombre.startsWith('manglar')){
+  if (nombre!=='genManglar'){
     ctx.fillStyle = 'rgba(0,0,0,.22)';
     ctx.beginPath(); ctx.ellipse(5*s, 4*s, ancho*0.40, 12*s, 0, 0, 6.29); ctx.fill();
   }
@@ -12560,8 +12522,8 @@ function dibujarArbolIA(d, s){
   ctx.save();
   if (volteado) ctx.scale(-1,1);
   if (danoA > 0) ctx.rotate(danoA * 0.14); // se inclina al golpearlo
-  const hundido = nombre.startsWith('manglar') ? alto*0.17 : 0;
-  ctx.drawImage(spriteIA(ARBOLES_IA_IMG, m[0]*128 + (128-m[2])/2, m[1]*128 + (128-m[3]),
+  const hundido = nombre==='genManglar' ? alto*0.10 : 0;
+  ctx.drawImage(spriteIA(ARBOLES_IA_IMG, m[0]*132 + (132-m[2])/2, m[1]*164 + (164-m[3]),
                 m[2], m[3], ancho, alto), -ancho/2 + bal, -alto + hundido, ancho, alto);
   ctx.restore();
   // manglar: hundido sin círculo debajo
@@ -12693,24 +12655,27 @@ function dibujarArbustoPepeno(o, x, y, ancho){
 // recortados sin fondo gris ni piso. Al derribar un árbol, su retoño
 // vuelve a crecer en el mismo lugar o en otro cercano del mismo bioma,
 // por etapas retoño -> joven -> adulto (la fruta llega al final).
-const RETONOS_PEPENO_ATLAS = window.__RETONOS_PEPENO_ATLAS || "";;
-const RETONOS_PEPENO_IMG = (typeof Image !== 'undefined')
-  ? Object.assign(new Image(), {src: RETONOS_PEPENO_ATLAS}) : null;
-const RETONOS_PEPENO_META = {retFrondoso0:[0,0,76,88],retFrondoso1:[1,0,82,88],retFrondoso2:[2,0,71,88],retFrondoso3:[3,0,73,88],retFrondoso4:[4,0,82,88],retFrondoso5:[5,0,75,88],retFrondoso6:[6,0,64,88],retFrondoso7:[7,0,74,88],retPino0:[0,1,73,88],retPino1:[1,1,72,88],retPino2:[2,1,66,88],retPino3:[3,1,71,88],retPalmera0:[4,1,64,88],retSelva0:[5,1,88,85],retSelva1:[6,1,72,88],retSelva2:[7,1,85,88],retNevado0:[0,2,75,88],retNevado1:[1,2,88,88],retNevado2:[2,2,66,88],retDorado0:[3,2,76,88],retDorado1:[4,2,69,88],retFruta0:[5,2,83,88],retFruta1:[6,2,75,88]};
+// Renuevos chicos de la segunda hoja de Pepeno, en el atlas nuevo.
 function retonoDeArbol(d){
   const h = Math.abs(Math.sin(d.x*12.9898 + d.y*78.233) * 43758.5453) % 1;
   const elige = lista => lista[Math.floor(h * lista.length) % lista.length];
+  const porBioma = {pradera:['c0','c5','c7','c9','c22','c20','c21'],
+    bosque:['c1','c2','c3','c6','c8','c10'],montana:['c1','c2','c3','c6','c8','c10'],
+    selva:['c12','c13','c14','c4'],pantano:['c12','c13','c14'],
+    manglar:['c12','c13'],playa:['c11'],nieve:['c15','c16','c17'],
+    tundra:['c15','c16','c17'],glaciar:['c15','c16','c17'],
+    sabana:['c18','c19'],desierto:['c18'],canon:['c18'],
+    bambu:['c0','c8'],volcan:['c18'],isla_volcanica:['c11']};
+  if (d.tipo==='renuevo') return elige(porBioma[d.b]||porBioma.pradera);
   switch (d.tipo){
-    case 'pino': return elige(['retPino0','retPino1','retPino2','retPino3']);
-    case 'pinoNieve': return elige(['retNevado0','retNevado1','retNevado2']);
-    case 'palmera': return 'retPalmera0';
-    case 'arbolSelva': case 'arbolManglar':
-      return elige(['retSelva0','retSelva1','retSelva2']);
-    case 'acacia': case 'cactus': case 'arbolQuemado':
-      return elige(['retDorado0','retDorado1']);
-    default:
-      return elige(['retFrondoso0','retFrondoso1','retFrondoso2','retFrondoso3',
-                    'retFrondoso4','retFrondoso5','retFrondoso6','retFrondoso7']);
+    case 'pino': return elige(porBioma.bosque);
+    case 'pinoNieve': return elige(porBioma.nieve);
+    case 'palmera': return 'c11';
+    case 'arbolSelva': case 'arbolManglar': return elige(porBioma.selva);
+    case 'acacia': return elige(porBioma.sabana);
+    case 'cactus': case 'arbolQuemado': return 'c18';
+    case 'bambu': return 'c0';
+    default: return elige(porBioma.pradera);
   }
 }
 // Dónde rebrota: unos en el mismo tocón, otros la semilla cae cerca
@@ -12749,17 +12714,17 @@ function etapaArbol(d){
 }
 function dibujarRetono(d, x, y, alto){
   const nombre = retonoDeArbol(d);
-  const m = RETONOS_PEPENO_META[nombre];
-  if (!m || !RETONOS_PEPENO_IMG || !RETONOS_PEPENO_IMG.complete ||
-      !RETONOS_PEPENO_IMG.naturalWidth) return false;
+  const m = ARBOLES_IA_META[nombre];
+  if (!m || !ARBOLES_IA_IMG || !ARBOLES_IA_IMG.complete ||
+      !ARBOLES_IA_IMG.naturalWidth) return false;
   const ancho = alto * m[2] / m[3];
   const bal = Math.sin(performance.now()*0.0024 + d.x*0.04 + d.y*0.03) * 1.6;
   ctx.fillStyle = 'rgba(0,0,0,.20)';
   ctx.beginPath(); ctx.ellipse(x+3, y+3, ancho*0.40, ancho*0.12, 0, 0, 6.29); ctx.fill();
   const prev = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality='high';
-  ctx.drawImage(spriteIA(RETONOS_PEPENO_IMG, m[0]*96 + (96-m[2])/2,
-                m[1]*96 + (96-m[3]), m[2], m[3], ancho, alto),
+  ctx.drawImage(spriteIA(ARBOLES_IA_IMG, m[0]*132 + (132-m[2])/2,
+                m[1]*164 + (164-m[3]), m[2], m[3], ancho, alto),
                 x - ancho/2 + bal, y - alto, ancho, alto);
   ctx.imageSmoothingEnabled = prev;
   return true;
@@ -13468,6 +13433,7 @@ function dibujarDecor(d, camX, camY){
   if (typeof etapaArbol==='function' && etapaArbol(d)==='joven' &&
       escalaArbol(d) < 0.80 && dibujarRetono(d, 0, 2*s, 96*s)){
     ctx.restore(); return; }
+  if (d.tipo==='renuevo' && dibujarRetono(d, 0, 2*s, 62*s)){ ctx.restore(); return; }
   if (dibujarArbolIA(d, s)){ ctx.restore(); return; }
   if (['arbol','arbolSelva','arbolManglar','arbolQuemado','pino','pinoNieve',
        'palmera','cactus','acacia','bambu'].includes(d.tipo)){
@@ -13548,59 +13514,6 @@ function dibujarDecor(d, camX, camY){
     for (const [dx,dy] of [[-6,-14],[2,-14],[-2,-18],[-2,-10]])
       ctx.fillRect(dx,dy,5,5);
     ctx.fillStyle='#fff3a0'; ctx.fillRect(-2,-14,4,4);
-  } else if (d.tipo==='arbol'||d.tipo==='arbolSelva'){
-    // Copa pixel-art en bloques (estética Reloaded), tronco con vetas
-    ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(4,4,36*s,11*s,0,0,6.29); ctx.fill();
-    ctx.fillStyle='#5d4028'; ctx.fillRect(-7*s,-42*s,14*s,42*s);
-    ctx.fillStyle='#8a6238'; ctx.fillRect(-7*s,-42*s,5*s,42*s);
-    ctx.fillStyle='#4a3220';
-    ctx.fillRect(-2*s,-34*s,3*s,10*s); ctx.fillRect(2*s,-20*s,3*s,12*s);
-    ctx.fillRect(-14*s,-46*s,9*s,5*s); ctx.fillRect(6*s,-48*s,9*s,5*s); // ramas
-    const paleta = d.tipo==='arbolSelva'
-      ? {g:'#0f4a20',G:'#1e7a34',l:'#2fae4e',L:'#57c96a'}
-      : {g:'#145c26',G:'#2fae4e',l:'#4cc95e',L:'#8fe08a'};
-    dibujarMapaPixel(d.tipo==='arbolSelva'?COPA_SELVA:COPA_ARBOL,
-                     paleta,s,-34*s,-104*s,4.4);
-    if (d.tipo==='arbolSelva'){ // liana pixel colgando
-      ctx.fillStyle='#2a7a33';
-      for (let i=0;i<6;i++) ctx.fillRect((-30+((i%2)?3:-1))*s,(-62+i*9)*s,3.4*s,9*s);
-      ctx.fillStyle='#57c96a'; ctx.fillRect(-33*s,-40*s,7*s,4*s); }
-  } else if (d.tipo==='pino'||d.tipo==='pinoNieve'){
-    ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(4,4,26*s,9*s,0,0,6.29); ctx.fill();
-    ctx.fillStyle='#5d4028'; ctx.fillRect(-5*s,-30*s,10*s,30*s);
-    ctx.fillStyle='#8a6238'; ctx.fillRect(-5*s,-30*s,4*s,30*s);
-    const palPino = d.tipo==='pinoNieve'
-      ? {g:'#1f5c2e',G:'#2a7040',L:'#eaf6ff'}
-      : {g:'#14401f',G:'#1f5c2e',L:'#35824c'};
-    dibujarMapaPixel(PINO_PIXEL,palPino,s,-34*s,-100*s,4.4);
-    if (d.tipo==='pinoNieve'){ ctx.fillStyle='#ffffff';
-      ctx.fillRect(-8*s,-66*s,16*s,4*s); ctx.fillRect(-14*s,-40*s,28*s,4*s); }
-  } else if (d.tipo==='palmera'){
-    // Tronco curvo en bloques y frondas pixel-art escalonadas
-    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(4,3,24*s,8*s,0,0,6.29); ctx.fill();
-    for (let i=0;i<7;i++){
-      const tx2 = Math.round(i*i*0.55)*s, ty2 = -i*10*s;
-      ctx.fillStyle = i%2 ? '#8a6a42' : '#a37f57';
-      ctx.fillRect(tx2-4*s,ty2-10*s,9*s,10*s);
-    }
-    const cxP=26*s, cyP=-70*s;
-    for (let i=0;i<7;i++){
-      const a = -2.9 + i*0.52, largo = 13;
-      for (let seg=0;seg<largo;seg++){
-        const t=seg/largo;
-        const fx = cxP + Math.cos(a)*seg*4.6*s;
-        const fy = cyP + Math.sin(a)*seg*3.4*s + t*t*26*s;
-        ctx.fillStyle = seg%3===0 ? '#57c96a' : '#2e9e4f';
-        ctx.fillRect(fx-2.4*s,fy-2*s,5*s,4*s);
-      }
-    }
-    ctx.fillStyle='#6e5236';
-    ctx.fillRect(cxP-8*s,cyP+2*s,8*s,8*s); ctx.fillRect(cxP+2*s,cyP+4*s,8*s,8*s);
-  } else if (d.tipo==='cactus'){
-    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(4,3,20*s,7*s,0,0,6.29); ctx.fill();
-    dibujarMapaPixel(CACTUS_PIXEL,
-      {g:'#1f6b4a',G:'#2e9e6b',L:'#57c98a',f:'#ff7eb6',F:'#ffd93d'},
-      s,-28*s,-62*s,4.2);
   } else if (d.tipo==='roca'){
     ctx.fillStyle='#7d746c'; ctx.beginPath();
     ctx.moveTo(-26*s,0); ctx.lineTo(-16*s,-24*s); ctx.lineTo(6*s,-32*s);
@@ -13608,31 +13521,6 @@ function dibujarDecor(d, camX, camY){
     ctx.fillStyle='#968b82'; ctx.beginPath();
     ctx.moveTo(-16*s,-24*s); ctx.lineTo(6*s,-32*s); ctx.lineTo(10*s,-10*s); ctx.lineTo(-8*s,-6*s);
     ctx.closePath(); ctx.fill();
-  } else if (d.tipo==='acacia'){
-    // Acacia de sabana: tronco torcido y copa plana como paraguas
-    ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(4,4,40*s,10*s,0,0,6.29); ctx.fill();
-    ctx.strokeStyle='#5d4028'; ctx.lineWidth=7*s; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(-4*s,-30*s,2*s,-52*s); ctx.stroke();
-    ctx.lineWidth=4.5*s; ctx.beginPath();
-    ctx.moveTo(0,-38*s); ctx.lineTo(-26*s,-58*s);
-    ctx.moveTo(1*s,-44*s); ctx.lineTo(28*s,-60*s); ctx.stroke(); ctx.lineCap='butt';
-    ctx.fillStyle='#7a9a34'; ctx.beginPath(); ctx.ellipse(0,-64*s,52*s,13*s,0,0,6.29); ctx.fill();
-    ctx.fillStyle='#93b544'; ctx.beginPath(); ctx.ellipse(-8*s,-70*s,38*s,10*s,0,0,6.29); ctx.fill();
-    ctx.fillStyle='#a8c95e'; ctx.beginPath(); ctx.ellipse(10*s,-74*s,24*s,7*s,0,0,6.29); ctx.fill();
-  } else if (d.tipo==='bambu'){
-    // Grupo de tallos de bambú con nudos y hojas
-    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(3,4,26*s,8*s,0,0,6.29); ctx.fill();
-    const balB = Math.sin(performance.now()*0.003 + d.x*0.04)*2;
-    for (let i=-2;i<=2;i++){
-      const bx=i*9*s, alto=(74-Math.abs(i)*9)*s;
-      ctx.fillStyle = i%2 ? '#3e9e4f' : '#57b85e';
-      ctx.fillRect(bx-3*s,-alto,6*s,alto);
-      ctx.fillStyle='#2e7d3c';
-      for (let n=1;n<5;n++) ctx.fillRect(bx-3.6*s,-alto*n/5,7.2*s,2.6*s);
-      ctx.fillStyle='#8fe08a';
-      for (let h2=0;h2<3;h2++)
-        ctx.fillRect(bx+(h2%2?3:-13)*s+balB, -alto+8*s+h2*12*s, 11*s, 3.4*s);
-    }
   } else if (d.tipo==='coralDecor'){
     // Coral ramificado rosado/naranja bajo el agua bajita
     const balC = Math.sin(performance.now()*0.004 + d.x*0.05)*1.6;
