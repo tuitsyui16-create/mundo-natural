@@ -388,25 +388,25 @@
  <div id="cargaTip"> Sembrando el mundo…</div>
 </div>
 <!-- Sprites en archivos hermanos por el límite de subida de GitHub (el juego es el mismo) -->
-<script>window.__spritesFaltantes=[];function __spriteFalto(n){window.__spritesFaltantes.push(n);}</script>
-<script src="datos_extra.js?v=arboles-nuevos"></script>
-<script src="datos_extra2.js?v=manglar2"></script>
-<script src="datos_extra3.js?v=arboles-nuevos"></script>
-<script src="datos_extra4.js?v=manglar2"></script>
-<script src="datos_extra5.js?v=manglar2"></script>
-<script src="datos_extra6.js?v=manglar2"></script>
-<script src="datos_extra7.js?v=mas-cosas"></script>
-<script src="datos_extra8.js?v=arboles-nuevos"></script>
-<script src="datos_sprites_1.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
-<script src="datos_sprites_2.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
-<script src="datos_sprites_3.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
-<script src="datos_sprites_4.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_4.js')"></script>
-<script src="datos_sprites_5.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_5.js')"></script>
-<script src="datos_sprites_6.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_6.js')"></script>
-<script src="datos_sprites_7.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_7.js')"></script>
-<script src="datos_sprites_8.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_8.js')"></script>
-<script src="datos_sprites_9.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_9.js')"></script>
-<script src="datos_sprites_10.js?v=sprites988" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_10.js')"></script>
+<script>window.__spritesFaltantes=[];window.__datosFaltantes=[];function __spriteFalto(n){window.__spritesFaltantes.push(n);}function __datoFalto(n){window.__datosFaltantes.push(n);}</script>
+<script src="datos_extra.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra.js')"></script>
+<script src="datos_extra2.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra2.js')"></script>
+<script src="datos_extra3.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra3.js')"></script>
+<script src="datos_extra4.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra4.js')"></script>
+<script src="datos_extra5.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra5.js')"></script>
+<script src="datos_extra6.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra6.js')"></script>
+<script src="datos_extra7.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra7.js')"></script>
+<script src="datos_extra8.js?v=arboles-sprites-raiz" onerror="__datoFalto('datos_extra8.js')"></script>
+<script src="datos_sprites_1.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_1.js')"></script>
+<script src="datos_sprites_2.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_2.js')"></script>
+<script src="datos_sprites_3.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_3.js')"></script>
+<script src="datos_sprites_4.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_4.js')"></script>
+<script src="datos_sprites_5.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_5.js')"></script>
+<script src="datos_sprites_6.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_6.js')"></script>
+<script src="datos_sprites_7.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_7.js')"></script>
+<script src="datos_sprites_8.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_8.js')"></script>
+<script src="datos_sprites_9.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_9.js')"></script>
+<script src="datos_sprites_10.js?v=arboles-sprites-raiz" onload="window.__cargaSprite&&__cargaSprite()" onerror="__spriteFalto('datos_sprites_10.js')"></script>
 <script>
 (function(){
   var pct=3, sprites=0;
@@ -694,7 +694,8 @@ function textoLinea(id){
 let DATOS = null;              // datos por especie (expandidos al cargar)
 let especieJugador = 1;        // Bulbasaur por defecto
 const POOLS = {};              // bioma de la base -> [ids]
-const cacheHojas = new Map();  // id -> {img, listo, uso}
+const cacheHojas = new Map();
+let _miniReintentos = 0, _miniUltimoIntento = -9999, _spritesPedidoEn = -99999;  // id -> {img, listo, uso}
 const MAX_HOJAS_CACHE = 90;
 let imgMiniaturas = null;
 const ALF91 = Array.from({length:94},(_,i)=>i+33).filter(c=>![34,60,92].includes(c)).map(c=>String.fromCharCode(c)).join('');
@@ -761,19 +762,38 @@ cargarDatosPokemon();
 
 // Si falta algún datos_sprites_*.js, aviso amable sin romper el juego:
 // los Pokémon sin hoja se dibujan con su miniatura real, nunca '?'.
+function _faltanDatosClave(){
+  const faltan = (window.__spritesFaltantes || [])
+    .concat(window.__datosFaltantes || []);
+  const hojas = Object.keys(window.HOJAS_EMBEBIDAS || {}).length;
+  if (!window.__ARBOLES_IA_ATLAS) faltan.push('datos_extra8.js (árboles)');
+  if (!window.MINIATURAS_EMBEBIDAS) faltan.push('datos_sprites_1.js (miniaturas)');
+  if (hojas < 988) faltan.push('hojas Pokémon ' + hojas + '/988');
+  return faltan;
+}
+(function reintentarDatosFaltantes(){
+  const faltan = _faltanDatosClave();
+  if (!faltan.length) return;
+  let ya = false;
+  try { ya = sessionStorage.getItem('mnReintentoDatos') === 'arboles-sprites-raiz'; } catch(e){}
+  if (ya || (typeof location !== 'undefined' && /[?&]r=1/.test(location.search))) return; // ya se reintentó: no ciclar
+  try { sessionStorage.setItem('mnReintentoDatos', 'arboles-sprites-raiz'); } catch(e){}
+  if (typeof location === 'undefined') return;
+  const sep = location.search ? '&' : '?';
+  location.replace(location.pathname + location.search + sep + 'r=1');
+})();
 (function avisarSpritesFaltantes(){
-  const faltan = window.__spritesFaltantes || [];
-  const cargadas = Object.keys(HOJAS_EMBEBIDAS).length;
+  const faltan = _faltanDatosClave();
+  const cargadas = Object.keys(window.HOJAS_EMBEBIDAS || {}).length;
   if (!faltan.length && cargadas >= 988) return;
   const d = document.createElement('div');
   d.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);' +
     'z-index:9999;max-width:92vw;background:rgba(20,40,16,.94);color:#fff;' +
     'border:2px solid #ffd54a;border-radius:12px;padding:10px 14px;' +
     'font:14px system-ui,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.5)';
-  d.textContent = '⚠️ Faltan archivos de sprites' +
+  d.textContent = '⚠️ Faltan archivos del juego' +
     (faltan.length ? ' (' + faltan.join(', ') + ')' : '') +
-    ': algunos Pokémon se verán con su miniatura. Sube todos los ' +
-    'datos_sprites_*.js junto al index.html. Toca para cerrar.';
+    ': revisa tu internet y recarga. Toca para cerrar.';
   d.onclick = () => d.remove();
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 12000);
@@ -1352,7 +1372,8 @@ function cargarHoja(id){
     return h;
   }
   const info = infoEspecie(id);
-  if (!info || !HOJAS_EMBEBIDAS[id]) return null;
+  const hojasVivas = window.HOJAS_EMBEBIDAS || HOJAS_EMBEBIDAS;
+  if (!info || !hojasVivas[id]){ _pedirSpritesFaltantes(); return null; }
   const img = new Image();
   h = {img, listo:false, uso:performance.now(), intentos:0, url:null};
   const intentar = ()=>{
@@ -1360,7 +1381,7 @@ function cargarHoja(id){
     try {
       if (h.url) URL.revokeObjectURL(h.url);
       h.url = URL.createObjectURL(new Blob(
-        [decodificar91(HOJAS_EMBEBIDAS[id])],{type:'image/webp'}));
+        [decodificar91((window.HOJAS_EMBEBIDAS || HOJAS_EMBEBIDAS)[id])],{type:'image/webp'}));
       img.src = h.url; // decodifica solo ahora
     } catch(e){ if (h.intentos < 3) setTimeout(intentar, 400); }
   };
@@ -1385,9 +1406,39 @@ function cargarHoja(id){
 }
 // Miniatura real de la especie (atlas de 988) como respaldo mientras
 // carga su hoja PMD o si un archivo de sprites no llegó: nunca '?'.
+function _pedirSpritesFaltantes(){
+  const ahora = performance.now();
+  if (ahora - _spritesPedidoEn < 8000) return;
+  _spritesPedidoEn = ahora;
+  if (typeof document === 'undefined') return;
+  // Pedir fresco lo que falte: miniaturas (sprites_1) y hojas (<988)
+  const hojas = Object.keys(window.HOJAS_EMBEBIDAS || {}).length;
+  const pedir = [];
+  if (!window.MINIATURAS_EMBEBIDAS) pedir.push('datos_sprites_1.js');
+  else if (hojas < 988)
+    for (let i = 1; i <= 10; i++) pedir.push('datos_sprites_' + i + '.js');
+  for (const f of pedir){
+    const sc = document.createElement('script');
+    sc.src = f + '?v=arboles-sprites-raiz&r=' + Date.now();
+    (document.head||document.body).appendChild(sc);
+  }
+}
 function dibujarMiniaturaEspecie(id,x,y,alto){
-  if (!DATOS || !DATOS.mini || !imgMiniaturas ||
-      !imgMiniaturas.complete || !imgMiniaturas.naturalWidth) return false;
+  if (!DATOS || !DATOS.mini) return false;
+  if (!imgMiniaturas || !imgMiniaturas.complete ||
+      !imgMiniaturas.naturalWidth){
+    const ahora = performance.now();
+    if (ahora - _miniUltimoIntento >= 1200 && _miniReintentos < 8){
+      _miniUltimoIntento = ahora; _miniReintentos++;
+      const src = window.MINIATURAS_EMBEBIDAS || MINIATURAS_EMBEBIDAS;
+      if (src){
+        imgMiniaturas = new Image();
+        imgMiniaturas.src = 'data:image/webp;base64,' + src;
+      } else _pedirSpritesFaltantes();
+    }
+    if (!imgMiniaturas || !imgMiniaturas.complete ||
+        !imgMiniaturas.naturalWidth) return false;
+  }
   const i = DATOS.mini.orden.indexOf(+id);
   if (i < 0) return false;
   const celda = DATOS.mini.celda, cols = DATOS.mini.cols;
@@ -1549,6 +1600,16 @@ function dibujarEspecie(id, anim, dir, cuadro, x, y, flash, escalaExtra, sombraY
   ctx.beginPath(); ctx.ellipse(x,y-2,20,7,0,0,6.29); ctx.fill();
   const altoMini = altoSpriteEspecie(info0);
   if (dibujarMiniaturaEspecie(id,x,y,altoMini)) return y-altoMini;
+  // Último respaldo: su nombre sobre la sombra. Nunca invisible ni '?',
+  // mientras la hoja/miniatura se reintenta en caliente.
+  _pedirSpritesFaltantes();
+  ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  const nom = nombreEspecie(id);
+  ctx.fillText(nom, x+1, y-altoMini*0.55+1);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(nom, x, y-altoMini*0.55);
+  ctx.textAlign = 'left';
   return y-altoMini;
 }
 
@@ -12467,9 +12528,36 @@ function dibujarMapaPixel(mapa,paleta,s,x0,y0,celda){
 // ---- 🌳 Árboles generados con IA (pixel-art, atlas propio) ----
 // 12 árboles hechos con IA para Pepeno: frondoso, pino, palmera, selva,
 // bambú, cactus, acacia, manglar, quemado, fruta, anciano y pino de nieve.
-const ARBOLES_IA_ATLAS = window.__ARBOLES_IA_ATLAS || "";;
-const ARBOLES_IA_IMG = (typeof Image !== 'undefined')
-  ? Object.assign(new Image(), {src: ARBOLES_IA_ATLAS}) : null;
+let ARBOLES_IA_IMG = null, _arbolesAtlasSrc = '', _arbolesReintentos = 0,
+    _arbolesUltimoIntento = -9999;
+function asegurarAtlasArboles(){
+  if (ARBOLES_IA_IMG && ARBOLES_IA_IMG.complete && ARBOLES_IA_IMG.naturalWidth)
+    return true;
+  const ahora = performance.now();
+  if (ahora - _arbolesUltimoIntento < 1200) return false;
+  _arbolesUltimoIntento = ahora;
+  const src = window.__ARBOLES_IA_ATLAS || '';
+  if (!src){
+    // El archivo no llegó: pedirlo otra vez fresco (sin recargar el juego)
+    if (_arbolesReintentos < 6 && typeof document !== 'undefined'){
+      _arbolesReintentos++;
+      const sc = document.createElement('script');
+      sc.src = 'datos_extra8.js?v=arboles-sprites-raiz&r=' + Date.now();
+      (document.head||document.body).appendChild(sc);
+    }
+    return false;
+  }
+  if (src !== _arbolesAtlasSrc || !ARBOLES_IA_IMG ||
+      (ARBOLES_IA_IMG.complete && !ARBOLES_IA_IMG.naturalWidth &&
+       _arbolesReintentos < 6)){
+    _arbolesAtlasSrc = src; _arbolesReintentos++;
+    ARBOLES_IA_IMG = new Image();
+    ARBOLES_IA_IMG.src = src;
+  }
+  return !!(ARBOLES_IA_IMG && ARBOLES_IA_IMG.complete &&
+            ARBOLES_IA_IMG.naturalWidth);
+}
+asegurarAtlasArboles();
 const ARBOLES_IA_META = {"g0":[0,0,122,160],"g1":[1,0,128,157],"g2":[2,0,123,160],"g3":[3,0,119,160],"g4":[4,0,124,160],"g5":[5,0,116,160],"g6":[6,0,118,160],"g7":[7,0,116,160],"g8":[0,1,128,156],"g9":[1,1,128,148],"g10":[2,1,128,155],"g11":[3,1,113,160],"g12":[4,1,122,160],"g13":[5,1,124,160],"g14":[6,1,128,142],"g15":[7,1,125,160],"g16":[0,2,128,151],"g17":[1,2,126,160],"g18":[2,2,127,160],"g19":[3,2,117,160],"g20":[4,2,128,149],"g21":[5,2,128,146],"g22":[6,2,124,160],"genBambu":[7,2,105,160],"genCactus":[0,3,103,160],"genManglar":[1,3,121,160],"genQuemado":[2,3,123,160],"c0":[3,3,128,146],"c1":[4,3,128,136],"c2":[5,3,128,148],"c3":[6,3,128,155],"c4":[7,3,128,159],"c5":[0,4,128,156],"c6":[1,4,124,160],"c7":[2,4,128,155],"c8":[3,4,128,138],"c9":[4,4,128,153],"c10":[5,4,115,160],"c11":[6,4,117,160],"c12":[7,4,128,124],"c13":[0,5,128,157],"c14":[1,5,128,133],"c15":[2,5,128,150],"c16":[3,5,128,126],"c17":[4,5,122,160],"c18":[5,5,128,139],"c19":[6,5,128,150],"c20":[7,5,128,136],"c21":[0,6,128,152],"c22":[1,6,128,154]};
 // Qué sprite IA usa cada decor según bioma/posición (variantes por hash)
 function spriteArbolIA(d){
@@ -12497,8 +12585,7 @@ const ALTO_ARBOL_IA = {genCactus:112,genBambu:134,genManglar:132,genQuemado:124,
 // aún no cargó (se usa el dibujo por código de respaldo).
 function dibujarArbolIA(d, s){
   const nombre = spriteArbolIA(d);
-  if (!nombre || !ARBOLES_IA_IMG || !ARBOLES_IA_IMG.complete ||
-      !ARBOLES_IA_IMG.naturalWidth) return false;
+  if (!nombre || !asegurarAtlasArboles()) return false;
   const m = ARBOLES_IA_META[nombre];
   const alto = Math.max(92, (ALTO_ARBOL_IA[nombre]||126) * s * 0.98); // arbol grande de verdad
   const ancho = alto * m[2] / m[3];
@@ -12715,8 +12802,7 @@ function etapaArbol(d){
 function dibujarRetono(d, x, y, alto){
   const nombre = retonoDeArbol(d);
   const m = ARBOLES_IA_META[nombre];
-  if (!m || !ARBOLES_IA_IMG || !ARBOLES_IA_IMG.complete ||
-      !ARBOLES_IA_IMG.naturalWidth) return false;
+  if (!m || !asegurarAtlasArboles()) return false;
   const ancho = alto * m[2] / m[3];
   const bal = Math.sin(performance.now()*0.0024 + d.x*0.04 + d.y*0.03) * 1.6;
   ctx.fillStyle = 'rgba(0,0,0,.20)';
